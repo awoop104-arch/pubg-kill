@@ -278,6 +278,10 @@ def default_scoreboard_data():
         "target_score": 300,
         "big_map_points": 8,
         "small_map_points": 5,
+        "team_targets_by_mode": {
+            mode_key: {}
+            for mode_key, _, _ in TEAM_MODES
+        },
         "rounds_by_mode": {
             mode_key: {}
             for mode_key, _, _ in TEAM_MODES
@@ -316,6 +320,23 @@ def normalize_scoreboard_data(raw_sb):
         base["small_map_points"] = max(0, min(999, small_pts))
     except Exception:
         base["small_map_points"] = 5
+
+    raw_targets = raw_sb.get("team_targets_by_mode", {})
+    if isinstance(raw_targets, dict):
+        for mode_key in valid_team_modes:
+            mode_t = raw_targets.get(mode_key, {})
+            if isinstance(mode_t, dict):
+                clean_map = {}
+                for tk, tv in mode_t.items():
+                    key_str = str(tk or "").strip()
+                    if not key_str:
+                        continue
+                    try:
+                        val = int(tv)
+                        clean_map[key_str] = max(1, min(999999, val))
+                    except Exception:
+                        pass
+                base["team_targets_by_mode"][mode_key] = clean_map
 
     raw_rounds = raw_sb.get("rounds_by_mode", {})
     if isinstance(raw_rounds, dict):
@@ -454,6 +475,7 @@ class ScoreboardPayload(BaseModel):
     target_score: int = 300
     big_map_points: int = 8
     small_map_points: int = 5
+    team_targets_by_mode: dict = {}
     rounds_by_mode: dict = {}
 
 
@@ -665,6 +687,7 @@ def update_scoreboard(payload: ScoreboardPayload, request: Request, channel: str
             "target_score": payload.target_score,
             "big_map_points": payload.big_map_points,
             "small_map_points": payload.small_map_points,
+            "team_targets_by_mode": payload.team_targets_by_mode,
             "rounds_by_mode": payload.rounds_by_mode,
         })
         save_db(db_obj)
@@ -871,10 +894,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-weight: 700;
       color: #0f172a;
     }
+    .team-target-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+    }
     .target-input {
       width: 68px !important;
-      padding: 5px 6px !important;
-      font-size: 13px !important;
+      padding: 4px 6px !important;
+      font-size: 12px !important;
       font-weight: 700;
       text-align: center;
     }
@@ -1209,7 +1240,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .sb-summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -1231,8 +1262,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .sb-mini-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
     .sb-mini-score {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       color: #0f766e;
       white-space: nowrap;
@@ -1254,6 +1291,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
       padding: 10px 14px;
       background: #f8fafc;
       border-bottom: 1px solid #e2e8f0;
+    }
+    .sb-team-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .sb-team-title {
       font-size: 15px;
@@ -1457,7 +1500,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 메펀CK방 전광판: 2팀이든 3팀 이상이든 컴팩트한 동일 크기로 통일 */
+    /* 메펀CK방 전광판 */
     .mefun-board-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1547,7 +1590,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <div class="auth-row">
         <div class="auth-left" id="authControls"></div>
-        <div class="info-text">비로그인 상태: 모든 채널 솔로·듀오·스쿼드 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
+        <div class="info-text">비로그인 상태: 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
       </div>
     </div>
 
@@ -1662,6 +1705,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           target_score: sb.target_score,
           big_map_points: sb.big_map_points,
           small_map_points: sb.small_map_points,
+          team_targets_by_mode: sb.team_targets_by_mode,
           rounds_by_mode: sb.rounds_by_mode
         };
       } else if (["solo", "duo", "squad"].includes(currentMode) && fullEdit) {
@@ -1893,7 +1937,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       container.innerHTML = `
         <div class="card">
           <h2 style="margin:0 0 4px 0; font-size:18px;">채널 선택</h2>
-          <div class="info-text">원하는 방을 선택하면 이동합니다. (모든 채널 솔로·듀오·스쿼드 점수판 편집 가능)</div>
+          <div class="info-text">원하는 방을 선택하면 이동합니다.</div>
           <div class="lobby-grid">
             ${chList.map(ch => `
               <div class="lobby-card" onclick="selectChannel('${ch.id}')">
@@ -1933,9 +1977,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
           target_score: 300,
           big_map_points: 8,
           small_map_points: 5,
+          team_targets_by_mode: { solo: {}, duo: {}, squad: {} },
           rounds_by_mode: { solo: {}, duo: {}, squad: {} }
         };
       }
+      if (!state.data.scoreboard.team_targets_by_mode || typeof state.data.scoreboard.team_targets_by_mode !== "object") {
+        state.data.scoreboard.team_targets_by_mode = { solo: {}, duo: {}, squad: {} };
+      }
+      ["solo", "duo", "squad"].forEach(k => {
+        if (!state.data.scoreboard.team_targets_by_mode[k] || typeof state.data.scoreboard.team_targets_by_mode[k] !== "object") {
+          state.data.scoreboard.team_targets_by_mode[k] = {};
+        }
+      });
       if (!state.data.scoreboard.rounds_by_mode || typeof state.data.scoreboard.rounds_by_mode !== "object") {
         state.data.scoreboard.rounds_by_mode = { solo: {}, duo: {}, squad: {} };
       }
@@ -1968,6 +2021,38 @@ HTML_PAGE = r"""<!DOCTYPE html>
         : Math.max(0, Math.min(999, parsedSmall));
 
       return state.data.scoreboard;
+    }
+
+    function getTeamTargetScore(sb, modeKey, tIdx) {
+      const fallback = sb && sb.target_score ? Math.max(1, parseInt(sb.target_score, 10) || 300) : 300;
+      if (!sb || !sb.team_targets_by_mode || typeof sb.team_targets_by_mode !== "object") {
+        return fallback;
+      }
+      const modeMap = sb.team_targets_by_mode[modeKey];
+      if (!modeMap || typeof modeMap !== "object") {
+        return fallback;
+      }
+      const raw = modeMap[`t${tIdx}`];
+      const parsed = parseInt(raw, 10);
+      if (Number.isNaN(parsed) || parsed <= 0) {
+        return fallback;
+      }
+      return Math.max(1, Math.min(999999, parsed));
+    }
+
+    function setTeamTargetScore(sb, modeKey, tIdx, value) {
+      if (!sb.team_targets_by_mode || typeof sb.team_targets_by_mode !== "object") {
+        sb.team_targets_by_mode = { solo: {}, duo: {}, squad: {} };
+      }
+      if (!sb.team_targets_by_mode[modeKey] || typeof sb.team_targets_by_mode[modeKey] !== "object") {
+        sb.team_targets_by_mode[modeKey] = {};
+      }
+      const parsed = parseInt(value, 10);
+      const cleanVal = Number.isNaN(parsed)
+        ? (sb.target_score || 300)
+        : Math.max(1, Math.min(999999, parsed));
+      sb.team_targets_by_mode[modeKey][`t${tIdx}`] = cleanVal;
+      return cleanVal;
     }
 
     function getTierBoard() {
@@ -2109,6 +2194,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             target_score: sb.target_score,
             big_map_points: sb.big_map_points,
             small_map_points: sb.small_map_points,
+            team_targets_by_mode: sb.team_targets_by_mode,
             rounds_by_mode: sb.rounds_by_mode
           };
           const res = await fetch(`/api/scoreboard?${chParam}`, {
@@ -2126,6 +2212,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             state.data.scoreboard.target_score = result.data.scoreboard.target_score;
             state.data.scoreboard.big_map_points = result.data.scoreboard.big_map_points;
             state.data.scoreboard.small_map_points = result.data.scoreboard.small_map_points;
+            state.data.scoreboard.team_targets_by_mode = result.data.scoreboard.team_targets_by_mode;
             state.data.scoreboard.active_team_mode = result.data.scoreboard.active_team_mode;
             if (!localViewStyle) {
               state.data.scoreboard.view_style = result.data.scoreboard.view_style;
@@ -2216,17 +2303,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const board = getTierBoard();
         const totalCount = state.tiers.reduce((acc, t) => acc + (board[t] ? board[t].length : 0), 0);
         document.getElementById("modeInfo").textContent =
-          `[ 공용 · 티어표] ${fullEdit ? "수정 가능" : "로그인 필요"}`;
+          `[공용 · 티어표] ${fullEdit ? "수정 가능" : "로그인 필요"}`;
         leftEl.innerHTML = `
-          <strong> 공용 · 등록 인원</strong>
+          <strong> 등록 인원</strong>
           <span class="info-text">${totalCount}명</span>
         `;
-        resetBtn.textContent = "기본 티어표 복원";
+        resetBtn.textContent = "티어표 복원";
       } else if (currentMode === "scoreboard") {
         const sb = getScoreboardData();
         const activeMode = sb.active_team_mode;
         const viewStyle = sb.view_style;
-        const targetScore = sb.target_score;
         const bigPts = sb.big_map_points;
         const smallPts = sb.small_map_points;
         const tMeta = getTeamModeMeta(activeMode);
@@ -2235,25 +2321,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const sbEditable = canEditCurrentView();
 
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 점수판 · ${tMeta.label}] 목표 ${targetScore}점 · 큰맵 +${bigPts} / 작은맵 +${smallPts}`;
+          `[${chLabel} · 점수판 · ${tMeta.label}] 팀별 목표점수 · 큰맵 +${bigPts} / 작은맵 +${smallPts}`;
         leftEl.innerHTML = `
           <strong>모드</strong>
           <div class="submode-pills" id="sbModePills"></div>
           <strong>보기 전환</strong>
           <div class="submode-pills" id="sbViewPills"></div>
-          <label class="target-inline" for="targetScoreInput">
-            <span>목표</span>
-            <input
-              type="number"
-              id="targetScoreInput"
-              class="target-input"
-              data-field-key="sb-target-score"
-              min="1"
-              max="999999"
-              value="${escapeHtml(targetScore)}"
-              ${sbEditable ? "" : "disabled"}
-            />
-          </label>
           <label class="target-inline" for="bigMapPtsInput">
             <span>큰맵점수</span>
             <input
@@ -2306,30 +2379,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
           vBtn.onclick = () => switchScoreboardViewStyle(v.key);
           viewWrap.appendChild(vBtn);
         });
-
-        const targetInput = document.getElementById("targetScoreInput");
-        if (targetInput && sbEditable) {
-          targetInput.addEventListener("input", () => {
-            const currentSb = getScoreboardData();
-            const val = parseInt(targetInput.value, 10);
-            currentSb.target_score = Number.isNaN(val) ? 300 : Math.max(1, Math.min(999999, val));
-            if (currentSb.view_style === "board") {
-              renderScoreboard(true);
-            }
-            scheduleAutoSave();
-          });
-          targetInput.addEventListener("change", () => {
-            const currentSb = getScoreboardData();
-            const val = parseInt(targetInput.value, 10);
-            const cleanVal = Number.isNaN(val) ? 300 : Math.max(1, Math.min(999999, val));
-            currentSb.target_score = cleanVal;
-            targetInput.value = String(cleanVal);
-            if (currentSb.view_style === "board") {
-              renderScoreboard(true);
-            }
-            scheduleAutoSave(50);
-          });
-        }
 
         const bigInput = document.getElementById("bigMapPtsInput");
         if (bigInput && sbEditable) {
@@ -2590,7 +2639,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const sb = getScoreboardData();
       const activeMode = sb.active_team_mode;
-      const targetScore = sb.target_score || 300;
       const tMeta = getTeamModeMeta(activeMode);
       const mData = getModeData(activeMode);
       const savedTeams = Array.isArray(mData.teams) ? mData.teams : [];
@@ -2609,10 +2657,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       for (let tIdx = 0; tIdx < teamCount; tIdx++) {
         const tSaved = savedTeams[tIdx] || {};
         const teamName = (tSaved.name || "").trim() || `TEAM ${tIdx + 1}`;
+        const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
         const toneClass = HEADER_TONES[tIdx % HEADER_TONES.length];
-        const pctText = formatAchievementPct(totals.totalNet, targetScore);
+        const pctText = formatAchievementPct(totals.totalNet, teamTarget);
 
         const memberLines = [];
         for (let s = 0; s < maxMembers; s++) {
@@ -2631,7 +2680,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const card = document.createElement("div");
         card.className = "mefun-team-card";
         card.innerHTML = `
-          <div class="mefun-team-header ${toneClass}">${escapeHtml(teamName)} ${formatNumberDisplay(totals.totalNet)} 점</div>
+          <div class="mefun-team-header ${toneClass}">${escapeHtml(teamName)} ${formatNumberDisplay(totals.totalNet)} / ${teamTarget}점</div>
           <div class="mefun-members-box">
             ${memberLines.join("") || `<div class="mefun-member-line">-</div>`}
           </div>
@@ -2654,7 +2703,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const sb = getScoreboardData();
       const activeMode = sb.active_team_mode;
-      const targetScore = sb.target_score || 300;
       const tMeta = getTeamModeMeta(activeMode);
       const mData = getModeData(activeMode);
       const savedTeams = Array.isArray(mData.teams) ? mData.teams : [];
@@ -2671,6 +2719,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       for (let tIdx = 0; tIdx < teamCount; tIdx++) {
         const tSaved = savedTeams[tIdx] || {};
         const teamName = (tSaved.name || "").trim() || `TEAM ${tIdx + 1}`;
+        const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
 
@@ -2688,10 +2737,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
         teamSummaries.push({
           idx: tIdx,
           name: teamName,
+          targetScore: teamTarget,
           netScore: totals.totalNet,
           totalKills: totals.totalKills + totals.totalHandicap,
           chickenPoints: totals.totalChickenPoints,
-          achievementPct: formatAchievementPct(totals.totalNet, targetScore),
+          achievementPct: formatAchievementPct(totals.totalNet, teamTarget),
           colPlayers
         });
       }
@@ -2701,9 +2751,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
       const toneClass = HEADER_TONES[0];
       const headerParts = teamSummaries.map(
-        t => `${escapeHtml(t.name)} ${formatNumberDisplay(t.netScore)}`
+        t => `${escapeHtml(t.name)} ${formatNumberDisplay(t.netScore)}/${t.targetScore}`
       );
-      const headerText = `[ ${targetScore} ] ${headerParts.join(" : ")}`;
+      const headerText = headerParts.join(" : ");
 
       const boardCard = document.createElement("div");
       boardCard.className = "match-board-card" + (teamSummaries.length >= 3 ? " many-teams" : "");
@@ -2778,14 +2828,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
       for (let tIdx = 0; tIdx < teamCount; tIdx++) {
         const tSaved = savedTeams[tIdx] || {};
         const teamName = (tSaved.name || "").trim() || `TEAM ${tIdx + 1}`;
+        const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
+        const pctText = formatAchievementPct(totals.totalNet, teamTarget);
 
         const mini = document.createElement("div");
         mini.className = "sb-mini-card";
         mini.dataset.summaryTeamIdx = String(tIdx);
         mini.innerHTML = `
           <span class="sb-mini-name">${escapeHtml(teamName)}</span>
-          <span class="sb-mini-score" id="sbMiniScore-${tIdx}">${formatNumberDisplay(totals.totalNet)}점 · 🍗+${formatNumberDisplay(totals.totalChickenPoints)}</span>
+          <div class="sb-mini-right">
+            <span class="sb-mini-score" id="sbMiniScore-${tIdx}">${formatNumberDisplay(totals.totalNet)}/${teamTarget}점 (${pctText}) · 🍗+${formatNumberDisplay(totals.totalChickenPoints)}</span>
+          </div>
         `;
         summaryGrid.appendChild(mini);
       }
@@ -2794,6 +2848,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       for (let tIdx = 0; tIdx < teamCount; tIdx++) {
         const tSaved = savedTeams[tIdx] || {};
         const teamName = (tSaved.name || "").trim() || `TEAM ${tIdx + 1}`;
+        const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
+        const targetFieldKey = `sb-${currentChannel}-${activeMode}-t${tIdx}-target`;
+        const rawTargetDisplay = (focusSnap && focusSnap.fieldKey === targetFieldKey)
+          ? focusSnap.value
+          : String(teamTarget);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
 
@@ -2803,9 +2862,25 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const topBar = document.createElement("div");
         topBar.className = "sb-team-top";
         topBar.innerHTML = `
-          <span class="sb-team-title">TEAM ${tIdx + 1} · ${escapeHtml(teamName)}</span>
+          <div class="sb-team-title-wrap">
+            <span class="sb-team-title">TEAM ${tIdx + 1} · ${escapeHtml(teamName)}</span>
+            <label class="team-target-inline">
+              <span>목표점수</span>
+              <input
+                type="number"
+                class="target-input team-target-input"
+                data-field-key="${targetFieldKey}"
+                data-sb-t="${tIdx}"
+                min="1"
+                max="999999"
+                value="${escapeHtml(rawTargetDisplay)}"
+                ${disAttr}
+              />
+            </label>
+          </div>
           <div class="sb-team-totals" id="sbTeamTotals-${tIdx}">
             <span>총점: ${formatNumberDisplay(totals.totalNet)}</span>
+            <span>목표: ${teamTarget} (${formatAchievementPct(totals.totalNet, teamTarget)})</span>
             <span>킬핸디: +${formatNumberDisplay(totals.totalHandicap)}</span>
             <span>킬 합계: ${formatNumberDisplay(totals.totalKills)}</span>
             <span>감점 차감: -${formatNumberDisplay(totals.totalDeductions)}</span>
@@ -2813,6 +2888,34 @@ HTML_PAGE = r"""<!DOCTYPE html>
           </div>
         `;
         card.appendChild(topBar);
+
+        if (sbEditable) {
+          const targetInp = topBar.querySelector(".team-target-input");
+          if (targetInp) {
+            targetInp.addEventListener("input", () => {
+              const latestSb = getScoreboardData();
+              const ti = parseInt(targetInp.dataset.sbT, 10);
+              const val = parseInt(targetInp.value, 10);
+              if (!Number.isNaN(val) && val > 0) {
+                setTeamTargetScore(latestSb, activeMode, ti, val);
+              }
+              const latestTeam = (getModeData(activeMode).teams || [])[ti] || tSaved;
+              const latestRounds = latestSb.rounds_by_mode[activeMode];
+              refreshScoreboardTeamTotals(ti, latestTeam, latestRounds, maxRounds, maxMembers, latestSb);
+              scheduleAutoSave();
+            });
+            targetInp.addEventListener("change", () => {
+              const latestSb = getScoreboardData();
+              const ti = parseInt(targetInp.dataset.sbT, 10);
+              const cleanVal = setTeamTargetScore(latestSb, activeMode, ti, targetInp.value);
+              targetInp.value = String(cleanVal);
+              const latestTeam = (getModeData(activeMode).teams || [])[ti] || tSaved;
+              const latestRounds = latestSb.rounds_by_mode[activeMode];
+              refreshScoreboardTeamTotals(ti, latestTeam, latestRounds, maxRounds, maxMembers, latestSb);
+              scheduleAutoSave(50);
+            });
+          }
+        }
 
         const tableWrap = document.createElement("div");
         tableWrap.className = "sb-table-wrap";
@@ -3015,15 +3118,21 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     function refreshScoreboardTeamTotals(tIdx, teamObj, modeRoundsObj, maxRounds, maxMembers, sb = null) {
-      const totals = computeTeamScoreboardTotals(teamObj, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
+      const scoreCfg = sb || getScoreboardData();
+      const activeMode = scoreCfg.active_team_mode;
+      const teamTarget = getTeamTargetScore(scoreCfg, activeMode, tIdx);
+      const totals = computeTeamScoreboardTotals(teamObj, tIdx, modeRoundsObj, maxRounds, maxMembers, scoreCfg);
+      const pctText = formatAchievementPct(totals.totalNet, teamTarget);
+
       const miniEl = document.getElementById(`sbMiniScore-${tIdx}`);
       if (miniEl) {
-        miniEl.textContent = `${formatNumberDisplay(totals.totalNet)}점 · 🍗+${formatNumberDisplay(totals.totalChickenPoints)}`;
+        miniEl.textContent = `${formatNumberDisplay(totals.totalNet)}/${teamTarget}점 (${pctText}) · 🍗+${formatNumberDisplay(totals.totalChickenPoints)}`;
       }
       const topTotalsEl = document.getElementById(`sbTeamTotals-${tIdx}`);
       if (topTotalsEl) {
         topTotalsEl.innerHTML = `
           <span>총점: ${formatNumberDisplay(totals.totalNet)}</span>
+          <span>목표: ${teamTarget} (${pctText})</span>
           <span>킬핸디: +${formatNumberDisplay(totals.totalHandicap)}</span>
           <span>킬 합계: ${formatNumberDisplay(totals.totalKills)}</span>
           <span>감점 차감: -${formatNumberDisplay(totals.totalDeductions)}</span>
@@ -3364,7 +3473,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const chParam = `channel=${encodeURIComponent(currentChannel)}`;
 
       if (currentMode === "tiers") {
-        if (!confirm("전체 방 공용 티어표를 기본 명단으로 되돌릴까요?")) return;
+        if (!confirm("공용 티어표를 기본 명단으로 되돌릴까요?")) return;
         const res = await fetch(`/api/tier-board/reset?${chParam}`, {
           method: "POST",
           headers: authHeaders()
