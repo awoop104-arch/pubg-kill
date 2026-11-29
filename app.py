@@ -1398,7 +1398,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       min-width: 66px;
     }
 
-    /* 전광판 보기 */
+    /* 전광판 보기: 2팀이든 3팀 이상이든 컴팩트한 동일 규격 크기로 축소 */
     .board-grid {
       display: flex;
       justify-content: center;
@@ -1500,7 +1500,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 메펀CK방 전광판 */
+    /* 메펀CK방 전광판: 2팀이든 3팀 이상이든 컴팩트한 동일 크기로 통일 */
     .mefun-board-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1590,7 +1590,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <div class="auth-row">
         <div class="auth-left" id="authControls"></div>
-        <div class="info-text">비로그인 상태: 모든 채널 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
+        <div class="info-text">비로그인 상태: 모든 채널 솔로·듀오·스쿼드 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
       </div>
     </div>
 
@@ -1937,7 +1937,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       container.innerHTML = `
         <div class="card">
           <h2 style="margin:0 0 4px 0; font-size:18px;">채널 선택</h2>
-          <div class="info-text">원하는 방을 선택하면 이동합니다.</div>
+          <div class="info-text">원하는 방을 선택하면 이동합니다. (모든 채널 솔로·듀오·스쿼드 점수판 편집 가능)</div>
           <div class="lobby-grid">
             ${chList.map(ch => `
               <div class="lobby-card" onclick="selectChannel('${ch.id}')">
@@ -2303,12 +2303,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const board = getTierBoard();
         const totalCount = state.tiers.reduce((acc, t) => acc + (board[t] ? board[t].length : 0), 0);
         document.getElementById("modeInfo").textContent =
-          `[티어표] ${fullEdit ? "수정 가능" : "로그인 필요"}`;
+          `[ 공용 · 티어표] ${fullEdit ? "수정 가능" : "로그인 필요"}`;
         leftEl.innerHTML = `
-          <strong> 등록 인원</strong>
+          <strong> 공용 · 등록 인원</strong>
           <span class="info-text">${totalCount}명</span>
         `;
-        resetBtn.textContent = "티어표 복원";
+        resetBtn.textContent = "기본 티어표 복원";
       } else if (currentMode === "scoreboard") {
         const sb = getScoreboardData();
         const activeMode = sb.active_team_mode;
@@ -2660,7 +2660,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
-        const killSum = totals.totalKills + totals.totalHandicap;
+        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions;
         const toneClass = HEADER_TONES[tIdx % HEADER_TONES.length];
         const pctText = formatAchievementPct(totals.totalNet, teamTarget);
 
@@ -2681,7 +2681,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const card = document.createElement("div");
         card.className = "mefun-team-card";
         card.innerHTML = `
-          <div class="mefun-team-header ${toneClass}">${escapeHtml(teamName)} ${formatNumberDisplay(killSum)} [${teamTarget}]</div>
+          <div class="mefun-team-header ${toneClass}">${escapeHtml(teamName)} ${formatNumberDisplay(killMinusPenalty)} [${teamTarget}]</div>
           <div class="mefun-members-box">
             ${memberLines.join("") || `<div class="mefun-member-line">-</div>`}
           </div>
@@ -2723,6 +2723,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
+        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions;
 
         const colPlayers = [];
         for (let s = 0; s < maxMembers; s++) {
@@ -2740,7 +2741,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           name: teamName,
           targetScore: teamTarget,
           netScore: totals.totalNet,
-          totalKills: totals.totalKills + totals.totalHandicap,
+          headerScore: killMinusPenalty,
           chickenPoints: totals.totalChickenPoints,
           achievementPct: formatAchievementPct(totals.totalNet, teamTarget),
           colPlayers
@@ -2752,7 +2753,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
       const toneClass = HEADER_TONES[0];
       const headerParts = teamSummaries.map(
-        t => `${escapeHtml(t.name)} ${formatNumberDisplay(t.totalKills)} [${t.targetScore}]`
+        t => `${escapeHtml(t.name)} ${formatNumberDisplay(t.headerScore)} [${t.targetScore}]`
       );
       const headerText = headerParts.join(" : ");
 
@@ -3474,7 +3475,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const chParam = `channel=${encodeURIComponent(currentChannel)}`;
 
       if (currentMode === "tiers") {
-        if (!confirm("티어표를 기본 명단으로 되돌릴까요?")) return;
+        if (!confirm("전체 방 공용 티어표를 기본 명단으로 되돌릴까요?")) return;
         const res = await fetch(`/api/tier-board/reset?${chParam}`, {
           method: "POST",
           headers: authHeaders()
@@ -3496,14 +3497,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
         }
         renderSettingsBar();
         renderMainContent(false);
-        document.getElementById("saveStatus").textContent = "티어표 복원 완료";
+        document.getElementById("saveStatus").textContent = "기본 티어표 복원 완료";
         return;
       }
 
       if (currentMode === "scoreboard") {
         const sb = getScoreboardData();
         const tMeta = getTeamModeMeta(sb.active_team_mode);
-        if (!confirm(`[점수판 · ${tMeta.label}] 기록을 초기화할까요?`)) return;
+        if (!confirm(`[점수판 · ${tMeta.label}] 1~30라운드 기록을 초기화할까요?`)) return;
         const res = await fetch(`/api/scoreboard/reset?${chParam}`, {
           method: "POST",
           headers: authHeaders()
