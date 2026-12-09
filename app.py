@@ -1595,7 +1595,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <div class="auth-row">
         <div class="auth-left" id="authControls"></div>
-        <div class="info-text">비로그인 상태: 모든 채널 솔로·듀오·스쿼드 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
+        <div class="info-text">비로그인 상태: 모든 채널 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
       </div>
     </div>
 
@@ -1942,7 +1942,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       container.innerHTML = `
         <div class="card">
           <h2 style="margin:0 0 4px 0; font-size:18px;">채널 선택</h2>
-          <div class="info-text">원하는 방을 선택하면 이동합니다. (모든 채널 솔로·듀오·스쿼드 점수판 편집 가능)</div>
+          <div class="info-text">원하는 방을 선택하면 이동합니다. </div>
           <div class="lobby-grid">
             ${chList.map(ch => `
               <div class="lobby-card" onclick="selectChannel('${ch.id}')">
@@ -2327,7 +2327,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <strong> 공용 · 등록 인원</strong>
           <span class="info-text">${totalCount}명</span>
         `;
-        resetBtn.textContent = "기본 티어표 복원";
+        resetBtn.textContent = "티어표 복원";
       } else if (currentMode === "scoreboard") {
         const sb = getScoreboardData();
         const activeMode = sb.active_team_mode;
@@ -2374,7 +2374,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               ${sbEditable ? "" : "disabled"}
             />
           </label>
-          <span class="info-text">${tCount}팀 · 최대 30라운드</span>
+          <span class="info-text">${tCount}팀</span>
         `;
         resetBtn.textContent = "점수판 초기화";
 
@@ -3517,7 +3517,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         }
         renderSettingsBar();
         renderMainContent(false);
-        document.getElementById("saveStatus").textContent = "기본 티어표 복원 완료";
+        document.getElementById("saveStatus").textContent = "티어표 복원 완료";
         return;
       }
 
