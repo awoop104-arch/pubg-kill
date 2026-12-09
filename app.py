@@ -185,9 +185,6 @@ INITIAL_PLAYER_TIER_MAP = {
     "앙": "씨앗",
 }
 
-PENALTIES = [0] + [-n for n in range(1, 11)]
-HANDICAPS = list(range(0, 11))
-
 
 def touch_presence(channel_id: str, client_id: str | None, remove: bool = False):
     cid = (client_id or "").strip()
@@ -557,8 +554,6 @@ def get_state(request: Request, channel: str = "kill1", client_id: str = "", in_
         ],
         "tiers": TIERS,
         "tier_board": shared_tier_board,
-        "penalties": PENALTIES,
-        "handicaps": HANDICAPS,
         "data": {
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
@@ -910,11 +905,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
       text-align: center;
     }
     .pts-input {
-      width: 52px !important;
+      width: 56px !important;
       padding: 5px 5px !important;
       font-size: 13px !important;
       font-weight: 700;
       text-align: center;
+    }
+    .stat-num-input {
+      width: 72px !important;
+      padding: 5px 6px !important;
+      font-size: 13px !important;
+      font-weight: 700;
+      text-align: right;
     }
     .info-text {
       font-size: 13px;
@@ -1102,7 +1104,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       color: #475569;
     }
     .member-name {
-      width: 190px;
+      width: 175px;
     }
     .field-label {
       font-size: 13px;
@@ -2103,6 +2105,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
       return "";
     }
 
+    function parseDecimalInput(rawVal) {
+      const s = String(rawVal ?? "").trim();
+      if (!s) return 0;
+      const n = parseFloat(s);
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    function parseChickenIntInput(rawVal, fallback = 0) {
+      const s = String(rawVal ?? "").trim();
+      if (!s) return fallback;
+      const n = parseInt(s, 10);
+      return Number.isNaN(n) ? fallback : Math.max(0, Math.min(999, n));
+    }
+
     function collectCurrentTeamUI() {
       const meta = getModeMeta(currentMode);
       const countInput = document.getElementById("teamCountInput");
@@ -2121,8 +2137,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
           if (sIdx >= meta.max_members) return;
           const mName = row.querySelector(".member-name").value.trim();
           const mTier = row.querySelector(".member-tier").value;
-          const mPenalty = parseInt(row.querySelector(".member-penalty").value, 10) || 0;
-          const mHandicap = parseInt(row.querySelector(".member-handicap").value, 10) || 0;
+          const mPenalty = parseDecimalInput(row.querySelector(".member-penalty").value);
+          const mHandicap = parseDecimalInput(row.querySelector(".member-handicap").value);
           members.push({
             slot: sIdx + 1,
             name: mName,
@@ -2334,6 +2350,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               id="bigMapPtsInput"
               class="pts-input"
               data-field-key="sb-big-pts"
+              step="1"
               min="0"
               max="999"
               value="${escapeHtml(bigPts)}"
@@ -2347,6 +2364,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               id="smallMapPtsInput"
               class="pts-input"
               data-field-key="sb-small-pts"
+              step="1"
               min="0"
               max="999"
               value="${escapeHtml(smallPts)}"
@@ -2384,15 +2402,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
         if (bigInput && sbEditable) {
           bigInput.addEventListener("input", () => {
             const currentSb = getScoreboardData();
-            const val = parseInt(bigInput.value, 10);
-            currentSb.big_map_points = Number.isNaN(val) ? 8 : Math.max(0, Math.min(999, val));
+            currentSb.big_map_points = parseChickenIntInput(bigInput.value, 8);
             recomputeAllScoreboardTeamsLive();
             scheduleAutoSave();
           });
           bigInput.addEventListener("change", () => {
             const currentSb = getScoreboardData();
-            const val = parseInt(bigInput.value, 10);
-            const cleanVal = Number.isNaN(val) ? 8 : Math.max(0, Math.min(999, val));
+            const cleanVal = parseChickenIntInput(bigInput.value, 8);
             currentSb.big_map_points = cleanVal;
             bigInput.value = String(cleanVal);
             recomputeAllScoreboardTeamsLive();
@@ -2404,15 +2420,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
         if (smallInput && sbEditable) {
           smallInput.addEventListener("input", () => {
             const currentSb = getScoreboardData();
-            const val = parseInt(smallInput.value, 10);
-            currentSb.small_map_points = Number.isNaN(val) ? 5 : Math.max(0, Math.min(999, val));
+            currentSb.small_map_points = parseChickenIntInput(smallInput.value, 5);
             recomputeAllScoreboardTeamsLive();
             scheduleAutoSave();
           });
           smallInput.addEventListener("change", () => {
             const currentSb = getScoreboardData();
-            const val = parseInt(smallInput.value, 10);
-            const cleanVal = Number.isNaN(val) ? 5 : Math.max(0, Math.min(999, val));
+            const cleanVal = parseChickenIntInput(smallInput.value, 5);
             currentSb.small_map_points = cleanVal;
             smallInput.value = String(cleanVal);
             recomputeAllScoreboardTeamsLive();
@@ -2475,7 +2489,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     function penaltyDeductionAmount(rawPenalty) {
-      const n = parseInt(rawPenalty, 10);
+      const n = parseFloat(rawPenalty);
       if (Number.isNaN(n)) return 0;
       return Math.abs(n);
     }
@@ -2508,10 +2522,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     function computeTeamScoreboardTotals(teamObj, tIdx, modeRoundsObj, maxRounds, maxMembers, sb = null) {
       const scoreCfg = sb || getScoreboardData();
-      const bigPts = parseInt(scoreCfg.big_map_points, 10);
-      const smallPts = parseInt(scoreCfg.small_map_points, 10);
-      const bigVal = Number.isNaN(bigPts) ? 8 : bigPts;
-      const smallVal = Number.isNaN(smallPts) ? 5 : smallPts;
+      const bigVal = parseChickenIntInput(scoreCfg.big_map_points, 8);
+      const smallVal = parseChickenIntInput(scoreCfg.small_map_points, 5);
 
       const members = teamObj.members || [];
       let totalHandicap = 0;
@@ -2662,7 +2674,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
         const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions;
         const toneClass = HEADER_TONES[tIdx % HEADER_TONES.length];
-        const pctText = formatAchievementPct(totals.totalNet, teamTarget);
+        const pctText = formatAchievementPct(killMinusPenalty, teamTarget);
 
         const memberLines = [];
         for (let s = 0; s < maxMembers; s++) {
@@ -2743,7 +2755,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           netScore: totals.totalNet,
           headerScore: killMinusPenalty,
           chickenPoints: totals.totalChickenPoints,
-          achievementPct: formatAchievementPct(totals.totalNet, teamTarget),
+          achievementPct: formatAchievementPct(killMinusPenalty, teamTarget),
           colPlayers
         });
       }
@@ -2930,7 +2942,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const hAmt = parseFloat(m.handicap) || 0;
           headerHtml += `
             <th>${escapeHtml(mLabel)} 킬<br><span style="font-size:10px; font-weight:500; color:#99f6e4;">(핸디 +${formatNumberDisplay(hAmt)})</span></th>
-            <th>${escapeHtml(mLabel)} 데스<br><span style="font-size:10px; font-weight:500; color:#fca5a5;">(-${dedAmt})</span></th>
+            <th>${escapeHtml(mLabel)} 데스<br><span style="font-size:10px; font-weight:500; color:#fca5a5;">(-${formatNumberDisplay(dedAmt)})</span></th>
           `;
         }
         headerHtml += `<th>팀 치킨(큰맵/작은맵)</th><th>라운드 합</th></tr></thead>`;
@@ -2979,7 +2991,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
                     ${isDead ? "checked" : ""}
                     ${disAttr}
                   />
-                  <span class="pen-tag">${isDead ? `-${dedAmt}` : ""}</span>
+                  <span class="pen-tag">${isDead ? `-${formatNumberDisplay(dedAmt)}` : ""}</span>
                 </div>
               </td>
             `;
@@ -3059,7 +3071,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               const dedAmt = penaltyDeductionAmount(m.penalty);
               const tagEl = chk.parentElement ? chk.parentElement.querySelector(".pen-tag") : null;
               if (tagEl) {
-                tagEl.textContent = chk.checked ? `-${dedAmt}` : "";
+                tagEl.textContent = chk.checked ? `-${formatNumberDisplay(dedAmt)}` : "";
               }
               refreshScoreboardTeamTotals(ti, latestTeam, latestRounds, maxRounds, maxMembers, latestSb);
               scheduleAutoSave(50);
@@ -3340,6 +3352,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
           row.className = "member-row";
 
           const mNameKey = `${currentChannel}-${currentMode}-t${tIdx}-s${slot}-name`;
+          const mPenKey = `${currentChannel}-${currentMode}-t${tIdx}-s${slot}-penalty`;
+          const mHanKey = `${currentChannel}-${currentMode}-t${tIdx}-s${slot}-handicap`;
+
           const mNameVal = (focusSnap && focusSnap.fieldKey === mNameKey)
             ? focusSnap.value
             : (mSaved.name || "");
@@ -3351,15 +3366,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
             .concat(state.tiers.map(t => `<option value="${t}" ${effectiveTier === t ? "selected" : ""}>${t}</option>`))
             .join("");
 
-          const penaltyVal = mSaved.penalty !== undefined ? mSaved.penalty : 0;
-          const penaltyOptions = state.penalties
-            .map(p => `<option value="${p}" ${Number(penaltyVal) === p ? "selected" : ""}>${p}</option>`)
-            .join("");
+          const penaltyVal = (focusSnap && focusSnap.fieldKey === mPenKey)
+            ? focusSnap.value
+            : (mSaved.penalty !== undefined && mSaved.penalty !== 0 ? formatNumberDisplay(mSaved.penalty) : "0");
 
-          const handicapVal = mSaved.handicap !== undefined ? mSaved.handicap : 0;
-          const handicapOptions = state.handicaps
-            .map(h => `<option value="${h}" ${Number(handicapVal) === h ? "selected" : ""}>${h}</option>`)
-            .join("");
+          const handicapVal = (focusSnap && focusSnap.fieldKey === mHanKey)
+            ? focusSnap.value
+            : (mSaved.handicap !== undefined && mSaved.handicap !== 0 ? formatNumberDisplay(mSaved.handicap) : "0");
 
           row.innerHTML = `
             <span class="slot-label">${slot}번</span>
@@ -3367,14 +3380,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <span class="field-label">티어</span>
             <select class="member-tier" ${disAttr}>${tierOptions}</select>
             <span class="field-label">감점</span>
-            <select class="member-penalty" ${disAttr}>${penaltyOptions}</select>
+            <input type="number" step="any" class="member-penalty stat-num-input" data-field-key="${mPenKey}" placeholder="0" value="${escapeHtml(penaltyVal)}" ${disAttr} />
             <span class="field-label">킬핸디</span>
-            <select class="member-handicap" ${disAttr}>${handicapOptions}</select>
+            <input type="number" step="any" class="member-handicap stat-num-input" data-field-key="${mHanKey}" placeholder="0" value="${escapeHtml(handicapVal)}" ${disAttr} />
           `;
 
           if (fullEdit) {
             const nameInput = row.querySelector(".member-name");
             const tierSelect = row.querySelector(".member-tier");
+            const penInput = row.querySelector(".member-penalty");
+            const hanInput = row.querySelector(".member-handicap");
 
             const applyAutoTier = () => {
               const autoTier = lookupAutoTier(nameInput.value);
@@ -3392,8 +3407,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
               scheduleAutoSave(50);
             });
             tierSelect.addEventListener("change", () => scheduleAutoSave(50));
-            row.querySelector(".member-penalty").addEventListener("change", () => scheduleAutoSave(50));
-            row.querySelector(".member-handicap").addEventListener("change", () => scheduleAutoSave(50));
+            penInput.addEventListener("input", () => scheduleAutoSave());
+            penInput.addEventListener("change", () => scheduleAutoSave(50));
+            hanInput.addEventListener("input", () => scheduleAutoSave());
+            hanInput.addEventListener("change", () => scheduleAutoSave(50));
           }
 
           card.appendChild(row);
@@ -3434,11 +3451,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       let penaltySum = 0;
       let handicapSum = 0;
       card.querySelectorAll(".member-row").forEach(row => {
-        penaltySum += parseInt(row.querySelector(".member-penalty").value, 10) || 0;
-        handicapSum += parseInt(row.querySelector(".member-handicap").value, 10) || 0;
+        penaltySum += penaltyDeductionAmount(row.querySelector(".member-penalty").value);
+        handicapSum += parseDecimalInput(row.querySelector(".member-handicap").value);
       });
       card.querySelector(".summary-text").textContent =
-        `완료 · 감점 합계: ${penaltySum} | 킬핸디 합계: ${handicapSum}`;
+        `완료 · 감점 합계: -${formatNumberDisplay(penaltySum)} | 킬핸디 합계: +${formatNumberDisplay(handicapSum)}`;
       if (saveTimer) {
         clearTimeout(saveTimer);
         saveTimer = null;
@@ -3622,15 +3639,3 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-
-@app.get("/", response_class=HTMLResponse)
-def index():
-    return HTML_PAGE
-
-
-if __name__ == "__main__":
-    import uvicorn
-    port = int(os.environ.get("PORT", "8000"))
-    uvicorn.run(app, host="0.0.0.0", port=port, reload=False)
