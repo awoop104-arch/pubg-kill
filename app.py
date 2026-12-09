@@ -479,6 +479,11 @@ class ScoreboardPayload(BaseModel):
 app = FastAPI(title="PUBG 킬내기 관리 웹")
 
 
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return HTMLResponse(content=HTML_PAGE)
+
+
 @app.post("/api/presence")
 def presence_heartbeat(payload: PresenceHeartbeatPayload):
     if payload.channel_id not in VALID_CHANNELS:
@@ -1400,7 +1405,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
       min-width: 66px;
     }
 
-    /* 전광판 보기: 2팀이든 3팀 이상이든 컴팩트한 동일 규격 크기로 축소 */
     .board-grid {
       display: flex;
       justify-content: center;
@@ -1502,7 +1506,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 메펀CK방 전광판: 2팀이든 3팀 이상이든 컴팩트한 동일 크기로 통일 */
     .mefun-board-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3639,3 +3642,4 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </script>
 </body>
 </html>
+"""
