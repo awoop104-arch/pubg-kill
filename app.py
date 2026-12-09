@@ -1690,87 +1690,310 @@ HTML_PAGE = r"""<!DOCTYPE html>
       color: #111111 !important;
     }
 
-    /* 핀볼 뽑기 레이아웃 */
-    .pinball-layout {
-      display: grid;
-      grid-template-columns: minmax(320px, 440px) minmax(280px, 1fr);
-      gap: 14px;
-      align-items: start;
-      max-width: 920px;
+    /* 핀볼 룰렛 · 다이나믹 코스 레이싱 */
+    .pb-shell {
+      width: 100%;
+      max-width: 1240px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #f8fafc;
     }
-    @media (max-width: 780px) {
-      .pinball-layout {
-        grid-template-columns: 1fr;
+    .pb-stage-wrap {
+      width: 100%;
+      height: 620px;
+      background: #05070d;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 165px 1fr 220px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 900px) {
+      .pb-stage-wrap {
+        grid-template-columns: 115px 1fr;
+        height: 540px;
+      }
+      .pb-rank-pane {
+        display: none;
       }
     }
-    .pinball-stage-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-main);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: var(--shadow-card);
+    .pb-minimap-pane {
+      border-right: 1px solid #1e293b;
+      background: #070b14;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      padding: 8px;
     }
-    .pinball-canvas {
-      width: 100%;
-      max-width: 400px;
-      height: auto;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-strong);
-      background: #0b1120;
-      display: block;
+    .pb-main-pane {
+      position: relative;
+      background: #04060c;
+      overflow: hidden;
     }
-    .pinball-result-banner {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 9px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-main);
-      text-align: center;
-      font-size: 14px;
+    .pb-rank-pane {
+      border-left: 1px solid #1e293b;
+      background: #070b14;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .pb-rank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
       font-weight: 800;
-      color: var(--accent-teal);
+      color: #cbd5e1;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1e293b;
     }
-    .pinball-side-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-main);
+    .pb-rank-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .pb-rank-item.winner {
+      border-color: #facc15;
+      background: #1e1b08;
+      color: #fef08a;
+    }
+    .pb-rank-badge {
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 26px;
+      color: #94a3b8;
+    }
+    .pb-rank-item.winner .pb-rank-badge {
+      color: #facc15;
+    }
+    .pb-rank-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .pb-bottom-panel {
+      width: 100%;
+      background: #141923;
+      border: 1px solid #263042;
       border-radius: 12px;
-      padding: 14px;
-      box-shadow: var(--shadow-card);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr auto;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .pb-bottom-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+    .pb-input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pb-box-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pb-textarea {
+      width: 100%;
+      height: 86px;
+      resize: none;
+      background: #0b0f17 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #334155 !important;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      font-family: inherit;
+    }
+    .pb-options-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .pb-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pb-opt-title {
+      width: 72px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .pb-options-box select,
+    .pb-options-box input[type="number"] {
+      background: #0b0f17 !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155 !important;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pb-options-box input[type="number"] {
+      width: 64px;
+      text-align: center;
+    }
+    .pb-actions-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 170px;
+    }
+    .pb-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .pb-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .pb-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .pb-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .pb-btn-shuffle {
+      background: #273244;
+      color: #f8fafc;
+      flex: 1;
+    }
+    .pb-btn-shuffle:hover:not(:disabled) {
+      background: #334155;
+    }
+    .pb-btn-start {
+      background: #10b981;
+      color: #042f1e;
+      flex: 1.3;
+    }
+    .pb-btn-start:hover:not(:disabled) {
+      background: #34d399;
+    }
+    .pb-btn-reset {
+      background: #1e293b;
+      color: #cbd5e1;
+      width: 100%;
+    }
+    .pb-btn-reset:hover:not(:disabled) {
+      background: #2b3a50;
+    }
+    .pb-history-panel {
+      width: 100%;
+      background: #141923;
+      border: 1px solid #263042;
+      border-radius: 12px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .pinball-textarea {
-      width: 100%;
-      min-height: 150px;
-      resize: vertical;
-      line-height: 1.45;
-    }
-    .pinball-btn-row {
+    .pb-history-top {
       display: flex;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pb-history-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .pb-btn-clear-all {
+      background: #281b22;
+      color: #fda4af;
+      border: 1px solid #5c2735;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .pb-btn-clear-all:hover:not(:disabled) {
+      background: #3b222d;
+    }
+    .pb-history-list {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-    }
-    .pinball-history-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      max-height: 130px;
+      max-height: 260px;
       overflow-y: auto;
     }
-    .pinball-chip {
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-strong);
+    .pb-history-card {
+      background: #0b0f17;
+      border: 1px solid #232d3f;
+      border-radius: 9px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pb-history-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 12px;
-      font-weight: 700;
-      color: var(--text-strong);
+      color: #94a3b8;
+    }
+    .pb-history-winners {
+      font-size: 13px;
+      font-weight: 800;
+      color: #facc15;
+    }
+    .pb-history-all {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .pb-btn-del-item {
+      background: transparent;
+      color: #94a3b8;
+      padding: 2px 6px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+    .pb-btn-del-item:hover {
+      background: #1e293b;
+      color: #f87171;
+    }
+    .pb-history-empty {
+      font-size: 12px;
+      color: #64748b;
+      padding: 6px 2px;
+    }
+    .pb-shell canvas {
+      display: block;
     }
   </style>
 </head>
@@ -1793,7 +2016,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <div class="auth-row">
         <div class="auth-left" id="authControls"></div>
-        <div class="info-text">비로그인 상태: 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
+        <div class="info-text">비로그인 상태: 점수판·핀볼 뽑기 편집 가능 / 로그인 상태: 전체 편집 가능</div>
       </div>
     </div>
 
@@ -1891,324 +2114,995 @@ HTML_PAGE = r"""<!DOCTYPE html>
     let presenceTimer = null;
     let syncPollTimer = null;
 
-    // 핀볼 뽑기 상태
-    let pinballEntriesRaw = "1번 슬롯\n2번 슬롯\n3번 슬롯\n4번 슬롯\n5번 슬롯\n6번 슬롯";
-    let pinballHistory = [];
-    let pinballAnimId = null;
-    let pinballBall = null;
-    let pinballPegs = [];
-    let pinballSlots = [];
-    let pinballWinnerIdx = -1;
+    // 핀볼 룰렛 · 다이나믹 코스 레이싱 상태
+    const PB_STORAGE_KEY = "pinball_roulette_saved_records_v1";
+    const PB_COURSE_W = 540;
+    const PB_COURSE_H = 3500;
+    const PB_GRAVITY = 780;
+    const PB_BALL_R = 15;
+    const PB_SUBSTEPS = 10;
+    const PB_PALETTE = [
+      "#f87171", "#fde047", "#a3e635", "#4ade80",
+      "#22d3ee", "#60a5fa", "#c084fc", "#f472b6",
+      "#fb923c", "#2dd4bf", "#a78bfa", "#facc15"
+    ];
 
-    function parsePinballItems(rawText) {
-      const parts = String(rawText || "")
+    let pbNamesRaw = "1,2,3,4,5,6,7,8";
+    let pbCourseType = "spiral";
+    let pbWinMode = "first";
+    let pbMultiCount = 3;
+    let pbSegments = [];
+    let pbPegs = [];
+    let pbBumpers = [];
+    let pbSpinners = [];
+    let pbMovers = [];
+    let pbBalls = [];
+    let pbFinishedOrder = [];
+    let pbSavedRecords = [];
+    let pbCurrentRaceRecorded = false;
+    let pbRunning = false;
+    let pbSimTime = 0;
+    let pbCamY = 0;
+    let pbSoundOn = true;
+    let pbAudioCtx = null;
+    let pbLastSoundTime = 0;
+    let pbRafId = null;
+    let pbPrevNow = performance.now();
+
+    function stopPinballLoop() {
+      if (pbRafId) {
+        cancelAnimationFrame(pbRafId);
+        pbRafId = null;
+      }
+    }
+
+    function pbLoadSavedRecords() {
+      try {
+        const raw = localStorage.getItem(PB_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        pbSavedRecords = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        pbSavedRecords = [];
+      }
+    }
+
+    function pbPersistSavedRecords() {
+      try {
+        localStorage.setItem(PB_STORAGE_KEY, JSON.stringify(pbSavedRecords));
+      } catch (e) {}
+    }
+
+    function pbFormatNowLabel() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function pbIsWinnerRank(rank, total) {
+      if (pbWinMode === "first") return rank === 1;
+      if (pbWinMode === "last") return rank === total;
+      const n = Math.max(1, Math.min(total, Number.isNaN(pbMultiCount) ? 1 : pbMultiCount));
+      return rank <= n;
+    }
+
+    function pbSaveFinishedRaceRecord() {
+      if (pbCurrentRaceRecorded || pbFinishedOrder.length === 0) return;
+      pbCurrentRaceRecorded = true;
+
+      const courseLabels = {
+        spiral: "운명의 트랙",
+        pinball: "핀볼 협곡",
+        gate: "스윙 게이트"
+      };
+      const courseName = courseLabels[pbCourseType] || pbCourseType;
+      const total = pbFinishedOrder.length;
+
+      const orderedNames = pbFinishedOrder.map(b => b.name);
+      const winners = pbFinishedOrder
+        .filter((_, idx) => pbIsWinnerRank(idx + 1, total))
+        .map(b => b.name);
+
+      let modeLabel = "첫번째";
+      if (pbWinMode === "last") modeLabel = "마지막";
+      else if (pbWinMode === "multi") {
+        const n = Math.max(1, Math.min(total, Number.isNaN(pbMultiCount) ? 1 : pbMultiCount));
+        modeLabel = `상위 ${n}명`;
+      }
+
+      pbSavedRecords.unshift({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        time: pbFormatNowLabel(),
+        courseName,
+        modeLabel,
+        winners,
+        orderedNames
+      });
+
+      if (pbSavedRecords.length > 50) {
+        pbSavedRecords = pbSavedRecords.slice(0, 50);
+      }
+      pbPersistSavedRecords();
+      pbRenderSavedRecords();
+    }
+
+    function pbDeleteSavedRecord(id) {
+      pbSavedRecords = pbSavedRecords.filter(r => r.id !== id);
+      pbPersistSavedRecords();
+      pbRenderSavedRecords();
+    }
+
+    function pbClearSavedHistory() {
+      pbSavedRecords = [];
+      pbPersistSavedRecords();
+      pbRenderSavedRecords();
+    }
+
+    function pbRenderSavedRecords() {
+      const wrap = document.getElementById("pbSavedHistoryList");
+      if (!wrap) return;
+      if (!pbSavedRecords.length) {
+        wrap.innerHTML = `<div class="pb-history-empty">저장된 이전 추첨 기록이 없습니다. 경기가 끝나면 자동으로 저장됩니다.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = pbSavedRecords.map(rec => {
+        const winText = rec.winners && rec.winners.length ? rec.winners.join(", ") : "-";
+        const fullText = (rec.orderedNames || []).map((name, i) => `#${i + 1} ${name}`).join(" → ");
+        return `
+          <div class="pb-history-card">
+            <div class="pb-history-meta">
+              <span>${escapeHtml(rec.time)} · <strong>${escapeHtml(rec.courseName)}</strong> (${escapeHtml(rec.modeLabel)})</span>
+              <button type="button" class="pb-btn pb-btn-del-item" onclick="pbDeleteSavedRecord('${escapeHtml(rec.id)}')">삭제</button>
+            </div>
+            <div class="pb-history-winners">당첨: ${escapeHtml(winText)}</div>
+            <div class="pb-history-all">${escapeHtml(fullText)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function pbPlayBounce(freq = 540, gainPeak = 0.04) {
+      if (!pbSoundOn) return;
+      const nowMs = performance.now();
+      if (nowMs - pbLastSoundTime < 28) return;
+      pbLastSoundTime = nowMs;
+      try {
+        if (!pbAudioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          pbAudioCtx = new AC();
+        }
+        if (pbAudioCtx.state === "suspended") pbAudioCtx.resume();
+        const osc = pbAudioCtx.createOscillator();
+        const gain = pbAudioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, pbAudioCtx.currentTime);
+        gain.gain.setValueAtTime(gainPeak, pbAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, pbAudioCtx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(pbAudioCtx.destination);
+        osc.start();
+        osc.stop(pbAudioCtx.currentTime + 0.045);
+      } catch (e) {}
+    }
+
+    function pbToggleSound() {
+      pbSoundOn = !pbSoundOn;
+      const btn = document.getElementById("pbSoundToggleBtn");
+      if (btn) btn.textContent = pbSoundOn ? "ON" : "OFF";
+    }
+
+    function pbSyncMultiCountVisibility() {
+      const sel = document.getElementById("pbWinModeSelect");
+      if (sel) pbWinMode = sel.value;
+      const wrap = document.getElementById("pbMultiCountWrap");
+      if (wrap) wrap.style.display = pbWinMode === "multi" ? "inline-flex" : "none";
+      pbRenderRankings();
+    }
+
+    function pbOnMultiCountInput() {
+      const inp = document.getElementById("pbMultiCountInput");
+      if (inp) {
+        const parsed = parseInt(inp.value, 10);
+        pbMultiCount = Number.isNaN(parsed) ? 1 : Math.max(1, Math.min(50, parsed));
+      }
+      pbRenderRankings();
+    }
+
+    function pbParseNames() {
+      const list = String(pbNamesRaw || "")
         .split(/[\n,]+/)
         .map(s => s.trim())
         .filter(Boolean);
-      return parts.length >= 2 ? parts.slice(0, 12) : ["슬롯 1", "슬롯 2", "슬롯 3", "슬롯 4"];
+      return list.length > 0 ? list : ["1", "2", "3", "4"];
     }
 
-    function stopPinballLoop() {
-      if (pinballAnimId) {
-        cancelAnimationFrame(pinballAnimId);
-        pinballAnimId = null;
-      }
-    }
+    function pbHandleNamesRealtimeChange() {
+      const ta = document.getElementById("pbNamesInput");
+      if (ta) pbNamesRaw = ta.value;
+      const names = pbParseNames();
 
-    function buildPinballBoardGeometry(width, height, slotCount) {
-      const pegs = [];
-      const rows = 7;
-      const topY = 72;
-      const bottomY = height - 92;
-      const rowGap = (bottomY - topY) / (rows - 1);
-      const marginX = 36;
-      const usableW = width - marginX * 2;
-      const baseCols = Math.max(5, Math.min(8, slotCount + 2));
+      if (!pbRunning && pbFinishedOrder.length === 0) {
+        const count = names.length;
+        const startSpan = Math.min(PB_COURSE_W - 160, Math.max(90, (count - 1) * 44));
+        const startX0 = (PB_COURSE_W - startSpan) / 2;
 
-      for (let r = 0; r < rows; r++) {
-        const cols = (r % 2 === 0) ? baseCols : Math.max(4, baseCols - 1);
-        const stepX = cols > 1 ? usableW / (cols - 1) : 0;
-        const y = topY + r * rowGap;
-        for (let c = 0; c < cols; c++) {
-          const x = cols === 1 ? width / 2 : marginX + c * stepX;
-          pegs.push({ x, y, r: 5.5, hitFlash: 0 });
-        }
-      }
-
-      const slots = [];
-      const slotH = 44;
-      const slotY = height - slotH - 12;
-      const slotW = width / slotCount;
-      for (let i = 0; i < slotCount; i++) {
-        slots.push({
-          index: i,
-          x: i * slotW,
-          y: slotY,
-          w: slotW,
-          h: slotH
+        pbBalls = names.map((name, idx) => {
+          const existing = pbBalls[idx];
+          const bx = count === 1 ? PB_COURSE_W / 2 : startX0 + (startSpan * idx) / (count - 1);
+          return {
+            id: idx + 1,
+            name,
+            color: PB_PALETTE[idx % PB_PALETTE.length],
+            x: existing ? existing.x : bx,
+            y: existing ? existing.y : 72 + (idx % 3) * 14,
+            vx: existing ? existing.vx : 0,
+            vy: existing ? existing.vy : 0,
+            r: PB_BALL_R,
+            finished: false,
+            rank: 0
+          };
         });
-      }
-      return { pegs, slots };
-    }
-
-    function drawPinballScene(canvas, items) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#0b1120";
-      ctx.fillRect(0, 0, w, h);
-
-      // 좌우 가이드 레일
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(14, 18);
-      ctx.lineTo(14, h - 14);
-      ctx.lineTo(w - 14, h - 14);
-      ctx.lineTo(w - 14, 18);
-      ctx.stroke();
-
-      // 상단 발사대 표기
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(w * 0.25, 14, w * 0.5, 22);
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "bold 11px '맑은 고딕', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("PINBALL DRAW DROP ZONE", w / 2, 25);
-
-      // 핀 그리기
-      for (const p of pinballPegs) {
-        if (p.hitFlash > 0) {
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r + 2.5, 0, Math.PI * 2);
-          ctx.fill();
-          p.hitFlash = Math.max(0, p.hitFlash - 0.08);
-        }
-        ctx.fillStyle = "#e2e8f0";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 하단 당첨 슬롯 그리기
-      for (let i = 0; i < pinballSlots.length; i++) {
-        const s = pinballSlots[i];
-        const isWinner = (i === pinballWinnerIdx);
-        ctx.fillStyle = isWinner ? "#0f766e" : (i % 2 === 0 ? "#172236" : "#131c2c");
-        ctx.fillRect(s.x + 2, s.y, Math.max(4, s.w - 4), s.h);
-        ctx.strokeStyle = isWinner ? "#5eead4" : "#334155";
-        ctx.lineWidth = isWinner ? 2 : 1;
-        ctx.strokeRect(s.x + 2, s.y, Math.max(4, s.w - 4), s.h);
-
-        ctx.fillStyle = isWinner ? "#ffffff" : "#e2e8f0";
-        ctx.font = `bold ${s.w < 64 ? 10.5 : 12}px '맑은 고딕', sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const label = items[i] || `#${i + 1}`;
-        const maxChars = Math.max(3, Math.floor((s.w - 8) / 11));
-        const clipped = label.length > maxChars ? label.slice(0, maxChars) + "…" : label;
-        ctx.fillText(clipped, s.x + s.w / 2, s.y + s.h / 2);
-      }
-
-      // 공 그리기
-      if (pinballBall) {
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(pinballBall.x, pinballBall.y, pinballBall.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fef08a";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-    }
-
-    function launchPinballDraw() {
-      stopPinballLoop();
-      const canvas = document.getElementById("pinballCanvas");
-      const statusEl = document.getElementById("pinballResultBanner");
-      const textareaEl = document.getElementById("pinballItemsTextarea");
-      if (textareaEl) {
-        pinballEntriesRaw = textareaEl.value;
-      }
-      const items = parsePinballItems(pinballEntriesRaw);
-      const geom = buildPinballBoardGeometry(canvas ? canvas.width : 380, canvas ? canvas.height : 460, items.length);
-      pinballPegs = geom.pegs;
-      pinballSlots = geom.slots;
-      pinballWinnerIdx = -1;
-
-      const startX = (canvas ? canvas.width : 380) * (0.28 + Math.random() * 0.44);
-      pinballBall = {
-        x: startX,
-        y: 44,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: 1.5,
-        r: 8.5
-      };
-
-      if (statusEl) {
-        statusEl.textContent = "공이 떨어지는 중...";
-      }
-
-      const step = () => {
-        if (!pinballBall || !canvas) return;
-        const w = canvas.width;
-        const h = canvas.height;
-
-        pinballBall.vy += 0.24;
-        pinballBall.vx *= 0.994;
-        pinballBall.x += pinballBall.vx;
-        pinballBall.y += pinballBall.vy;
-
-        // 좌우 벽 충돌
-        const leftWall = 14 + pinballBall.r;
-        const rightWall = w - 14 - pinballBall.r;
-        if (pinballBall.x < leftWall) {
-          pinballBall.x = leftWall;
-          pinballBall.vx = Math.abs(pinballBall.vx) * 0.72 + 0.3;
-        } else if (pinballBall.x > rightWall) {
-          pinballBall.x = rightWall;
-          pinballBall.vx = -Math.abs(pinballBall.vx) * 0.72 - 0.3;
-        }
-
-        // 핀 충돌
-        for (const p of pinballPegs) {
-          const dx = pinballBall.x - p.x;
-          const dy = pinballBall.y - p.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = pinballBall.r + p.r;
-          if (dist > 0 && dist < minDist) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            pinballBall.x = p.x + nx * (minDist + 0.5);
-            pinballBall.y = p.y + ny * (minDist + 0.5);
-            const dot = pinballBall.vx * nx + pinballBall.vy * ny;
-            pinballBall.vx = (pinballBall.vx - 2 * dot * nx) * 0.78 + (Math.random() - 0.5) * 1.4;
-            pinballBall.vy = Math.max(1.6, (pinballBall.vy - 2 * dot * ny) * 0.78);
-            p.hitFlash = 1.0;
-          }
-        }
-
-        // 슬롯 도달 판정
-        const targetSlotY = h - 56 - pinballBall.r;
-        if (pinballBall.y >= targetSlotY) {
-          pinballBall.y = targetSlotY;
-          let landedIdx = 0;
-          for (let i = 0; i < pinballSlots.length; i++) {
-            const s = pinballSlots[i];
-            if (pinballBall.x >= s.x && pinballBall.x <= s.x + s.w) {
-              landedIdx = i;
-              break;
-            }
-          }
-          pinballWinnerIdx = landedIdx;
-          const winnerName = items[landedIdx] || `#${landedIdx + 1}`;
-          pinballHistory.unshift(winnerName);
-          if (pinballHistory.length > 20) pinballHistory.pop();
-
-          drawPinballScene(canvas, items);
-          if (statusEl) {
-            statusEl.textContent = `당첨: ${winnerName}`;
-          }
-          renderPinballHistoryBox();
-          pinballAnimId = null;
-          return;
-        }
-
-        drawPinballScene(canvas, items);
-        pinballAnimId = requestAnimationFrame(step);
-      };
-
-      pinballAnimId = requestAnimationFrame(step);
-    }
-
-    function clearPinballBoard() {
-      stopPinballLoop();
-      pinballBall = null;
-      pinballWinnerIdx = -1;
-      const textareaEl = document.getElementById("pinballItemsTextarea");
-      if (textareaEl) {
-        pinballEntriesRaw = textareaEl.value;
-      }
-      const items = parsePinballItems(pinballEntriesRaw);
-      const canvas = document.getElementById("pinballCanvas");
-      if (canvas) {
-        const geom = buildPinballBoardGeometry(canvas.width, canvas.height, items.length);
-        pinballPegs = geom.pegs;
-        pinballSlots = geom.slots;
-        drawPinballScene(canvas, items);
-      }
-      const statusEl = document.getElementById("pinballResultBanner");
-      if (statusEl) {
-        statusEl.textContent = "버튼을 눌러 시작하세요.";
-      }
-    }
-
-    function renderPinballHistoryBox() {
-      const box = document.getElementById("pinballHistoryBox");
-      if (!box) return;
-      if (!pinballHistory.length) {
-        box.innerHTML = `<span class="info-text">추첨 기록이 없습니다.</span>`;
+        pbRenderRankings();
         return;
       }
-      box.innerHTML = pinballHistory
-        .map((item, idx) => `<span class="pinball-chip">${idx + 1}. ${escapeHtml(item)}</span>`)
-        .join("");
+
+      pbBalls.forEach((b, idx) => {
+        if (idx < names.length) {
+          b.name = names[idx];
+        } else if (!b.finished) {
+          b.name = `#${b.id}`;
+        }
+      });
+      pbRenderRankings();
+    }
+
+    function pbShuffleNames() {
+      if (pbRunning) return;
+      const arr = pbParseNames();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      pbNamesRaw = arr.join(", ");
+      const ta = document.getElementById("pbNamesInput");
+      if (ta) ta.value = pbNamesRaw;
+      pbPrepareBalls();
+    }
+
+    function pbAddSegment(x1, y1, x2, y2, color = "#cbd5e1") {
+      pbSegments.push({ x1, y1, x2, y2, color });
+    }
+
+    function pbAddMover(baseX, baseY, ampX, ampY, speed, phase, halfLen, angle = 0) {
+      pbMovers.push({
+        baseX, baseY, ampX, ampY, speed, phase, halfLen,
+        halfThick: 6,
+        angle,
+        x: baseX,
+        y: baseY,
+        prevX: baseX,
+        prevY: baseY
+      });
+    }
+
+    function pbBuildCourse() {
+      const sel = document.getElementById("pbCourseSelect");
+      if (sel) pbCourseType = sel.value;
+
+      pbSegments = [];
+      pbPegs = [];
+      pbBumpers = [];
+      pbSpinners = [];
+      pbMovers = [];
+
+      const leftWall = 55;
+      const rightWall = PB_COURSE_W - 55;
+
+      pbAddSegment(leftWall, 40, leftWall, PB_COURSE_H - 120, "#94a3b8");
+      pbAddSegment(rightWall, 40, rightWall, PB_COURSE_H - 120, "#94a3b8");
+
+      if (pbCourseType === "spiral") {
+        pbAddSegment(leftWall, 150, 225, 290);
+        pbAddSegment(rightWall, 230, 315, 370);
+
+        pbAddSegment(leftWall, 470, 385, 620);
+        pbAddSegment(rightWall, 710, 155, 860);
+        pbAddSegment(leftWall, 960, 395, 1110);
+
+        pbSpinners.push({ cx: 270, cy: 1250, len: 190, halfThick: 6, angle: 0.3, omega: 2.4 });
+        pbSpinners.push({ cx: 270, cy: 1580, len: 210, halfThick: 6, angle: -0.6, omega: -2.8 });
+
+        pbAddMover(270, 1820, 105, 0, 2.3, 0, 72, 0);
+        pbAddMover(270, 2060, 115, 0, 2.7, 1.8, 72, 0);
+
+        pbBumpers.push({ x: 165, y: 2320, r: 22, flash: 0 });
+        pbBumpers.push({ x: PB_COURSE_W - 165, y: 2320, r: 22, flash: 0 });
+        pbBumpers.push({ x: 270, y: 2470, r: 26, flash: 0 });
+
+        for (let r = 0; r < 8; r++) {
+          const odd = r % 2 === 1;
+          const cols = odd ? 6 : 7;
+          const span = rightWall - leftWall - 100;
+          const step = span / (cols - 1);
+          for (let c = 0; c < cols; c++) {
+            pbPegs.push({ x: leftWall + 50 + c * step, y: 2620 + r * 54, r: 6.5, flash: 0 });
+          }
+        }
+      } else if (pbCourseType === "pinball") {
+        pbAddSegment(leftWall, 130, 175, 230, "#22d3ee");
+        pbAddSegment(rightWall, 130, PB_COURSE_W - 175, 230, "#22d3ee");
+
+        for (let i = 0; i < 6; i++) {
+          const bx = 115 + i * 62;
+          pbAddSegment(bx - 16, 370, bx + 16, 415, "#22d3ee");
+        }
+        for (let i = 0; i < 5; i++) {
+          const bx = 145 + i * 62;
+          pbAddSegment(bx + 16, 520, bx - 16, 565, "#38bdf8");
+        }
+
+        pbSpinners.push({ cx: 185, cy: 820, len: 160, halfThick: 6, angle: 0, omega: 3.1 });
+        pbSpinners.push({ cx: PB_COURSE_W - 185, cy: 820, len: 160, halfThick: 6, angle: 1.57, omega: -3.1 });
+        pbSpinners.push({ cx: 270, cy: 1120, len: 220, halfThick: 7, angle: 0.4, omega: 2.6 });
+
+        const bCoords = [
+          [165, 1380], [270, 1340], [375, 1380],
+          [210, 1520], [330, 1520], [270, 1660]
+        ];
+        for (const [bx, by] of bCoords) {
+          pbBumpers.push({ x: bx, y: by, r: 23, flash: 0 });
+        }
+
+        pbAddMover(270, 1900, 110, 0, 2.9, 0, 68, 0.15);
+        pbAddMover(270, 2140, 110, 0, 3.2, 2.2, 68, -0.15);
+
+        for (let r = 0; r < 11; r++) {
+          const odd = r % 2 === 1;
+          const cols = odd ? 7 : 8;
+          const span = rightWall - leftWall - 90;
+          const step = span / (cols - 1);
+          for (let c = 0; c < cols; c++) {
+            pbPegs.push({ x: leftWall + 45 + c * step, y: 2340 + r * 54, r: 6.5, flash: 0 });
+          }
+        }
+      } else {
+        pbAddSegment(leftWall, 140, 200, 240, "#f472b6");
+        pbAddSegment(rightWall, 140, PB_COURSE_W - 200, 240, "#f472b6");
+
+        pbAddMover(270, 440, 125, 0, 3.0, 0.0, 76, 0);
+        pbAddMover(270, 680, 125, 0, 3.3, 1.5, 76, 0);
+        pbAddMover(270, 920, 125, 0, 2.8, 3.1, 76, 0);
+
+        pbSpinners.push({ cx: 270, cy: 1240, len: 230, halfThick: 7, angle: 0.2, omega: -3.2 });
+
+        pbAddMover(175, 1560, 45, 55, 2.5, 0.5, 58, 0.35);
+        pbAddMover(PB_COURSE_W - 175, 1560, 45, 55, 2.5, 2.5, 58, -0.35);
+
+        pbBumpers.push({ x: 270, y: 1840, r: 28, flash: 0 });
+        pbBumpers.push({ x: 155, y: 2020, r: 22, flash: 0 });
+        pbBumpers.push({ x: PB_COURSE_W - 155, y: 2020, r: 22, flash: 0 });
+
+        pbSpinners.push({ cx: 195, cy: 2340, len: 155, halfThick: 6, angle: 0.8, omega: 3.4 });
+        pbSpinners.push({ cx: PB_COURSE_W - 195, cy: 2340, len: 155, halfThick: 6, angle: -0.8, omega: -3.4 });
+
+        for (let r = 0; r < 9; r++) {
+          const odd = r % 2 === 1;
+          const cols = odd ? 6 : 7;
+          const span = rightWall - leftWall - 100;
+          const step = span / (cols - 1);
+          for (let c = 0; c < cols; c++) {
+            pbPegs.push({ x: leftWall + 50 + c * step, y: 2580 + r * 54, r: 6.5, flash: 0 });
+          }
+        }
+      }
+
+      const goalY = PB_COURSE_H - 150;
+      pbAddSegment(leftWall, goalY - 210, 235, goalY - 10, "#facc15");
+      pbAddSegment(rightWall, goalY - 210, PB_COURSE_W - 235, goalY - 10, "#facc15");
+
+      pbAddMover(270, goalY - 115, 78, 0, 3.4, 0.4, 46, 0);
+      pbSpinners.push({ cx: 270, cy: goalY - 52, len: 118, halfThick: 5.5, angle: 0.5, omega: 3.0 });
+
+      pbUpdateDynamicObstacles(0);
+      pbPrepareBalls();
+    }
+
+    function pbUpdateDynamicObstacles(dt) {
+      pbSimTime += dt;
+      for (const sp of pbSpinners) {
+        sp.angle += sp.omega * dt;
+      }
+      for (const mv of pbMovers) {
+        mv.prevX = mv.x;
+        mv.prevY = mv.y;
+        const s = Math.sin(pbSimTime * mv.speed + mv.phase);
+        mv.x = mv.baseX + mv.ampX * s;
+        mv.y = mv.baseY + mv.ampY * s;
+      }
+    }
+
+    function pbSyncActionButtons() {
+      const startBtn = document.getElementById("pbStartBtn");
+      const shuffleBtn = document.getElementById("pbShuffleBtn");
+      const courseSel = document.getElementById("pbCourseSelect");
+      if (startBtn) startBtn.disabled = pbRunning;
+      if (shuffleBtn) shuffleBtn.disabled = pbRunning;
+      if (courseSel) courseSel.disabled = pbRunning;
+    }
+
+    function pbPrepareBalls() {
+      const names = pbParseNames();
+      pbBalls = [];
+      pbFinishedOrder = [];
+      pbCurrentRaceRecorded = false;
+      pbSimTime = 0;
+      pbCamY = 0;
+
+      const count = names.length;
+      const startSpan = Math.min(PB_COURSE_W - 160, Math.max(90, (count - 1) * 44));
+      const startX0 = (PB_COURSE_W - startSpan) / 2;
+
+      names.forEach((name, idx) => {
+        const bx = count === 1 ? PB_COURSE_W / 2 : startX0 + (startSpan * idx) / (count - 1);
+        pbBalls.push({
+          id: idx + 1,
+          name,
+          color: PB_PALETTE[idx % PB_PALETTE.length],
+          x: bx + (Math.random() - 0.5) * 6,
+          y: 72 + (idx % 3) * 14,
+          vx: (Math.random() - 0.5) * 45,
+          vy: 0,
+          r: PB_BALL_R,
+          finished: false,
+          rank: 0
+        });
+      });
+
+      pbRenderRankings();
+    }
+
+    function pbStartRace() {
+      if (pbRunning) return;
+      if (pbBalls.length === 0 || pbBalls.every(b => b.finished)) {
+        pbPrepareBalls();
+      }
+      pbCurrentRaceRecorded = false;
+      pbRunning = true;
+      pbSyncActionButtons();
+      pbPlayBounce(760, 0.06);
+    }
+
+    function pbResetRace() {
+      pbRunning = false;
+      pbSyncActionButtons();
+      pbPrepareBalls();
+    }
+
+    function pbRenderRankings() {
+      const listEl = document.getElementById("pbRankList");
+      const progEl = document.getElementById("pbProgressCount");
+      const total = pbBalls.length;
+      if (progEl) progEl.textContent = `${pbFinishedOrder.length} / ${total}`;
+      if (!listEl) return;
+
+      if (pbFinishedOrder.length === 0) {
+        listEl.innerHTML = `<div style="color:#64748b; font-size:12px; padding:6px 2px;">결승선 통과 순서가 여기에 표시됩니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = pbFinishedOrder.map((b, idx) => {
+        const rank = idx + 1;
+        const win = pbIsWinnerRank(rank, total);
+        return `
+          <div class="pb-rank-item ${win ? "winner" : ""}">
+            <span class="pb-rank-badge">#${rank}</span>
+            <span class="pb-rank-dot" style="background:${b.color};"></span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(b.name)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function pbCollideBallWithSegment(ball, seg, restitution = 0.78, impulseVx = 0, impulseVy = 0) {
+      const x1 = seg.x1, y1 = seg.y1, x2 = seg.x2, y2 = seg.y2;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return false;
+
+      let t = ((ball.x - x1) * dx + (ball.y - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      const cx = x1 + t * dx;
+      const cy = y1 + t * dy;
+
+      const rx = ball.x - cx;
+      const ry = ball.y - cy;
+      const distSq = rx * rx + ry * ry;
+      if (distSq <= 0.0001 || distSq >= ball.r * ball.r) return false;
+
+      const dist = Math.sqrt(distSq);
+      const nx = rx / dist;
+      const ny = ry / dist;
+      const overlap = ball.r - dist;
+
+      ball.x += nx * overlap;
+      ball.y += ny * overlap;
+
+      const vn = ball.vx * nx + ball.vy * ny;
+      if (vn < 0) {
+        ball.vx -= (1 + restitution) * vn * nx;
+        ball.vy -= (1 + restitution) * vn * ny;
+        ball.vx += impulseVx;
+        ball.vy += impulseVy;
+        if (Math.abs(ball.vx) < 30 && Math.abs(ny) > 0.72) {
+          ball.vx += (ball.x < PB_COURSE_W / 2 ? 1 : -1) * 52;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function pbStepSimulation(dt) {
+      for (const p of pbPegs) {
+        if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 4.5);
+      }
+      for (const bmp of pbBumpers) {
+        if (bmp.flash > 0) bmp.flash = Math.max(0, bmp.flash - dt * 4);
+      }
+
+      if (!pbRunning) return;
+
+      const mainCanvas = document.getElementById("pbMainCanvas");
+      const subDt = dt / PB_SUBSTEPS;
+      let activeBalls = [];
+
+      for (let s = 0; s < PB_SUBSTEPS; s++) {
+        pbUpdateDynamicObstacles(subDt);
+
+        for (const ball of pbBalls) {
+          if (ball.finished) continue;
+
+          ball.vy += PB_GRAVITY * subDt;
+          ball.x += ball.vx * subDt;
+          ball.y += ball.vy * subDt;
+
+          for (const seg of pbSegments) {
+            if (pbCollideBallWithSegment(ball, seg, 0.78)) {
+              if (s === 0) pbPlayBounce(480 + (ball.id % 7) * 45, 0.025);
+            }
+          }
+
+          for (const sp of pbSpinners) {
+            const half = sp.len * 0.5;
+            const cosA = Math.cos(sp.angle);
+            const sinA = Math.sin(sp.angle);
+            const seg = {
+              x1: sp.cx - cosA * half,
+              y1: sp.cy - sinA * half,
+              x2: sp.cx + cosA * half,
+              y2: sp.cy + sinA * half
+            };
+
+            const dx = seg.x2 - seg.x1;
+            const dy = seg.y2 - seg.y1;
+            const lenSq = dx * dx + dy * dy;
+            let t = ((ball.x - seg.x1) * dx + (ball.y - seg.y1) * dy) / lenSq;
+            t = Math.max(0, Math.min(1, t));
+            const px = seg.x1 + t * dx;
+            const py = seg.y1 + t * dy;
+            const rx = px - sp.cx;
+            const ry = py - sp.cy;
+            const tangVx = -sp.omega * ry * 0.45;
+            const tangVy = sp.omega * rx * 0.45;
+
+            if (pbCollideBallWithSegment(ball, seg, 0.92, tangVx, tangVy)) {
+              if (s === 0) pbPlayBounce(390, 0.035);
+            }
+          }
+
+          for (const mv of pbMovers) {
+            const cosA = Math.cos(mv.angle);
+            const sinA = Math.sin(mv.angle);
+            const seg = {
+              x1: mv.x - cosA * mv.halfLen,
+              y1: mv.y - sinA * mv.halfLen,
+              x2: mv.x + cosA * mv.halfLen,
+              y2: mv.y + sinA * mv.halfLen
+            };
+            const mvVx = (mv.x - mv.prevX) / subDt;
+            const mvVy = (mv.y - mv.prevY) / subDt;
+
+            if (pbCollideBallWithSegment(ball, seg, 0.9, mvVx * 0.45, mvVy * 0.45)) {
+              if (s === 0) pbPlayBounce(430, 0.035);
+            }
+          }
+
+          for (const peg of pbPegs) {
+            const dx = ball.x - peg.x;
+            const dy = ball.y - peg.y;
+            const minD = ball.r + peg.r;
+            const dSq = dx * dx + dy * dy;
+            if (dSq > 0 && dSq < minD * minD) {
+              const d = Math.sqrt(dSq);
+              const nx = dx / d;
+              const ny = dy / d;
+              ball.x += nx * (minD - d);
+              ball.y += ny * (minD - d);
+              const vn = ball.vx * nx + ball.vy * ny;
+              if (vn < 0) {
+                ball.vx -= 1.76 * vn * nx;
+                ball.vy -= 1.76 * vn * ny;
+                ball.vx += (Math.random() - 0.5) * 65;
+                peg.flash = 1;
+                if (s === 0) pbPlayBounce(620 + Math.random() * 160, 0.025);
+              }
+            }
+          }
+
+          for (const bmp of pbBumpers) {
+            const dx = ball.x - bmp.x;
+            const dy = ball.y - bmp.y;
+            const minD = ball.r + bmp.r;
+            const dSq = dx * dx + dy * dy;
+            if (dSq > 0 && dSq < minD * minD) {
+              const d = Math.sqrt(dSq);
+              const nx = dx / d;
+              const ny = dy / d;
+              ball.x += nx * (minD - d);
+              ball.y += ny * (minD - d);
+              const spd = Math.max(480, Math.hypot(ball.vx, ball.vy) * 1.18);
+              ball.vx = nx * spd + (Math.random() - 0.5) * 75;
+              ball.vy = ny * spd;
+              bmp.flash = 1;
+              if (s === 0) pbPlayBounce(340, 0.045);
+            }
+          }
+
+          if (ball.y >= PB_COURSE_H - 150) {
+            ball.finished = true;
+            ball.rank = pbFinishedOrder.length + 1;
+            pbFinishedOrder.push(ball);
+            pbPlayBounce(880, 0.055);
+            pbRenderRankings();
+            break;
+          }
+        }
+      }
+
+      for (const ball of pbBalls) {
+        if (!ball.finished) {
+          activeBalls.push(ball);
+        }
+      }
+
+      const viewH = mainCanvas ? mainCanvas.height : 620;
+      const maxCamY = Math.max(0, PB_COURSE_H - viewH);
+      if (activeBalls.length > 0) {
+        const leadY = Math.max(...activeBalls.map(b => b.y));
+        const targetCam = Math.max(0, Math.min(maxCamY, leadY - viewH * 0.42));
+        pbCamY += (targetCam - pbCamY) * Math.min(1, dt * 6.5);
+      } else if (pbRunning) {
+        pbRunning = false;
+        pbSyncActionButtons();
+        pbSaveFinishedRaceRecord();
+      }
+    }
+
+    function pbResizeMainCanvas() {
+      const mainPane = document.getElementById("pbMainPane");
+      const mainCanvas = document.getElementById("pbMainCanvas");
+      if (!mainPane || !mainCanvas) return;
+      const rect = mainPane.getBoundingClientRect();
+      if (rect.width > 100 && rect.height > 100) {
+        mainCanvas.width = Math.floor(rect.width);
+        mainCanvas.height = Math.floor(rect.height);
+      }
+    }
+
+    function pbDrawMain() {
+      const mainCanvas = document.getElementById("pbMainCanvas");
+      if (!mainCanvas) return;
+      const mctx = mainCanvas.getContext("2d");
+      const w = mainCanvas.width;
+      const h = mainCanvas.height;
+      mctx.clearRect(0, 0, w, h);
+
+      const offsetX = (w - PB_COURSE_W) / 2;
+
+      mctx.save();
+      mctx.translate(offsetX, -pbCamY);
+
+      mctx.lineCap = "round";
+      for (const seg of pbSegments) {
+        mctx.strokeStyle = seg.color || "#cbd5e1";
+        mctx.lineWidth = 4;
+        mctx.beginPath();
+        mctx.moveTo(seg.x1, seg.y1);
+        mctx.lineTo(seg.x2, seg.y2);
+        mctx.stroke();
+      }
+
+      for (const sp of pbSpinners) {
+        const half = sp.len * 0.5;
+        const cosA = Math.cos(sp.angle);
+        const sinA = Math.sin(sp.angle);
+        const x1 = sp.cx - cosA * half;
+        const y1 = sp.cy - sinA * half;
+        const x2 = sp.cx + cosA * half;
+        const y2 = sp.cy + sinA * half;
+
+        mctx.strokeStyle = "#f43f5e";
+        mctx.lineWidth = sp.halfThick * 2;
+        mctx.beginPath();
+        mctx.moveTo(x1, y1);
+        mctx.lineTo(x2, y2);
+        mctx.stroke();
+
+        mctx.beginPath();
+        mctx.arc(sp.cx, sp.cy, 8, 0, Math.PI * 2);
+        mctx.fillStyle = "#fda4af";
+        mctx.fill();
+      }
+
+      for (const mv of pbMovers) {
+        const cosA = Math.cos(mv.angle);
+        const sinA = Math.sin(mv.angle);
+        const x1 = mv.x - cosA * mv.halfLen;
+        const y1 = mv.y - sinA * mv.halfLen;
+        const x2 = mv.x + cosA * mv.halfLen;
+        const y2 = mv.y + sinA * mv.halfLen;
+
+        mctx.strokeStyle = "#fb923c";
+        mctx.lineWidth = mv.halfThick * 2;
+        mctx.beginPath();
+        mctx.moveTo(x1, y1);
+        mctx.lineTo(x2, y2);
+        mctx.stroke();
+      }
+
+      const goalY = PB_COURSE_H - 150;
+      mctx.strokeStyle = "#facc15";
+      mctx.setLineDash([8, 6]);
+      mctx.lineWidth = 2.5;
+      mctx.beginPath();
+      mctx.moveTo(65, goalY);
+      mctx.lineTo(PB_COURSE_W - 65, goalY);
+      mctx.stroke();
+      mctx.setLineDash([]);
+
+      for (const peg of pbPegs) {
+        mctx.beginPath();
+        mctx.arc(peg.x, peg.y, peg.r + peg.flash * 2.5, 0, Math.PI * 2);
+        mctx.fillStyle = peg.flash > 0.1 ? "#fde047" : "#67e8f9";
+        mctx.fill();
+      }
+
+      for (const bmp of pbBumpers) {
+        mctx.beginPath();
+        mctx.arc(bmp.x, bmp.y, bmp.r + bmp.flash * 4, 0, Math.PI * 2);
+        mctx.fillStyle = bmp.flash > 0.1 ? "#facc15" : "#2563eb";
+        mctx.fill();
+        mctx.lineWidth = 2.5;
+        mctx.strokeStyle = "#93c5fd";
+        mctx.stroke();
+      }
+
+      for (const ball of pbBalls) {
+        if (ball.finished) continue;
+        mctx.beginPath();
+        mctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        mctx.fillStyle = ball.color;
+        mctx.fill();
+        mctx.lineWidth = 2;
+        mctx.strokeStyle = "#ffffff";
+        mctx.stroke();
+
+        mctx.font = "800 13px '맑은 고딕', Malgun Gothic, sans-serif";
+        mctx.textAlign = "center";
+        mctx.textBaseline = "bottom";
+        mctx.fillStyle = "#ffffff";
+        mctx.fillText(ball.name, ball.x, ball.y - ball.r - 4);
+      }
+
+      mctx.restore();
+    }
+
+    function pbDrawMinimap() {
+      const miniCanvas = document.getElementById("pbMinimapCanvas");
+      const mainCanvas = document.getElementById("pbMainCanvas");
+      if (!miniCanvas || !mainCanvas) return;
+      const mmctx = miniCanvas.getContext("2d");
+      const mw = miniCanvas.width;
+      const mh = miniCanvas.height;
+      mmctx.clearRect(0, 0, mw, mh);
+
+      const padX = 10;
+      const padY = 12;
+      const scaleX = (mw - padX * 2) / PB_COURSE_W;
+      const scaleY = (mh - padY * 2) / PB_COURSE_H;
+      const scale = Math.min(scaleX, scaleY);
+
+      const drawW = PB_COURSE_W * scale;
+      const drawH = PB_COURSE_H * scale;
+      const ox = (mw - drawW) / 2;
+      const oy = (mh - drawH) / 2;
+
+      mmctx.strokeStyle = "#334155";
+      mmctx.lineWidth = 1;
+      mmctx.strokeRect(ox, oy, drawW, drawH);
+
+      mmctx.strokeStyle = "#94a3b8";
+      mmctx.lineWidth = 1.5;
+      for (const seg of pbSegments) {
+        mmctx.beginPath();
+        mmctx.moveTo(ox + seg.x1 * scale, oy + seg.y1 * scale);
+        mmctx.lineTo(ox + seg.x2 * scale, oy + seg.y2 * scale);
+        mmctx.stroke();
+      }
+
+      mmctx.fillStyle = "#67e8f9";
+      for (const peg of pbPegs) {
+        mmctx.beginPath();
+        mmctx.arc(ox + peg.x * scale, oy + peg.y * scale, Math.max(1.2, peg.r * scale * 0.8), 0, Math.PI * 2);
+        mmctx.fill();
+      }
+
+      mmctx.fillStyle = "#3b82f6";
+      for (const bmp of pbBumpers) {
+        mmctx.beginPath();
+        mmctx.arc(ox + bmp.x * scale, oy + bmp.y * scale, Math.max(2.2, bmp.r * scale * 0.85), 0, Math.PI * 2);
+        mmctx.fill();
+      }
+
+      mmctx.strokeStyle = "#f43f5e";
+      mmctx.lineWidth = 1.6;
+      for (const sp of pbSpinners) {
+        const half = sp.len * 0.5;
+        const cosA = Math.cos(sp.angle);
+        const sinA = Math.sin(sp.angle);
+        mmctx.beginPath();
+        mmctx.moveTo(ox + (sp.cx - cosA * half) * scale, oy + (sp.cy - sinA * half) * scale);
+        mmctx.lineTo(ox + (sp.cx + cosA * half) * scale, oy + (sp.cy + sinA * half) * scale);
+        mmctx.stroke();
+      }
+
+      mmctx.strokeStyle = "#fb923c";
+      mmctx.lineWidth = 1.6;
+      for (const mv of pbMovers) {
+        const cosA = Math.cos(mv.angle);
+        const sinA = Math.sin(mv.angle);
+        mmctx.beginPath();
+        mmctx.moveTo(ox + (mv.x - cosA * mv.halfLen) * scale, oy + (mv.y - sinA * mv.halfLen) * scale);
+        mmctx.lineTo(ox + (mv.x + cosA * mv.halfLen) * scale, oy + (mv.y + sinA * mv.halfLen) * scale);
+        mmctx.stroke();
+      }
+
+      const goalY = PB_COURSE_H - 150;
+      mmctx.strokeStyle = "#facc15";
+      mmctx.lineWidth = 1.2;
+      mmctx.beginPath();
+      mmctx.moveTo(ox + 65 * scale, oy + goalY * scale);
+      mmctx.lineTo(ox + (PB_COURSE_W - 65) * scale, oy + goalY * scale);
+      mmctx.stroke();
+
+      const camBoxY = oy + pbCamY * scale;
+      const camBoxH = Math.min(drawH, mainCanvas.height * scale);
+      mmctx.strokeStyle = "#38bdf8";
+      mmctx.lineWidth = 1.5;
+      mmctx.strokeRect(ox, camBoxY, drawW, camBoxH);
+
+      for (const ball of pbBalls) {
+        if (ball.finished) continue;
+        mmctx.beginPath();
+        mmctx.arc(ox + ball.x * scale, oy + ball.y * scale, 3.2, 0, Math.PI * 2);
+        mmctx.fillStyle = ball.color;
+        mmctx.fill();
+      }
+    }
+
+    function pbFrame(now) {
+      if (inLobby || currentMode !== "pinball") {
+        pbRafId = null;
+        return;
+      }
+      const dt = Math.min(0.033, (now - pbPrevNow) / 1000);
+      pbPrevNow = now;
+      pbStepSimulation(dt);
+      pbDrawMain();
+      pbDrawMinimap();
+      pbRafId = requestAnimationFrame(pbFrame);
+    }
+
+    function startPinballLoop() {
+      stopPinballLoop();
+      pbPrevNow = performance.now();
+      pbRafId = requestAnimationFrame(pbFrame);
     }
 
     function renderPinballView() {
       stopPinballLoop();
+      pbLoadSavedRecords();
       const container = document.getElementById("mainContent");
       container.innerHTML = `
-        <div class="pinball-layout">
-          <div class="pinball-stage-card">
-            <canvas id="pinballCanvas" class="pinball-canvas" width="380" height="460"></canvas>
-            <div class="pinball-result-banner" id="pinballResultBanner">버튼을 눌러 시작하세요.</div>
-            <div class="pinball-btn-row">
-              <button type="button" class="primary" onclick="launchPinballDraw()">시작</button>
-              <button type="button" onclick="clearPinballBoard()">보드 초기화</button>
+        <div class="pb-shell">
+          <div class="pb-stage-wrap">
+            <div class="pb-minimap-pane">
+              <canvas id="pbMinimapCanvas" width="145" height="590"></canvas>
+            </div>
+            <div class="pb-main-pane" id="pbMainPane">
+              <canvas id="pbMainCanvas" width="840" height="620"></canvas>
+            </div>
+            <div class="pb-rank-pane">
+              <div class="pb-rank-header">
+                <span>순위</span>
+                <span id="pbProgressCount">0 / 0</span>
+              </div>
+              <div id="pbRankList"></div>
             </div>
           </div>
 
-          <div class="pinball-side-card">
-            <div>
-              <strong>추첨 항목 (줄바꿈 또는 쉼표로 구분, 최대 12개)</strong>
-              <div class="info-text" style="margin-top:3px;">항목 수에 맞춰 하단 당첨 슬롯이 자동으로 나뉩니다.</div>
+          <div class="pb-bottom-panel">
+            <div class="pb-input-box">
+              <div class="pb-box-label">
+                <span>이름들을 입력하세요 (쉼표 또는 줄바꿈 구분)</span>
+                <span style="color:#38bdf8; font-size:11px;">수정 시 실시간 반영</span>
+              </div>
+              <textarea id="pbNamesInput" class="pb-textarea" oninput="pbHandleNamesRealtimeChange()">${escapeHtml(pbNamesRaw)}</textarea>
             </div>
-            <textarea id="pinballItemsTextarea" class="pinball-textarea">${escapeHtml(pinballEntriesRaw)}</textarea>
-            <div class="pinball-btn-row">
-              <button type="button" onclick="clearPinballBoard()">항목 반영</button>
-              <button type="button" class="danger" onclick="pinballHistory=[]; renderPinballHistoryBox();">기록 지우기</button>
+
+            <div class="pb-options-box">
+              <div class="pb-opt-row">
+                <span class="pb-opt-title">코스</span>
+                <select id="pbCourseSelect" onchange="pbBuildCourse()">
+                  <option value="spiral" ${pbCourseType === "spiral" ? "selected" : ""}>운명의 트랙</option>
+                  <option value="pinball" ${pbCourseType === "pinball" ? "selected" : ""}>핀볼 협곡</option>
+                  <option value="gate" ${pbCourseType === "gate" ? "selected" : ""}>스윙 게이트</option>
+                </select>
+              </div>
+              <div class="pb-opt-row">
+                <span class="pb-opt-title">당첨 순위</span>
+                <select id="pbWinModeSelect" onchange="pbSyncMultiCountVisibility()">
+                  <option value="first" ${pbWinMode === "first" ? "selected" : ""}>첫번째</option>
+                  <option value="last" ${pbWinMode === "last" ? "selected" : ""}>마지막</option>
+                  <option value="multi" ${pbWinMode === "multi" ? "selected" : ""}>여러명</option>
+                </select>
+                <span id="pbMultiCountWrap" style="display:${pbWinMode === "multi" ? "inline-flex" : "none"}; align-items:center; gap:5px;">
+                  <span>상위</span>
+                  <input type="number" id="pbMultiCountInput" min="1" max="50" value="${pbMultiCount}" oninput="pbOnMultiCountInput()" />
+                  <span>명</span>
+                </span>
+              </div>
+              <div class="pb-opt-row">
+                <span class="pb-opt-title">사운드</span>
+                <button type="button" class="pb-btn pb-btn-shuffle" id="pbSoundToggleBtn" style="flex:0 0 auto; padding:5px 10px;" onclick="pbToggleSound()">${pbSoundOn ? "ON" : "OFF"}</button>
+              </div>
             </div>
-            <div>
-              <strong>최근 당첨 기록</strong>
-              <div class="pinball-history-list" id="pinballHistoryBox" style="margin-top:6px;"></div>
+
+            <div class="pb-actions-box">
+              <div class="pb-btn-row">
+                <button type="button" class="pb-btn pb-btn-shuffle" id="pbShuffleBtn" onclick="pbShuffleNames()">섞기</button>
+                <button type="button" class="pb-btn pb-btn-start" id="pbStartBtn" onclick="pbStartRace()">▶ 시작</button>
+              </div>
+              <button type="button" class="pb-btn pb-btn-reset" id="pbResetBtn" onclick="pbResetRace()">초기화</button>
             </div>
+          </div>
+
+          <div class="pb-history-panel">
+            <div class="pb-history-top">
+              <span class="pb-history-title">이전 추첨 기록</span>
+              <button type="button" class="pb-btn pb-btn-clear-all" onclick="pbClearSavedHistory()">전체 기록 삭제</button>
+            </div>
+            <div class="pb-history-list" id="pbSavedHistoryList"></div>
           </div>
         </div>
       `;
 
-      const textareaEl = document.getElementById("pinballItemsTextarea");
-      if (textareaEl) {
-        textareaEl.addEventListener("input", () => {
-          pinballEntriesRaw = textareaEl.value;
-          const items = parsePinballItems(pinballEntriesRaw);
-          const canvas = document.getElementById("pinballCanvas");
-          if (canvas && !pinballBall) {
-            const geom = buildPinballBoardGeometry(canvas.width, canvas.height, items.length);
-            pinballPegs = geom.pegs;
-            pinballSlots = geom.slots;
-            drawPinballScene(canvas, items);
-          }
-        });
-      }
-
-      clearPinballBoard();
-      renderPinballHistoryBox();
+      pbResizeMainCanvas();
+      pbRenderSavedRecords();
+      pbBuildCourse();
+      pbSyncActionButtons();
+      startPinballLoop();
     }
 
     function canEditCurrentView() {
@@ -2863,10 +3757,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
       if (currentMode === "pinball") {
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 핀볼 뽑기] 공이 핀을 맞고 내려와 슬롯 중 하나를 추첨합니다.`;
+          `[${chLabel} · 핀볼 뽑기] 다이나믹 코스 레이싱 · 결승선 통과 순위 추첨`;
         leftEl.innerHTML = `
-          <strong>핀볼 뽑기</strong>
-          <span class="info-text">공 발사를 누르면 슬롯 당첨 결과가 나옵니다.</span>
+          <strong>핀볼 룰렛 · 다이나믹 코스 레이싱</strong>
+          <span class="info-text">코스/당첨 순위를 고르고 ▶ 시작을 눌러 진행하세요.</span>
         `;
         resetBtn.textContent = "초기화";
       } else if (currentMode === "tiers") {
@@ -4052,9 +4946,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     async function resetCurrentView() {
       if (currentMode === "pinball") {
-        pinballHistory = [];
-        clearPinballBoard();
-        renderPinballHistoryBox();
+        pbResetRace();
         return;
       }
       if (!fullEdit) return;
@@ -4212,7 +5104,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
       startSyncBackupLoop();
     }
 
+    window.addEventListener("resize", () => {
+      if (!inLobby && currentMode === "pinball") {
+        pbResizeMainCanvas();
+      }
+    });
+
     window.addEventListener("beforeunload", () => {
+      stopPinballLoop();
       flushPendingOnUnload();
       sendPresenceHeartbeat(false);
     });
@@ -4221,4 +5120,3 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
