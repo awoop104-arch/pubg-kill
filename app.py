@@ -55,7 +55,7 @@ MODES = [
     ("squad", "스쿼드", 4),
     ("tiers", "티어표", 0),
     ("scoreboard", "점수판", 0),
-    ("pinball", "핀볼 뽑기", 0),
+    ("pinball", "핀볼", 0),
 ]
 
 TEAM_MODES = [
@@ -2016,7 +2016,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <div class="auth-row">
         <div class="auth-left" id="authControls"></div>
-        <div class="info-text">비로그인 상태: 점수판·핀볼 뽑기 편집 가능 / 로그인 상태: 전체 편집 가능</div>
+        <div class="info-text">비로그인 상태: 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
       </div>
     </div>
 
@@ -2114,7 +2114,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     let presenceTimer = null;
     let syncPollTimer = null;
 
-    // 핀볼 룰렛 · 다이나믹 코스 레이싱 상태
+    // 핀볼
     const PB_STORAGE_KEY = "pinball_roulette_saved_records_v1";
     const PB_COURSE_W = 540;
     const PB_COURSE_H = 3500;
@@ -3266,7 +3266,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         `;
       } else {
         container.innerHTML = `
-          <span class="lock-badge locked">미로그인 (점수판·핀볼 뽑기 수정 가능)</span>
+          <span class="lock-badge locked">비로그인 (점수판 뽑기 수정 가능)</span>
           <input type="password" id="pinInput" placeholder="비밀번호(PIN)" />
           <button type="button" class="primary" onclick="unlockEditor()">로그인</button>
         `;
@@ -3756,9 +3756,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
       if (currentMode === "pinball") {
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 핀볼 뽑기] 핀 · 결승선 통과 순위 추첨`;
+          `[${chLabel} · 핀볼] 핀 · 결승선 통과 순위 추첨`;
         leftEl.innerHTML = `
-          <strong>핀볼 룰렛 · 다이나믹 코스 레이싱</strong>
+          <strong>핀볼</strong>
           <span class="info-text">▶ 시작을 눌러 진행하세요.</span>
         `;
         resetBtn.textContent = "초기화";
