@@ -1690,7 +1690,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       color: #111111 !important;
     }
 
-    /* 핀볼 룰렛 · 다이나믹 코스 레이싱 */
+    /* 핀볼 */
     .pb-shell {
       width: 100%;
       max-width: 1240px;
@@ -3045,7 +3045,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div class="pb-bottom-panel">
             <div class="pb-input-box">
               <div class="pb-box-label">
-                <span>이름들을 입력하세요 (쉼표 또는 줄바꿈 구분)</span>
+                <span>이름을 입력하세요</span>
                 <span style="color:#38bdf8; font-size:11px;">수정 시 실시간 반영</span>
               </div>
               <textarea id="pbNamesInput" class="pb-textarea" oninput="pbHandleNamesRealtimeChange()">${escapeHtml(pbNamesRaw)}</textarea>
@@ -3065,7 +3065,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
                 <select id="pbWinModeSelect" onchange="pbSyncMultiCountVisibility()">
                   <option value="first" ${pbWinMode === "first" ? "selected" : ""}>첫번째</option>
                   <option value="last" ${pbWinMode === "last" ? "selected" : ""}>마지막</option>
-                  <option value="multi" ${pbWinMode === "multi" ? "selected" : ""}>여러명</option>
                 </select>
                 <span id="pbMultiCountWrap" style="display:${pbWinMode === "multi" ? "inline-flex" : "none"}; align-items:center; gap:5px;">
                   <span>상위</span>
@@ -3757,10 +3756,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
       if (currentMode === "pinball") {
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 핀볼 뽑기] 다이나믹 코스 레이싱 · 결승선 통과 순위 추첨`;
+          `[${chLabel} · 핀볼 뽑기] 핀 · 결승선 통과 순위 추첨`;
         leftEl.innerHTML = `
           <strong>핀볼 룰렛 · 다이나믹 코스 레이싱</strong>
-          <span class="info-text">코스/당첨 순위를 고르고 ▶ 시작을 눌러 진행하세요.</span>
+          <span class="info-text">▶ 시작을 눌러 진행하세요.</span>
         `;
         resetBtn.textContent = "초기화";
       } else if (currentMode === "tiers") {
