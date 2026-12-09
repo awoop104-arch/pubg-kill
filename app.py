@@ -4119,7 +4119,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
-        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions;
+        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions + totals.totalChickenPoints;
         const toneClass = HEADER_TONES[tIdx % HEADER_TONES.length];
         const pctText = formatAchievementPct(killMinusPenalty, teamTarget);
 
@@ -4182,7 +4182,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
-        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions;
+        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions + totals.totalChickenPoints;
 
         const colPlayers = [];
         for (let s = 0; s < maxMembers; s++) {
