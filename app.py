@@ -1785,6 +1785,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-weight: 800;
       line-height: 1.28;
     }
+    .mefun-ck-rival-row.is-my-team {
+      background: var(--accent-teal-bg);
+      border: 1px solid var(--accent-teal-border);
+    }
     .mefun-ck-rival-left {
       display: flex;
       align-items: center;
@@ -4309,6 +4313,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
         teamEntries.push({
           tIdx,
+          isMyTeam: tIdx === 0,
           teamName,
           teamTarget,
           members,
@@ -4320,6 +4325,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       }
 
       const myEntry = teamEntries[0] || {
+        tIdx: 0,
+        isMyTeam: true,
         teamName: "TEAM 1",
         teamTarget: 175,
         members: [],
@@ -4351,12 +4358,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
         `);
       }
 
-      const rivalsSorted = teamEntries
-        .slice(1)
-        .sort((a, b) => b.pctNum - a.pctNum || b.currentScore - a.currentScore);
+      const allSorted = [...teamEntries].sort((a, b) =>
+        b.pctNum - a.pctNum || b.currentScore - a.currentScore || a.tIdx - b.tIdx
+      );
 
-      const rivalsHtml = rivalsSorted.map((r, idx) => `
-        <div class="mefun-ck-rival-row">
+      const rivalsHtml = allSorted.map((r, idx) => `
+        <div class="mefun-ck-rival-row ${r.isMyTeam ? "is-my-team" : ""}">
           <div class="mefun-ck-rival-left">
             <span class="mefun-ck-rank">${idx + 1}등</span>
             <span class="mefun-ck-rival-name" title="${escapeHtml(r.teamName)}">${escapeHtml(r.teamName)}</span>
@@ -4398,7 +4405,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               </div>
             </div>
             <div class="mefun-ck-rivals">
-              ${rivalsHtml || `<div class="mefun-ck-rival-row"><span class="mefun-ck-rival-name">상대 팀 없음</span><span class="mefun-ck-rival-pct">0.00%</span></div>`}
+              ${rivalsHtml || `<div class="mefun-ck-rival-row"><span class="mefun-ck-rival-name">참가 팀 없음</span><span class="mefun-ck-rival-pct">0.00%</span></div>`}
             </div>
           </div>
         </div>
