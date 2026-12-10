@@ -1765,55 +1765,55 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 메펀CK 전용 전광판 보기 */
+    /* 전용 전광판 보기 */
     .mefun-ck-shell {
       width: 100%;
-      max-width: 165px;
+      max-width: 248px;
       margin: 0 auto;
       background: var(--board-bg);
-      border: 1.5px solid var(--board-border);
+      border: 2px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
       color: var(--board-text);
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 68px 1fr;
+      grid-template-columns: 102px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
       .mefun-ck-shell {
-        max-width: 158px;
+        max-width: 237px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 64px 1fr;
+        grid-template-columns: 96px 1fr;
       }
     }
     .mefun-ck-left {
       display: flex;
       flex-direction: column;
-      border-right: 1.5px solid var(--board-border);
+      border-right: 2px solid var(--board-border);
       min-width: 0;
     }
     .mefun-ck-goal-top {
-      padding: 3px 2px;
+      padding: 4.5px 3px;
       text-align: center;
-      border-bottom: 1.5px solid var(--board-border);
+      border-bottom: 2px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-small-lbl {
-      font-size: 8px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-muted);
       line-height: 1.15;
       letter-spacing: -0.3px;
     }
     .mefun-ck-big-val {
-      font-size: 10px;
+      font-size: 15px;
       font-weight: 900;
       color: var(--board-text);
       line-height: 1.2;
-      margin-top: 1px;
+      margin-top: 1.5px;
       letter-spacing: -0.3px;
     }
     .mefun-ck-left-body {
@@ -1821,20 +1821,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3px 2px;
-      gap: 3px;
+      padding: 4.5px 3px;
+      gap: 4.5px;
     }
     .mefun-ck-members {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
     .mefun-ck-member-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1px;
-      font-size: 8px;
+      gap: 2px;
+      font-size: 12px;
       font-weight: 800;
       line-height: 1.22;
       letter-spacing: -0.4px;
@@ -1854,9 +1854,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 2px 1px 0;
-      border-top: 1px dashed var(--board-border);
-      font-size: 8px;
+      padding: 3px 1.5px 0;
+      border-top: 1.5px dashed var(--board-border);
+      font-size: 12px;
       font-weight: 800;
       line-height: 1.2;
       letter-spacing: -0.3px;
@@ -1869,33 +1869,33 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-right-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-bottom: 1.5px solid var(--board-border);
+      border-bottom: 2px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-stat-cell {
-      padding: 3px 2px;
+      padding: 4.5px 3px;
       text-align: center;
       min-width: 0;
     }
     .mefun-ck-stat-cell + .mefun-ck-stat-cell {
-      border-left: 1px dashed var(--board-border);
+      border-left: 1.5px dashed var(--board-border);
     }
     .mefun-ck-rivals {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 2.5px 2px;
-      gap: 2px;
+      padding: 3.75px 3px;
+      gap: 3px;
     }
     .mefun-ck-rival-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2px;
-      padding: 2px 2.5px;
-      border-radius: 3px;
+      gap: 3px;
+      padding: 3px 3.75px;
+      border-radius: 4.5px;
       background: var(--bg-muted);
-      font-size: 8px;
+      font-size: 12px;
       font-weight: 800;
       line-height: 1.22;
       letter-spacing: -0.4px;
@@ -1907,14 +1907,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-rival-left {
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
     }
     .mefun-ck-rank {
       color: var(--text-muted);
-      font-size: 7.5px;
+      font-size: 11px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-name {
@@ -1923,12 +1923,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-rival-score {
       color: var(--text-muted);
-      font-size: 7.5px;
+      font-size: 11px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-pct {
       color: var(--accent-teal);
-      font-size: 8px;
+      font-size: 12px;
       flex-shrink: 0;
     }
 
@@ -6025,9 +6025,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
     window.addEventListener("pagehide", () => {
       flushPendingOnUnload();
       sendPresenceHeartbeat(false);
-      if (eventSource) {
-        try { eventSource.close(); } catch (e) {}
-      }
     });
 
     window.addEventListener("beforeunload", () => {
@@ -6045,4 +6042,4 @@ HTML_PAGE = r"""<!DOCTYPE html>
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", "8000"))
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    uvicorn.run(app, host="127.0.0.1", port=port, reload=False)
