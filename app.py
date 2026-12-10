@@ -38,7 +38,6 @@ def bump_state_version() -> int:
     return STATE_VERSION
 
 
-# channel_id -> { client_id: last_seen_monotonic }
 CHANNEL_PRESENCE: dict[str, dict[str, float]] = {}
 
 CHANNELS = [
@@ -1672,29 +1671,29 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .match-board-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 440px;
       background: var(--board-bg);
       border: 1.5px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
     }
     .match-board-card.many-teams {
-      max-width: 460px;
+      max-width: 560px;
     }
     .match-board-header {
-      padding: 4px 6px;
+      padding: 5px 7px;
       border-bottom: 1.5px solid var(--board-border);
       text-align: center;
       font-size: 12px;
       font-weight: 800;
       color: #111111;
       letter-spacing: -0.2px;
-      line-height: 1.25;
+      line-height: 1.3;
       word-break: keep-all;
     }
     .match-board-card.many-teams .match-board-header {
       font-size: 11px;
-      padding: 3.5px 4px;
+      padding: 4px 5px;
     }
     .match-board-header.tone-blue { background: #b8d3f0; }
     .match-board-header.tone-pink { background: #f8cedc; }
@@ -1707,7 +1706,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       border-bottom: 1px solid var(--board-border);
     }
     .match-board-col {
-      padding: 3.5px 3px;
+      padding: 4px 4px;
       text-align: center;
       min-width: 0;
     }
@@ -1715,25 +1714,25 @@ HTML_PAGE = r"""<!DOCTYPE html>
       border-left: 1px dashed var(--board-border);
     }
     .match-board-player {
-      padding: 1px 1px;
+      padding: 1.5px 1px;
       font-size: 11px;
       font-weight: 800;
       color: var(--board-text);
-      line-height: 1.28;
+      line-height: 1.3;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .match-board-card.many-teams .match-board-player {
       font-size: 9.8px;
-      line-height: 1.24;
+      line-height: 1.25;
     }
     .match-board-chicken-row {
       display: grid;
       border-bottom: 1px solid var(--board-border);
     }
     .match-board-chicken-cell {
-      padding: 2.5px 3px;
+      padding: 3px 4px;
       text-align: center;
       font-size: 11px;
       font-weight: 800;
@@ -1745,7 +1744,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .match-board-card.many-teams .match-board-chicken-cell {
       font-size: 10px;
-      padding: 2.5px 2px;
+      padding: 3px 2px;
     }
     .match-board-chicken-cell + .match-board-chicken-cell {
       border-left: 1px dashed var(--board-border);
@@ -1768,15 +1767,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
     /* 팀별 전광판 그리드 */
     .mefun-ck-multi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(256px, 1fr));
       gap: 12px;
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
       align-items: start;
     }
     .mefun-ck-shell {
       width: 100%;
-      max-width: 264px;
+      max-width: 274px;
       margin: 0 auto;
       background: var(--board-bg);
       border: 2px solid var(--board-border);
@@ -1786,7 +1785,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 108px 1fr;
+      grid-template-columns: 114px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
@@ -1794,10 +1793,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
         grid-template-columns: 1fr;
       }
       .mefun-ck-shell {
-        max-width: 248px;
+        max-width: 256px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 100px 1fr;
+        grid-template-columns: 104px 1fr;
       }
     }
     .mefun-ck-left {
@@ -1813,7 +1812,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       background: var(--bg-subtle);
     }
     .mefun-ck-small-lbl {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--text-muted);
       line-height: 1.15;
@@ -1845,9 +1844,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       justify-content: space-between;
       align-items: center;
       gap: 2px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      line-height: 1.22;
+      line-height: 1.25;
       letter-spacing: -0.4px;
       padding: 0;
       white-space: nowrap;
@@ -1867,7 +1866,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       align-items: center;
       padding: 3px 1.5px 0;
       border-top: 1.5px dashed var(--board-border);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       line-height: 1.2;
       letter-spacing: -0.3px;
@@ -1906,7 +1905,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       padding: 3px 3.75px;
       border-radius: 4.5px;
       background: var(--bg-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       line-height: 1.22;
       letter-spacing: -0.4px;
@@ -1939,7 +1938,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-rival-pct {
       color: var(--accent-teal);
-      font-size: 12px;
+      font-size: 11.5px;
       flex-shrink: 0;
     }
 
@@ -2507,7 +2506,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     let currentChannel = "kill1";
     let inLobby = true;
     let currentMode = "solo";
-    let teamDrawSubTab = "pinball"; // "pinball" | "lottery"
+    let teamDrawSubTab = "pinball";
     let lastPickedByTier = { "1티어": "", "2티어": "", "3티어": "", "4티어": "" };
     let localVersion = 0;
     let saveTimer = null;
@@ -4577,7 +4576,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div class="submode-pills" id="sbModePills"></div>
           <strong>보기 전환</strong>
           <div class="submode-pills" id="sbViewPills"></div>
-          <strong>전광판</strong>
+          <strong>목표달성률</strong>
           <div class="pct-opt-group">
             <label class="pct-chk-label" for="sbTeamPctChk">
               <input type="checkbox" id="sbTeamPctChk" ${sb.show_team_pct ? "checked" : ""} ${sbEditable ? "" : "disabled"} />
@@ -4930,6 +4929,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function renderMefunCkBoardView(preserveFocus = false) {
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const sb = getScoreboardData();
+      const showTeamPct = Boolean(sb.show_team_pct);
+      const showPersonalPct = Boolean(sb.show_personal_pct);
       const activeMode = sb.active_team_mode;
       const tMeta = getTeamModeMeta(activeMode);
       const mData = getModeData(activeMode);
@@ -4983,10 +4984,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
           const killsDisp = formatNumberDisplay(ms.kills + ms.handicap);
           const dedDisp = formatNumberDisplay(ms.deductionTotal);
+          const pPctDisp = showPersonalPct
+            ? ` [${formatPersonalAchievementPct(ms.net, m.personal_target)}]`
+            : "";
           memberRowsHtml.push(`
             <div class="mefun-ck-member-row">
               <span class="mefun-ck-member-name" title="${escapeHtml(mName)}">${escapeHtml(mName)}</span>
-              <span class="mefun-ck-member-score">${formatNumberDisplay(ms.net)} (${killsDisp}-${dedDisp})</span>
+              <span class="mefun-ck-member-score">${formatNumberDisplay(ms.net)} (${killsDisp}-${dedDisp})${pPctDisp}</span>
             </div>
           `);
         }
@@ -4998,7 +5002,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               <span class="mefun-ck-rival-name" title="${escapeHtml(r.teamName)}">${escapeHtml(r.teamName)}</span>
               <span class="mefun-ck-rival-score">(${formatNumberDisplay(r.combinedScore)})</span>
             </div>
-            <span class="mefun-ck-rival-pct">${escapeHtml(r.pctText)}</span>
+            <span class="mefun-ck-rival-pct">${showTeamPct ? escapeHtml(r.pctText) : "-"}</span>
           </div>
         `).join("");
 
@@ -5028,8 +5032,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
                   <div class="mefun-ck-big-val">${formatNumberDisplay(entry.combinedScore)}</div>
                 </div>
                 <div class="mefun-ck-stat-cell">
-                  <div class="mefun-ck-small-lbl">달성률</div>
-                  <div class="mefun-ck-big-val">${escapeHtml(entry.pctText)}</div>
+                  <div class="mefun-ck-small-lbl">${showTeamPct ? "팀달성률" : "달성률"}</div>
+                  <div class="mefun-ck-big-val">${showTeamPct ? escapeHtml(entry.pctText) : "-"}</div>
                 </div>
               </div>
               <div class="mefun-ck-rivals">
@@ -5073,16 +5077,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
-        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions + totals.totalChickenPoints;
+        const totalScoreWithChicken = totals.totalNet;
 
         const colPlayers = [];
         for (let s = 0; s < maxMembers; s++) {
           const m = members[s] || {};
           const mName = (m.name || "").trim() || `${s + 1}번`;
-          const ms = totals.memberStats[s] || { kills: 0, deaths: 0, deductionTotal: 0, handicap: 0, net: 0 };
+          const ms = totals.memberStats[s] || { kills: 0, deductionTotal: 0, handicap: 0, net: 0 };
           const killsWithHandicap = ms.kills + ms.handicap;
+          const pTarget = parseFloat(m.personal_target);
+          const hasPersonalTarget = !Number.isNaN(pTarget) && pTarget > 0;
           const pPctSuffix = showPersonalPct
-            ? ` [${formatPersonalAchievementPct(ms.net, m.personal_target)}]`
+            ? (hasPersonalTarget
+                ? ` [목표 ${formatPersonalAchievementPct(ms.net, pTarget)}]`
+                : ` [목표미설정]`)
             : "";
           colPlayers.push({
             label: `${mName} ${formatNumberDisplay(ms.net)} (${formatNumberDisplay(killsWithHandicap)}-${formatNumberDisplay(ms.deductionTotal)})${pPctSuffix}`,
@@ -5094,9 +5102,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
           name: teamName,
           targetScore: teamTarget,
           netScore: totals.totalNet,
-          headerScore: killMinusPenalty,
+          headerScore: totalScoreWithChicken,
           chickenPoints: totals.totalChickenPoints,
-          achievementPct: formatAchievementPct(killMinusPenalty, teamTarget),
+          achievementPct: formatAchievementPct(totalScoreWithChicken, teamTarget),
           colPlayers
         });
       }
@@ -5105,9 +5113,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       grid.className = "board-grid";
 
       const toneClass = HEADER_TONES[0];
-      const headerParts = teamSummaries.map(
-        t => `${escapeHtml(t.name)} ${formatNumberDisplay(t.headerScore)} [${t.targetScore}]`
-      );
+      const headerParts = teamSummaries.map(t => {
+        const basePart = `${escapeHtml(t.name)} ${formatNumberDisplay(t.headerScore)} [${t.targetScore}]`;
+        return showTeamPct ? `${basePart} (${t.achievementPct})` : basePart;
+      });
       const headerText = headerParts.join(" : ");
 
       const boardCard = document.createElement("div");
@@ -5140,7 +5149,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const cCell = document.createElement("div");
         cCell.className = `match-board-chicken-cell ${toneClass}`;
         const cellLabel = showTeamPct
-          ? `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ] (${t.achievementPct})`
+          ? `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ] · 팀달성 ${t.achievementPct}`
           : `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ]`;
         cCell.title = cellLabel;
         cCell.textContent = cellLabel;
@@ -6009,10 +6018,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       renderTabs();
       syncShellVisibility();
       renderMainContent(false);
-      sendPresenceHeartbeat(false);
+      connectRealtimeStream();
       startPresenceLoop();
       startSyncBackupLoop();
-      connectRealtimeStream();
     }
 
     window.addEventListener("resize", () => {
@@ -6025,10 +6033,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
       flushPendingOnUnload();
       sendPresenceHeartbeat(false);
     });
-
     window.addEventListener("beforeunload", () => {
       flushPendingOnUnload();
       sendPresenceHeartbeat(false);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        sendPresenceHeartbeat(!inLobby);
+      }
     });
 
     initApp();
@@ -6036,10 +6048,3 @@ HTML_PAGE = r"""<!DOCTYPE html>
 </body>
 </html>
 """
-
-
-if __name__ == "__main__":
-    import uvicorn
-
-    port = int(os.environ.get("PORT", "8000"))
-    uvicorn.run("app:app", host="0.0.0.0", port=port, reload=False)
