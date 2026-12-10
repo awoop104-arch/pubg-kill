@@ -1765,53 +1765,53 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 메펀CK 전용 전광판 보기 (킬내기 1,2,3번방 전광판 대비 절반 크기) */
+    /* 메펀CK 전용 전광판 보기 (다른 전광판과 동일 크기) */
     .mefun-ck-shell {
       width: 100%;
-      max-width: 245px;
+      max-width: 380px;
       margin: 0 auto;
       background: var(--board-bg);
-      border: 1px solid var(--board-border);
+      border: 1.5px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
       color: var(--board-text);
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 74px 1fr;
+      grid-template-columns: 118px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
       .mefun-ck-shell {
-        max-width: 210px;
+        max-width: 360px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 66px 1fr;
+        grid-template-columns: 106px 1fr;
       }
     }
     .mefun-ck-left {
       display: flex;
       flex-direction: column;
-      border-right: 1px solid var(--board-border);
+      border-right: 1.5px solid var(--board-border);
       min-width: 0;
     }
     .mefun-ck-goal-top {
-      padding: 2.5px 4px;
+      padding: 4px 6px;
       text-align: center;
-      border-bottom: 1px solid var(--board-border);
+      border-bottom: 1.5px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-small-lbl {
-      font-size: 6.5px;
+      font-size: 10px;
       font-weight: 800;
       color: var(--text-muted);
-      line-height: 1.1;
+      line-height: 1.2;
     }
     .mefun-ck-big-val {
-      font-size: 9px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--board-text);
-      line-height: 1.15;
+      line-height: 1.25;
       margin-top: 1px;
     }
     .mefun-ck-left-body {
@@ -1819,23 +1819,23 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 2.5px 3px;
-      gap: 2.5px;
+      padding: 4px 5px;
+      gap: 4px;
     }
     .mefun-ck-members {
       display: flex;
       flex-direction: column;
-      gap: 1.5px;
+      gap: 2.5px;
     }
     .mefun-ck-member-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 2px;
-      font-size: 6.5px;
+      gap: 4px;
+      font-size: 10.5px;
       font-weight: 800;
-      line-height: 1.2;
-      padding: 0 1px;
+      line-height: 1.28;
+      padding: 0 2px;
       white-space: nowrap;
       overflow: hidden;
     }
@@ -1851,11 +1851,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 2px 2px 0.5px;
+      padding: 3px 3px 1px;
       border-top: 1px dashed var(--board-border);
-      font-size: 6.5px;
+      font-size: 10.5px;
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.25;
     }
     .mefun-ck-right {
       display: flex;
@@ -1865,11 +1865,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-right-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid var(--board-border);
+      border-bottom: 1.5px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-stat-cell {
-      padding: 2.5px 4px;
+      padding: 4px 6px;
       text-align: center;
       min-width: 0;
     }
@@ -1880,20 +1880,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 2px 3px;
-      gap: 1.5px;
+      padding: 3.5px 5px;
+      gap: 2.5px;
     }
     .mefun-ck-rival-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding: 1.5px 3px;
-      border-radius: 3px;
+      gap: 6px;
+      padding: 2.5px 5px;
+      border-radius: 4px;
       background: var(--bg-muted);
-      font-size: 7px;
+      font-size: 11px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.28;
     }
     .mefun-ck-rival-row.is-my-team {
       background: var(--accent-teal-bg);
@@ -1902,14 +1902,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-rival-left {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
     }
     .mefun-ck-rank {
       color: var(--text-muted);
-      font-size: 6.2px;
+      font-size: 10px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-name {
@@ -1918,12 +1918,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-rival-score {
       color: var(--text-muted);
-      font-size: 6.2px;
+      font-size: 10px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-pct {
       color: var(--accent-teal);
-      font-size: 6.5px;
+      font-size: 10.5px;
       flex-shrink: 0;
     }
 
@@ -2404,7 +2404,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <div class="auth-row">
         <div class="auth-left" id="authControls"></div>
-        <div class="info-text">비로그인 상태: 점수판·뽑기 수정 가능 / 로그인 상태: 전체 편집 가능</div>
+        <div class="info-text">비로그인 상태: 점수판 수정 가능 / 로그인 상태: 전체 편집 가능</div>
       </div>
     </div>
 
@@ -6034,4 +6034,3 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
