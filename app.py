@@ -5190,7 +5190,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const cCell = document.createElement("div");
         cCell.className = `match-board-chicken-cell ${toneClass}`;
         const cellLabel = showTeamPct
-          ? `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ] · 팀달성 ${t.achievementPct}`
+          ? `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ] ·  ${t.achievementPct}`
           : `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ]`;
         cCell.title = cellLabel;
         cCell.textContent = cellLabel;
@@ -5294,7 +5294,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <span>킬핸디: +${formatNumberDisplay(totals.totalHandicap)}</span>
             <span>킬 합계: ${formatNumberDisplay(totals.totalKills)}</span>
             <span>감점 차감: -${formatNumberDisplay(totals.totalDeductions)}</span>
-            <span>🍗 치킨: +${formatNumberDisplay(totals.totalChickenPoints)} (큰${totals.bigMapCount}/작${totals.smallMapCount})</span>
+            <span>🍗 치킨: +${formatNumberDisplay(totals.totalChickenPoints)} (배${totals.bigMapCount}/사${totals.smallMapCount})</span>
           </div>
         `;
         card.appendChild(topBar);
@@ -5548,7 +5548,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <span>킬핸디: +${formatNumberDisplay(totals.totalHandicap)}</span>
           <span>킬 합계: ${formatNumberDisplay(totals.totalKills)}</span>
           <span>감점 차감: -${formatNumberDisplay(totals.totalDeductions)}</span>
-          <span>🍗 치킨: +${formatNumberDisplay(totals.totalChickenPoints)} (큰${totals.bigMapCount}/작${totals.smallMapCount})</span>
+          <span>🍗 치킨: +${formatNumberDisplay(totals.totalChickenPoints)} (배${totals.bigMapCount}/사${totals.smallMapCount})</span>
         `;
       }
       totals.roundTotals.forEach(rt => {
