@@ -1655,82 +1655,162 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    .mefun-board-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      justify-content: center;
-      gap: 7px;
+    /* 전용 전광판 보기 */
+    .mefun-ck-shell {
+      width: 100%;
       max-width: 470px;
       margin: 0 auto;
-    }
-    @media (max-width: 540px) {
-      .mefun-board-grid {
-        grid-template-columns: 1fr;
-        max-width: 310px;
-      }
-    }
-    .mefun-team-card {
       background: var(--board-bg);
       border: 1.5px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
-    }
-    .mefun-team-header {
-      padding: 4px 5px;
-      border-bottom: 1.5px solid var(--board-border);
-      text-align: center;
-      font-size: 13px;
-      font-weight: 800;
-      color: #111111;
-      letter-spacing: -0.2px;
-    }
-    .mefun-team-header.tone-blue { background: #b4d1f0; }
-    .mefun-team-header.tone-pink { background: #f7cad8; }
-    .mefun-team-header.tone-purple { background: #c5b8e8; }
-    .mefun-team-header.tone-orange { background: #f7cfa0; }
-
-    .mefun-members-box {
-      padding: 4px 5px;
-      background: var(--board-bg);
-      border-bottom: 1.5px solid var(--board-border);
-    }
-    .mefun-member-line {
-      font-size: 11.5px;
-      font-weight: 800;
       color: var(--board-text);
-      line-height: 1.35;
+    }
+    .mefun-ck-grid {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      align-items: stretch;
+    }
+    @media (max-width: 520px) {
+      .mefun-ck-shell {
+        max-width: 340px;
+      }
+      .mefun-ck-grid {
+        grid-template-columns: 112px 1fr;
+      }
+    }
+    .mefun-ck-left {
+      display: flex;
+      flex-direction: column;
+      border-right: 1.5px solid var(--board-border);
+      min-width: 0;
+    }
+    .mefun-ck-goal-top {
+      padding: 4px 6px;
       text-align: center;
+      border-bottom: 1.5px solid var(--board-border);
+      background: var(--bg-subtle);
+    }
+    .mefun-ck-small-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.15;
+    }
+    .mefun-ck-big-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--board-text);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+    .mefun-ck-left-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 5px;
+      gap: 4px;
+    }
+    .mefun-ck-members {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mefun-ck-member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.28;
+      padding: 0 2px;
       white-space: nowrap;
+      overflow: hidden;
+    }
+    .mefun-ck-member-name {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .mefun-bottom-bar {
+    .mefun-ck-member-score {
+      color: var(--accent-teal);
+      flex-shrink: 0;
+    }
+    .mefun-ck-bonus-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 3px 1px;
+      border-top: 1px dashed var(--board-border);
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .mefun-ck-right {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .mefun-ck-right-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      border-bottom: 1.5px solid var(--board-border);
+      background: var(--bg-subtle);
     }
-    .mefun-bottom-bar.single-col {
-      grid-template-columns: 1fr;
-    }
-    .mefun-bottom-cell {
-      padding: 3px 4px;
+    .mefun-ck-stat-cell {
+      padding: 4px 6px;
       text-align: center;
-      font-size: 12px;
+      min-width: 0;
+    }
+    .mefun-ck-stat-cell + .mefun-ck-stat-cell {
+      border-left: 1px dashed var(--board-border);
+    }
+    .mefun-ck-rivals {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 3px 5px;
+      gap: 2px;
+    }
+    .mefun-ck-rival-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: var(--bg-muted);
+      font-size: 11px;
       font-weight: 800;
-      color: #111111;
+      line-height: 1.28;
+    }
+    .mefun-ck-rival-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
       white-space: nowrap;
+      overflow: hidden;
+    }
+    .mefun-ck-rank {
+      color: var(--text-muted);
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .mefun-ck-rival-name {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .mefun-bottom-cell + .mefun-bottom-cell {
-      border-left: 1.5px solid var(--board-border);
+    .mefun-ck-rival-score {
+      color: var(--text-muted);
+      font-size: 10px;
+      flex-shrink: 0;
     }
-    .mefun-bottom-cell.tone-blue { background: #e3effb; }
-    .mefun-bottom-cell.tone-pink { background: #fce7ee; }
-    .mefun-bottom-cell.tone-purple { background: #ebe5f9; }
-    .mefun-bottom-cell.tone-orange { background: #fdf0df; }
-    .mefun-bottom-pct {
-      background: #d8dce2 !important;
-      color: #111111 !important;
+    .mefun-ck-rival-pct {
+      color: var(--accent-teal);
+      font-size: 10.5px;
+      flex-shrink: 0;
     }
 
     /* 핀볼 */
@@ -2044,7 +2124,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div class="wrap">
     <header>
       <div class="title-area">
-        <h1>PUBG KILL MATCH</h1>
+        <h1>PUBG SKL</h1>
         <span class="channel-pill" id="activeChannelBadge">채널 선택</span>
         <label class="dark-toggle-label" for="darkModeCheckbox">
           <input type="checkbox" id="darkModeCheckbox" />
@@ -4204,8 +4284,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function renderMefunCkBoardView(preserveFocus = false) {
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const sb = getScoreboardData();
-      const showTeamPct = Boolean(sb.show_team_pct);
-      const showPersonalPct = Boolean(sb.show_personal_pct);
       const activeMode = sb.active_team_mode;
       const tMeta = getTeamModeMeta(activeMode);
       const mData = getModeData(activeMode);
@@ -4219,62 +4297,114 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const container = document.getElementById("mainContent");
       container.innerHTML = "";
 
-      const grid = document.createElement("div");
-      grid.className = "mefun-board-grid";
-
+      const teamEntries = [];
       for (let tIdx = 0; tIdx < teamCount; tIdx++) {
         const tSaved = savedTeams[tIdx] || {};
         const teamName = (tSaved.name || "").trim() || `TEAM ${tIdx + 1}`;
         const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
-        const killMinusPenalty = totals.totalKills + totals.totalHandicap - totals.totalDeductions + totals.totalChickenPoints;
-        const toneClass = HEADER_TONES[tIdx % HEADER_TONES.length];
-        const pctText = formatAchievementPct(killMinusPenalty, teamTarget);
+        const currentScore = totals.totalKills + totals.totalHandicap - totals.totalDeductions + totals.totalChickenPoints;
+        const pctNum = (currentScore / (teamTarget > 0 ? teamTarget : 300)) * 100;
 
-        const memberLines = [];
-        for (let s = 0; s < maxMembers; s++) {
-          const m = members[s] || {};
-          const mName = (m.name || "").trim();
-          const ms = totals.memberStats[s] || { kills: 0, deaths: 0, deductionTotal: 0, handicap: 0, net: 0 };
-          const hasAnyActivity = mName || ms.kills !== 0 || ms.deductionTotal !== 0 || ms.handicap !== 0 || ms.net !== 0;
-          if (!hasAnyActivity && s > 0 && activeMode !== "solo") continue;
-
-          const displayName = mName || `${s + 1}번`;
-          const killsWithHandicap = ms.kills + ms.handicap;
-          const pPctSuffix = showPersonalPct
-            ? ` (${formatPersonalAchievementPct(ms.net, m.personal_target)})`
-            : "";
-          const lineText = `${displayName} ${formatNumberDisplay(ms.net)} [${formatNumberDisplay(killsWithHandicap)} -${formatNumberDisplay(ms.deductionTotal)}]${pPctSuffix}`;
-          memberLines.push(`<div class="mefun-member-line" title="${escapeHtml(lineText)}">${escapeHtml(lineText)}</div>`);
-        }
-
-        const bottomCellsHtml = showTeamPct
-          ? `
-            <div class="mefun-bottom-bar">
-              <div class="mefun-bottom-cell ${toneClass}">🍗 : ${formatNumberDisplay(totals.totalChickenPoints)}</div>
-              <div class="mefun-bottom-cell mefun-bottom-pct">${escapeHtml(pctText)}</div>
-            </div>
-          `
-          : `
-            <div class="mefun-bottom-bar single-col">
-              <div class="mefun-bottom-cell ${toneClass}">🍗 : ${formatNumberDisplay(totals.totalChickenPoints)}</div>
-            </div>
-          `;
-
-        const card = document.createElement("div");
-        card.className = "mefun-team-card";
-        card.innerHTML = `
-          <div class="mefun-team-header ${toneClass}">${escapeHtml(teamName)} ${formatNumberDisplay(killMinusPenalty)} [${teamTarget}]</div>
-          <div class="mefun-members-box">
-            ${memberLines.join("") || `<div class="mefun-member-line">-</div>`}
-          </div>
-          ${bottomCellsHtml}
-        `;
-        grid.appendChild(card);
+        teamEntries.push({
+          tIdx,
+          teamName,
+          teamTarget,
+          members,
+          totals,
+          currentScore,
+          pctNum,
+          pctText: formatAchievementPct(currentScore, teamTarget)
+        });
       }
 
-      container.appendChild(grid);
+      const myEntry = teamEntries[0] || {
+        teamName: "TEAM 1",
+        teamTarget: 175,
+        members: [],
+        totals: {
+          memberStats: [],
+          bigMapCount: 0,
+          smallMapCount: 0,
+          totalChickenPoints: 0
+        },
+        currentScore: 0,
+        pctText: "0.00%"
+      };
+
+      const memberRowsHtml = [];
+      for (let s = 0; s < maxMembers; s++) {
+        const m = myEntry.members[s] || {};
+        const mName = (m.name || "").trim() || `${s + 1}번`;
+        const ms = myEntry.totals.memberStats[s] || { kills: 0, deductionTotal: 0, handicap: 0, net: 0 };
+        const hasAnyActivity = (m.name && m.name.trim()) || ms.kills !== 0 || ms.deductionTotal !== 0 || ms.handicap !== 0 || ms.net !== 0;
+        if (!hasAnyActivity && s > 0 && activeMode !== "solo") continue;
+
+        const killsDisp = formatNumberDisplay(ms.kills + ms.handicap);
+        const dedDisp = formatNumberDisplay(ms.deductionTotal);
+        memberRowsHtml.push(`
+          <div class="mefun-ck-member-row">
+            <span class="mefun-ck-member-name" title="${escapeHtml(mName)}">${escapeHtml(mName)}</span>
+            <span class="mefun-ck-member-score">${formatNumberDisplay(ms.net)} (${killsDisp}-${dedDisp})</span>
+          </div>
+        `);
+      }
+
+      const rivalsSorted = teamEntries
+        .slice(1)
+        .sort((a, b) => b.pctNum - a.pctNum || b.currentScore - a.currentScore);
+
+      const rivalsHtml = rivalsSorted.map((r, idx) => `
+        <div class="mefun-ck-rival-row">
+          <div class="mefun-ck-rival-left">
+            <span class="mefun-ck-rank">${idx + 1}등</span>
+            <span class="mefun-ck-rival-name" title="${escapeHtml(r.teamName)}">${escapeHtml(r.teamName)}</span>
+            <span class="mefun-ck-rival-score">(${formatNumberDisplay(r.currentScore)})</span>
+          </div>
+          <span class="mefun-ck-rival-pct">${escapeHtml(r.pctText)}</span>
+        </div>
+      `).join("");
+
+      const shell = document.createElement("div");
+      shell.className = "mefun-ck-shell";
+      shell.innerHTML = `
+        <div class="mefun-ck-grid">
+          <div class="mefun-ck-left">
+            <div class="mefun-ck-goal-top">
+              <div class="mefun-ck-small-lbl">목표킬</div>
+              <div class="mefun-ck-big-val">${escapeHtml(myEntry.teamTarget)}</div>
+            </div>
+            <div class="mefun-ck-left-body">
+              <div class="mefun-ck-members">
+                ${memberRowsHtml.join("") || `<div class="mefun-ck-member-row"><span>-</span><span>0 (0-0)</span></div>`}
+              </div>
+              <div class="mefun-ck-bonus-foot">
+                <span>🍗+${formatNumberDisplay(myEntry.totals.bigMapCount)}</span>
+                <span>🦺+${formatNumberDisplay(myEntry.totals.smallMapCount)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mefun-ck-right">
+            <div class="mefun-ck-right-top">
+              <div class="mefun-ck-stat-cell">
+                <div class="mefun-ck-small-lbl">현재킬</div>
+                <div class="mefun-ck-big-val">${formatNumberDisplay(myEntry.currentScore)}</div>
+              </div>
+              <div class="mefun-ck-stat-cell">
+                <div class="mefun-ck-small-lbl">달성률</div>
+                <div class="mefun-ck-big-val">${escapeHtml(myEntry.pctText)}</div>
+              </div>
+            </div>
+            <div class="mefun-ck-rivals">
+              ${rivalsHtml || `<div class="mefun-ck-rival-row"><span class="mefun-ck-rival-name">상대 팀 없음</span><span class="mefun-ck-rival-pct">0.00%</span></div>`}
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(shell);
 
       if (preserveFocus && canEditCurrentView()) {
         restoreFocusSnapshot(focusSnap);
