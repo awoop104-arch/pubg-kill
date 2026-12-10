@@ -273,6 +273,8 @@ def default_scoreboard_data():
     return {
         "active_team_mode": "solo",
         "view_style": "table",
+        "show_team_pct": True,
+        "show_personal_pct": False,
         "target_score": 300,
         "big_map_points": 8,
         "small_map_points": 5,
@@ -300,6 +302,11 @@ def normalize_scoreboard_data(raw_sb):
     view_style = str(raw_sb.get("view_style", "table"))
     if view_style in {"table", "board"}:
         base["view_style"] = view_style
+
+    if "show_team_pct" in raw_sb:
+        base["show_team_pct"] = bool(raw_sb.get("show_team_pct"))
+    if "show_personal_pct" in raw_sb:
+        base["show_personal_pct"] = bool(raw_sb.get("show_personal_pct"))
 
     try:
         target = int(raw_sb.get("target_score", 300))
@@ -470,6 +477,8 @@ class TierBoardPayload(BaseModel):
 class ScoreboardPayload(BaseModel):
     active_team_mode: str = "solo"
     view_style: str = "table"
+    show_team_pct: bool = True
+    show_personal_pct: bool = False
     target_score: int = 300
     big_map_points: int = 8
     small_map_points: int = 5
@@ -685,6 +694,8 @@ def update_scoreboard(payload: ScoreboardPayload, request: Request, channel: str
         ch_data["scoreboard"] = normalize_scoreboard_data({
             "active_team_mode": payload.active_team_mode,
             "view_style": payload.view_style,
+            "show_team_pct": payload.show_team_pct,
+            "show_personal_pct": payload.show_personal_pct,
             "target_score": payload.target_score,
             "big_map_points": payload.big_map_points,
             "small_map_points": payload.small_map_points,
@@ -970,6 +981,31 @@ HTML_PAGE = r"""<!DOCTYPE html>
       background: #0f766e;
       color: #fff;
       border-color: #0f766e;
+    }
+    .pct-opt-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-subtle);
+    }
+    .pct-chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pct-chk-label input {
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      cursor: pointer;
     }
     .target-inline {
       display: inline-flex;
@@ -1342,31 +1378,31 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-size: 11.5px;
     }
 
-    /* 점수판 좌우대칭 & 크기 축소 */
+    /* 점수판 좌우대칭 & 절반 축소 */
     .sb-section-shell {
-      max-width: 1120px;
+      max-width: 720px;
       margin: 0 auto;
     }
     .sb-summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
     .sb-mini-card {
       background: var(--bg-card);
       border: 1px solid var(--border-main);
-      border-radius: 9px;
-      padding: 7px 10px;
+      border-radius: 8px;
+      padding: 5px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
     .sb-mini-name {
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--text-strong);
       overflow: hidden;
@@ -1376,11 +1412,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .sb-mini-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .sb-mini-score {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--accent-teal);
       white-space: nowrap;
@@ -1388,8 +1424,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .sb-team-card {
       background: var(--bg-card);
       border: 1px solid var(--border-main);
-      border-radius: 10px;
-      margin-bottom: 10px;
+      border-radius: 9px;
+      margin-bottom: 8px;
       overflow: hidden;
       box-shadow: var(--shadow-card);
     }
@@ -1398,42 +1434,42 @@ HTML_PAGE = r"""<!DOCTYPE html>
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 7px 11px;
+      gap: 6px;
+      padding: 5px 8px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-main);
     }
     .sb-team-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .sb-team-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-strong);
     }
     .sb-team-totals {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      font-size: 11.5px;
+      gap: 6px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--accent-teal);
     }
     .sb-table-wrap {
       overflow-x: auto;
-      max-height: 460px;
+      max-height: 360px;
     }
     table.sb-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11px;
+      font-size: 10px;
     }
     table.sb-table th, table.sb-table td {
       border: 1px solid var(--border-main);
-      padding: 3.5px 4px;
+      padding: 1.5px 2px;
       text-align: center;
       white-space: nowrap;
     }
@@ -1444,6 +1480,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       color: #fff;
       z-index: 2;
       font-weight: 700;
+      font-size: 10px;
+      line-height: 1.2;
     }
     table.sb-table th.round-col, table.sb-table td.round-col {
       position: sticky;
@@ -1452,7 +1490,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-weight: 800;
       color: var(--text-soft);
       z-index: 1;
-      width: 44px;
+      width: 28px;
     }
     table.sb-table thead th.round-col {
       background: var(--bg-thead-sticky);
@@ -1460,29 +1498,30 @@ HTML_PAGE = r"""<!DOCTYPE html>
       z-index: 3;
     }
     .kill-input {
-      width: 52px;
-      padding: 3px 4px;
-      font-size: 11px;
-      text-align: right;
+      width: 28px !important;
+      padding: 1px 2px !important;
+      font-size: 10px !important;
+      border-radius: 4px !important;
+      text-align: center;
     }
     .map-chk-group {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 3px;
     }
     .map-chk-label {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      font-size: 10.5px;
+      gap: 1.5px;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--text-strong);
       cursor: pointer;
     }
     .map-chk {
-      width: 13px;
-      height: 13px;
+      width: 11px;
+      height: 11px;
       cursor: pointer;
       margin: 0;
     }
@@ -1490,16 +1529,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
     }
     .death-chk {
-      width: 13px;
-      height: 13px;
+      width: 11px;
+      height: 11px;
       cursor: pointer;
       margin: 0;
     }
     .pen-tag {
-      font-size: 10.5px;
+      font-size: 9.5px;
       color: #dc2626;
       font-weight: 700;
     }
@@ -1510,7 +1549,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-weight: 800;
       color: var(--text-strong);
       background: var(--bg-subtle);
-      min-width: 54px;
+      min-width: 30px;
+      font-size: 10px;
     }
 
     /* 전광판 보기 */
@@ -1522,14 +1562,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .match-board-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 380px;
       background: var(--board-bg);
       border: 1.5px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
     }
     .match-board-card.many-teams {
-      max-width: 420px;
+      max-width: 460px;
     }
     .match-board-header {
       padding: 4px 6px;
@@ -1566,7 +1606,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .match-board-player {
       padding: 1px 1px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--board-text);
       line-height: 1.28;
@@ -1575,7 +1615,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       text-overflow: ellipsis;
     }
     .match-board-card.many-teams .match-board-player {
-      font-size: 10px;
+      font-size: 9.8px;
       line-height: 1.24;
     }
     .match-board-chicken-row {
@@ -1620,13 +1660,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
       grid-template-columns: repeat(2, minmax(0, 1fr));
       justify-content: center;
       gap: 7px;
-      max-width: 430px;
+      max-width: 470px;
       margin: 0 auto;
     }
     @media (max-width: 540px) {
       .mefun-board-grid {
         grid-template-columns: 1fr;
-        max-width: 290px;
+        max-width: 310px;
       }
     }
     .mefun-team-card {
@@ -1655,7 +1695,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       border-bottom: 1.5px solid var(--board-border);
     }
     .mefun-member-line {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--board-text);
       line-height: 1.35;
@@ -1667,6 +1707,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-bottom-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
+    }
+    .mefun-bottom-bar.single-col {
+      grid-template-columns: 1fr;
     }
     .mefun-bottom-cell {
       padding: 3px 4px;
@@ -3136,6 +3179,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
         bodyObj = {
           active_team_mode: sb.active_team_mode,
           view_style: sb.view_style,
+          show_team_pct: sb.show_team_pct,
+          show_personal_pct: sb.show_personal_pct,
           target_score: sb.target_score,
           big_map_points: sb.big_map_points,
           small_map_points: sb.small_map_points,
@@ -3411,12 +3456,22 @@ HTML_PAGE = r"""<!DOCTYPE html>
         state.data.scoreboard = {
           active_team_mode: "solo",
           view_style: localViewStyle || "table",
+          show_team_pct: true,
+          show_personal_pct: false,
           target_score: 300,
           big_map_points: 8,
           small_map_points: 5,
           team_targets_by_mode: { solo: {}, duo: {}, squad: {} },
           rounds_by_mode: { solo: {}, duo: {}, squad: {} }
         };
+      }
+      if (typeof state.data.scoreboard.show_team_pct !== "boolean") {
+        state.data.scoreboard.show_team_pct = state.data.scoreboard.show_team_pct === undefined
+          ? true
+          : Boolean(state.data.scoreboard.show_team_pct);
+      }
+      if (typeof state.data.scoreboard.show_personal_pct !== "boolean") {
+        state.data.scoreboard.show_personal_pct = Boolean(state.data.scoreboard.show_personal_pct);
       }
       if (!state.data.scoreboard.team_targets_by_mode || typeof state.data.scoreboard.team_targets_by_mode !== "object") {
         state.data.scoreboard.team_targets_by_mode = { solo: {}, duo: {}, squad: {} };
@@ -3574,12 +3629,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const mTier = row.querySelector(".member-tier").value;
           const mPenalty = parseDecimalInput(row.querySelector(".member-penalty").value);
           const mHandicap = parseDecimalInput(row.querySelector(".member-handicap").value);
+          const targetInputEl = row.querySelector(".member-target");
+          const mTarget = targetInputEl ? Math.max(0, parseDecimalInput(targetInputEl.value)) : 0;
           members.push({
             slot: sIdx + 1,
             name: mName,
             tier: mTier,
             penalty: mPenalty,
-            handicap: mHandicap
+            handicap: mHandicap,
+            personal_target: mTarget
           });
         });
 
@@ -3646,6 +3704,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const payload = {
             active_team_mode: sb.active_team_mode,
             view_style: sb.view_style,
+            show_team_pct: sb.show_team_pct,
+            show_personal_pct: sb.show_personal_pct,
             target_score: sb.target_score,
             big_map_points: sb.big_map_points,
             small_map_points: sb.small_map_points,
@@ -3669,6 +3729,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
             state.data.scoreboard.small_map_points = result.data.scoreboard.small_map_points;
             state.data.scoreboard.team_targets_by_mode = result.data.scoreboard.team_targets_by_mode;
             state.data.scoreboard.active_team_mode = result.data.scoreboard.active_team_mode;
+            state.data.scoreboard.show_team_pct = result.data.scoreboard.show_team_pct;
+            state.data.scoreboard.show_personal_pct = result.data.scoreboard.show_personal_pct;
             if (!localViewStyle) {
               state.data.scoreboard.view_style = result.data.scoreboard.view_style;
             }
@@ -3790,6 +3852,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div class="submode-pills" id="sbModePills"></div>
           <strong>보기 전환</strong>
           <div class="submode-pills" id="sbViewPills"></div>
+          <strong>전광판 %</strong>
+          <div class="pct-opt-group">
+            <label class="pct-chk-label" for="sbTeamPctChk">
+              <input type="checkbox" id="sbTeamPctChk" ${sb.show_team_pct ? "checked" : ""} ${sbEditable ? "" : "disabled"} />
+              <span>팀</span>
+            </label>
+            <label class="pct-chk-label" for="sbPersonalPctChk">
+              <input type="checkbox" id="sbPersonalPctChk" ${sb.show_personal_pct ? "checked" : ""} ${sbEditable ? "" : "disabled"} />
+              <span>개인</span>
+            </label>
+          </div>
           <label class="target-inline" for="bigMapPtsInput">
             <span>배틀로얄점수</span>
             <input
@@ -3844,6 +3917,30 @@ HTML_PAGE = r"""<!DOCTYPE html>
           vBtn.onclick = () => switchScoreboardViewStyle(v.key);
           viewWrap.appendChild(vBtn);
         });
+
+        const teamPctChk = document.getElementById("sbTeamPctChk");
+        if (teamPctChk && sbEditable) {
+          teamPctChk.addEventListener("change", () => {
+            const currentSb = getScoreboardData();
+            currentSb.show_team_pct = teamPctChk.checked;
+            if (currentSb.view_style === "board") {
+              renderScoreboard(false);
+            }
+            scheduleAutoSave(50);
+          });
+        }
+
+        const personalPctChk = document.getElementById("sbPersonalPctChk");
+        if (personalPctChk && sbEditable) {
+          personalPctChk.addEventListener("change", () => {
+            const currentSb = getScoreboardData();
+            currentSb.show_personal_pct = personalPctChk.checked;
+            if (currentSb.view_style === "board") {
+              renderScoreboard(false);
+            }
+            scheduleAutoSave(50);
+          });
+        }
 
         const bigInput = document.getElementById("bigMapPtsInput");
         if (bigInput && sbEditable) {
@@ -4081,6 +4178,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
       return `${rounded.toFixed(2)}%`;
     }
 
+    function formatPersonalAchievementPct(score, personalTarget) {
+      const t = parseFloat(personalTarget);
+      if (Number.isNaN(t) || t <= 0) {
+        return "0.00%";
+      }
+      const pct = (score / t) * 100;
+      const rounded = Math.round(pct * 100) / 100;
+      return `${rounded.toFixed(2)}%`;
+    }
+
     function renderScoreboard(preserveFocus = false) {
       const sb = getScoreboardData();
       if (sb.view_style === "board") {
@@ -4097,6 +4204,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function renderMefunCkBoardView(preserveFocus = false) {
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const sb = getScoreboardData();
+      const showTeamPct = Boolean(sb.show_team_pct);
+      const showPersonalPct = Boolean(sb.show_personal_pct);
       const activeMode = sb.active_team_mode;
       const tMeta = getTeamModeMeta(activeMode);
       const mData = getModeData(activeMode);
@@ -4133,9 +4242,25 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
           const displayName = mName || `${s + 1}번`;
           const killsWithHandicap = ms.kills + ms.handicap;
-          const lineText = `${displayName} ${formatNumberDisplay(ms.net)} [${formatNumberDisplay(killsWithHandicap)} -${formatNumberDisplay(ms.deductionTotal)}]`;
+          const pPctSuffix = showPersonalPct
+            ? ` (${formatPersonalAchievementPct(ms.net, m.personal_target)})`
+            : "";
+          const lineText = `${displayName} ${formatNumberDisplay(ms.net)} [${formatNumberDisplay(killsWithHandicap)} -${formatNumberDisplay(ms.deductionTotal)}]${pPctSuffix}`;
           memberLines.push(`<div class="mefun-member-line" title="${escapeHtml(lineText)}">${escapeHtml(lineText)}</div>`);
         }
+
+        const bottomCellsHtml = showTeamPct
+          ? `
+            <div class="mefun-bottom-bar">
+              <div class="mefun-bottom-cell ${toneClass}">🍗 : ${formatNumberDisplay(totals.totalChickenPoints)}</div>
+              <div class="mefun-bottom-cell mefun-bottom-pct">${escapeHtml(pctText)}</div>
+            </div>
+          `
+          : `
+            <div class="mefun-bottom-bar single-col">
+              <div class="mefun-bottom-cell ${toneClass}">🍗 : ${formatNumberDisplay(totals.totalChickenPoints)}</div>
+            </div>
+          `;
 
         const card = document.createElement("div");
         card.className = "mefun-team-card";
@@ -4144,10 +4269,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div class="mefun-members-box">
             ${memberLines.join("") || `<div class="mefun-member-line">-</div>`}
           </div>
-          <div class="mefun-bottom-bar">
-            <div class="mefun-bottom-cell ${toneClass}">🍗 : ${formatNumberDisplay(totals.totalChickenPoints)}</div>
-            <div class="mefun-bottom-cell mefun-bottom-pct">${escapeHtml(pctText)}</div>
-          </div>
+          ${bottomCellsHtml}
         `;
         grid.appendChild(card);
       }
@@ -4162,6 +4284,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function renderScoreboardBoardView(preserveFocus = false) {
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const sb = getScoreboardData();
+      const showTeamPct = Boolean(sb.show_team_pct);
+      const showPersonalPct = Boolean(sb.show_personal_pct);
       const activeMode = sb.active_team_mode;
       const tMeta = getTeamModeMeta(activeMode);
       const mData = getModeData(activeMode);
@@ -4190,8 +4314,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const mName = (m.name || "").trim() || `${s + 1}번`;
           const ms = totals.memberStats[s] || { kills: 0, deaths: 0, deductionTotal: 0, handicap: 0, net: 0 };
           const killsWithHandicap = ms.kills + ms.handicap;
+          const pPctSuffix = showPersonalPct
+            ? ` [${formatPersonalAchievementPct(ms.net, m.personal_target)}]`
+            : "";
           colPlayers.push({
-            label: `${mName} ${formatNumberDisplay(ms.net)} (${formatNumberDisplay(killsWithHandicap)}-${formatNumberDisplay(ms.deductionTotal)})`,
+            label: `${mName} ${formatNumberDisplay(ms.net)} (${formatNumberDisplay(killsWithHandicap)}-${formatNumberDisplay(ms.deductionTotal)})${pPctSuffix}`,
           });
         }
 
@@ -4245,7 +4372,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       teamSummaries.forEach(t => {
         const cCell = document.createElement("div");
         cCell.className = `match-board-chicken-cell ${toneClass}`;
-        const cellLabel = `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ] (${t.achievementPct})`;
+        const cellLabel = showTeamPct
+          ? `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ] (${t.achievementPct})`
+          : `🍗 : [ ${formatNumberDisplay(t.chickenPoints)} ]`;
         cCell.title = cellLabel;
         cCell.textContent = cellLabel;
         chickenRow.appendChild(cCell);
@@ -4348,7 +4477,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <span>킬핸디: +${formatNumberDisplay(totals.totalHandicap)}</span>
             <span>킬 합계: ${formatNumberDisplay(totals.totalKills)}</span>
             <span>감점 차감: -${formatNumberDisplay(totals.totalDeductions)}</span>
-            <span>🍗 치킨점수: +${formatNumberDisplay(totals.totalChickenPoints)} (큰${totals.bigMapCount}/작${totals.smallMapCount})</span>
+            <span>🍗 치킨: +${formatNumberDisplay(totals.totalChickenPoints)} (큰${totals.bigMapCount}/작${totals.smallMapCount})</span>
           </div>
         `;
         card.appendChild(topBar);
@@ -4391,11 +4520,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const dedAmt = penaltyDeductionAmount(m.penalty);
           const hAmt = parseFloat(m.handicap) || 0;
           headerHtml += `
-            <th>${escapeHtml(mLabel)} 킬<br><span style="font-size:10px; font-weight:500; color:#99f6e4;">(핸디 +${formatNumberDisplay(hAmt)})</span></th>
-            <th>${escapeHtml(mLabel)} 데스<br><span style="font-size:10px; font-weight:500; color:#fca5a5;">(-${formatNumberDisplay(dedAmt)})</span></th>
+            <th>${escapeHtml(mLabel)} 킬<br><span style="font-size:9px; font-weight:500; color:#99f6e4;">(+${formatNumberDisplay(hAmt)})</span></th>
+            <th>${escapeHtml(mLabel)} 데스<br><span style="font-size:9px; font-weight:500; color:#fca5a5;">(-${formatNumberDisplay(dedAmt)})</span></th>
           `;
         }
-        headerHtml += `<th>팀 치킨(배틀로얄/사녹)</th><th>라운드 합</th></tr></thead>`;
+        headerHtml += `<th>치킨(큰/작)</th><th>합</th></tr></thead>`;
 
         let bodyHtml = `<tbody>`;
         for (let r = 1; r <= maxRounds; r++) {
@@ -4465,7 +4594,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
                     ${isBigChecked ? "checked" : ""}
                     ${disAttr}
                   />
-                  <span>큰맵</span>
+                  <span>큰</span>
                 </label>
                 <label class="map-chk-label">
                   <input
@@ -4477,7 +4606,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
                     ${isSmallChecked ? "checked" : ""}
                     ${disAttr}
                   />
-                  <span>작은맵</span>
+                  <span>작</span>
                 </label>
               </div>
             </td>
@@ -4602,7 +4731,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <span>킬핸디: +${formatNumberDisplay(totals.totalHandicap)}</span>
           <span>킬 합계: ${formatNumberDisplay(totals.totalKills)}</span>
           <span>감점 차감: -${formatNumberDisplay(totals.totalDeductions)}</span>
-          <span>🍗 치킨점수: +${formatNumberDisplay(totals.totalChickenPoints)} (큰${totals.bigMapCount}/작${totals.smallMapCount})</span>
+          <span>🍗 치킨: +${formatNumberDisplay(totals.totalChickenPoints)} (큰${totals.bigMapCount}/작${totals.smallMapCount})</span>
         `;
       }
       totals.roundTotals.forEach(rt => {
@@ -4806,6 +4935,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const mNameKey = `${currentChannel}-${currentMode}-t${tIdx}-s${slot}-name`;
           const mPenKey = `${currentChannel}-${currentMode}-t${tIdx}-s${slot}-penalty`;
           const mHanKey = `${currentChannel}-${currentMode}-t${tIdx}-s${slot}-handicap`;
+          const mTarKey = `${currentChannel}-${currentMode}-t${tIdx}-s${slot}-target`;
 
           const mNameVal = (focusSnap && focusSnap.fieldKey === mNameKey)
             ? focusSnap.value
@@ -4826,6 +4956,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
             ? focusSnap.value
             : (mSaved.handicap !== undefined && mSaved.handicap !== 0 ? formatNumberDisplay(mSaved.handicap) : "0");
 
+          const personalTargetVal = (focusSnap && focusSnap.fieldKey === mTarKey)
+            ? focusSnap.value
+            : (mSaved.personal_target !== undefined && mSaved.personal_target !== 0 ? formatNumberDisplay(mSaved.personal_target) : "0");
+
           row.innerHTML = `
             <span class="slot-label">${slot}번</span>
             <input type="text" class="member-name" data-field-key="${mNameKey}" placeholder="멤버 이름" value="${escapeHtml(mNameVal)}" ${disAttr} />
@@ -4835,6 +4969,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <input type="number" step="any" class="member-penalty stat-num-input" data-field-key="${mPenKey}" placeholder="0" value="${escapeHtml(penaltyVal)}" ${disAttr} />
             <span class="field-label">킬핸디</span>
             <input type="number" step="any" class="member-handicap stat-num-input" data-field-key="${mHanKey}" placeholder="0" value="${escapeHtml(handicapVal)}" ${disAttr} />
+            <span class="field-label">개인목표</span>
+            <input type="number" step="any" min="0" class="member-target stat-num-input" data-field-key="${mTarKey}" placeholder="0" value="${escapeHtml(personalTargetVal)}" ${disAttr} />
           `;
 
           if (fullEdit) {
@@ -4842,6 +4978,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             const tierSelect = row.querySelector(".member-tier");
             const penInput = row.querySelector(".member-penalty");
             const hanInput = row.querySelector(".member-handicap");
+            const tarInput = row.querySelector(".member-target");
 
             const applyAutoTier = () => {
               const autoTier = lookupAutoTier(nameInput.value);
@@ -4863,6 +5000,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
             penInput.addEventListener("change", () => scheduleAutoSave(50));
             hanInput.addEventListener("input", () => scheduleAutoSave());
             hanInput.addEventListener("change", () => scheduleAutoSave(50));
+            tarInput.addEventListener("input", () => scheduleAutoSave());
+            tarInput.addEventListener("change", () => scheduleAutoSave(50));
           }
 
           card.appendChild(row);
