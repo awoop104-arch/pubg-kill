@@ -1765,10 +1765,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 메펀CK 전용 전광판 보기 (기존 대비 2/3 크기 조정) */
+    /* 메펀CK 전광판 보기 */
     .mefun-ck-shell {
       width: 100%;
-      max-width: 313px;
+      max-width: 470px;
       margin: 0 auto;
       background: var(--board-bg);
       border: 1px solid var(--board-border);
