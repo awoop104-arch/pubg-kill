@@ -1765,77 +1765,77 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 메펀CK 전광판 보기 */
+    /* 메펀CK 전용 전광판 보기 (기존 대비 3배 확대, 비율 동일) */
     .mefun-ck-shell {
       width: 100%;
-      max-width: 200px;
+      max-width: 939px;
       margin: 0 auto;
       background: var(--board-bg);
-      border: 1.5px solid var(--board-border);
+      border: 3px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
       color: var(--board-text);
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 128px 1fr;
+      grid-template-columns: 255px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
       .mefun-ck-shell {
-        max-width: 340px;
+        max-width: 681px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 100px 1fr;
+        grid-template-columns: 225px 1fr;
       }
     }
     .mefun-ck-left {
       display: flex;
       flex-direction: column;
-      border-right: 1.5px solid var(--board-border);
+      border-right: 3px solid var(--board-border);
       min-width: 0;
     }
     .mefun-ck-goal-top {
-      padding: 3px 5px;
+      padding: 7.5px 12px;
       text-align: center;
-      border-bottom: 1px solid var(--board-border);
+      border-bottom: 3px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-small-lbl {
-      font-size: 8.5px;
+      font-size: 21px;
       font-weight: 800;
       color: var(--text-muted);
       line-height: 1.1;
     }
     .mefun-ck-big-val {
-      font-size: 11px;
+      font-size: 28.5px;
       font-weight: 900;
       color: var(--board-text);
       line-height: 1.2;
-      margin-top: 1px;
+      margin-top: 3px;
     }
     .mefun-ck-left-body {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3px 4px;
-      gap: 3px;
+      padding: 7.5px 9px;
+      gap: 7.5px;
     }
     .mefun-ck-members {
       display: flex;
       flex-direction: column;
-      gap: 1.5px;
+      gap: 4.5px;
     }
     .mefun-ck-member-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 3px;
-      font-size: 8.5px;
+      gap: 6px;
+      font-size: 21px;
       font-weight: 800;
-      line-height: 1.24;
-      padding: 0 1px;
+      line-height: 1.22;
+      padding: 0 3px;
       white-space: nowrap;
       overflow: hidden;
     }
@@ -1851,9 +1851,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 2px 2px 0.5px;
-      border-top: 1px dashed var(--board-border);
-      font-size: 7px;
+      padding: 6px 6px 1.5px;
+      border-top: 3px dashed var(--board-border);
+      font-size: 21px;
       font-weight: 800;
       line-height: 1.15;
     }
@@ -1865,51 +1865,51 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-right-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid var(--board-border);
+      border-bottom: 3px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-stat-cell {
-      padding: 2.5px 4px;
+      padding: 7.5px 12px;
       text-align: center;
       min-width: 0;
     }
     .mefun-ck-stat-cell + .mefun-ck-stat-cell {
-      border-left: 1px dashed var(--board-border);
+      border-left: 3px dashed var(--board-border);
     }
     .mefun-ck-rivals {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 2px 3px;
-      gap: 1.5px;
+      padding: 6px 9px;
+      gap: 4.5px;
     }
     .mefun-ck-rival-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding: 1.5px 3px;
-      border-radius: 2px;
+      gap: 12px;
+      padding: 4.5px 9px;
+      border-radius: 6px;
       background: var(--bg-muted);
-      font-size: 7.5px;
+      font-size: 22.5px;
       font-weight: 800;
       line-height: 1.22;
     }
     .mefun-ck-rival-row.is-my-team {
       background: var(--accent-teal-bg);
-      border: 1px solid var(--accent-teal-border);
+      border: 3px solid var(--accent-teal-border);
     }
     .mefun-ck-rival-left {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 9px;
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
     }
     .mefun-ck-rank {
       color: var(--text-muted);
-      font-size: 6.8px;
+      font-size: 20.4px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-name {
@@ -1918,12 +1918,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-rival-score {
       color: var(--text-muted);
-      font-size: 6.8px;
+      font-size: 20.4px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-pct {
       color: var(--accent-teal);
-      font-size: 7px;
+      font-size: 21px;
       flex-shrink: 0;
     }
 
@@ -2570,7 +2570,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function onLotteryInputChange(tierKey, value) {
       const tl = getTeamLotteryData();
       tl.inputs[tierKey] = value;
-      // 입력 목록에서 빠진 이름은 이미 뽑힌 목록에서도 정리
       const validSet = new Set(parseLotteryNames(value));
       tl.drawn[tierKey] = (tl.drawn[tierKey] || []).filter(n => validSet.has(n));
       updateLotteryTierCounters(tierKey);
@@ -2616,7 +2615,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
       tl.drawn[tierKey].push(pickedName);
       tl.slots[tierKey][teamIdx] = { name: pickedName, tier: tierKey };
 
-      // 다음 빈 팀 슬롯 찾기
       let nextIdx = teamIdx + 1;
       while (nextIdx < LOTTERY_TEAM_SLOTS && tl.slots[tierKey][nextIdx] && tl.slots[tierKey][nextIdx].name) {
         nextIdx += 1;
@@ -2631,7 +2629,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function resetTeamLotteryState() {
       const tl = getTeamLotteryData();
       const fresh = defaultClientLotteryData();
-      // 입력 명단(inputs)은 유지하고 1~10팀 배정 슬롯 및 뽑기 진행 상태 초기화
       tl.drawn = fresh.drawn;
       tl.slots = fresh.slots;
       tl.next_team_idx = fresh.next_team_idx;
@@ -2651,7 +2648,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const maxMembers = Math.max(1, tMeta.max_members || 4);
       const tl = getTeamLotteryData();
 
-      // 채워진 슬롯이 있는 마지막 팀 번호 계산(최소 2팀, 최대 10팀)
       let highestUsedTeam = 0;
       for (let i = 0; i < LOTTERY_TEAM_SLOTS; i++) {
         const hasAny = LOTTERY_TIER_KEYS.some(t => tl.slots[t][i] && tl.slots[t][i].name);
