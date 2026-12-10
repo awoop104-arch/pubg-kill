@@ -64,7 +64,7 @@ TEAM_MODES = [
     ("squad", "스쿼드", 4),
 ]
 
-MAX_ROUNDS = 30
+MAX_ROUNDS = 50
 
 TIER_GROUPS = [
     ("0티어", ["0티어 최상", "0티어 상", "0티어 중", "0티어 하"]),
@@ -486,7 +486,7 @@ class ScoreboardPayload(BaseModel):
     rounds_by_mode: dict = {}
 
 
-app = FastAPI(title="PUBG 킬내기 관리 웹")
+app = FastAPI(title="PUBG SKL")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -816,7 +816,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PUBG 킬내기 관리</title>
+  <title>PUBG SKL</title>
   <style>
     :root {
       --bg-page: #f3f5f8;
@@ -1378,7 +1378,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-size: 11.5px;
     }
 
-    /* 점수판 좌우대칭 & 절반 축소 */
+    /* 점수판 */
     .sb-section-shell {
       max-width: 720px;
       margin: 0 auto;
@@ -3818,7 +3818,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
       if (currentMode === "pinball") {
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 핀볼] 핀 · 결승선 통과 순위 추첨`;
+          `[${chLabel} · 핀볼] 핀 · 순위`;
         leftEl.innerHTML = `
           <strong>핀볼</strong>
           <span class="info-text">▶ 시작을 눌러 진행하세요.</span>
@@ -3852,7 +3852,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div class="submode-pills" id="sbModePills"></div>
           <strong>보기 전환</strong>
           <div class="submode-pills" id="sbViewPills"></div>
-          <strong>전광판 %</strong>
+          <strong>전광판</strong>
           <div class="pct-opt-group">
             <label class="pct-chk-label" for="sbTeamPctChk">
               <input type="checkbox" id="sbTeamPctChk" ${sb.show_team_pct ? "checked" : ""} ${sbEditable ? "" : "disabled"} />
@@ -4524,7 +4524,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <th>${escapeHtml(mLabel)} 데스<br><span style="font-size:9px; font-weight:500; color:#fca5a5;">(-${formatNumberDisplay(dedAmt)})</span></th>
           `;
         }
-        headerHtml += `<th>치킨(큰/작)</th><th>합</th></tr></thead>`;
+        headerHtml += `<th>치킨(배/사)</th><th>합</th></tr></thead>`;
 
         let bodyHtml = `<tbody>`;
         for (let r = 1; r <= maxRounds; r++) {
@@ -4594,7 +4594,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
                     ${isBigChecked ? "checked" : ""}
                     ${disAttr}
                   />
-                  <span>큰</span>
+                  <span>배</span>
                 </label>
                 <label class="map-chk-label">
                   <input
@@ -4606,7 +4606,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
                     ${isSmallChecked ? "checked" : ""}
                     ${disAttr}
                   />
-                  <span>작</span>
+                  <span>사</span>
                 </label>
               </div>
             </td>
