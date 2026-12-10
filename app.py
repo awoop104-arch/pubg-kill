@@ -1765,10 +1765,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 전용 전광판 보기 */
+    /* 팀별 전광판 그리드 */
+    .mefun-ck-multi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+      gap: 12px;
+      max-width: 1140px;
+      margin: 0 auto;
+      align-items: start;
+    }
     .mefun-ck-shell {
       width: 100%;
-      max-width: 248px;
+      max-width: 264px;
       margin: 0 auto;
       background: var(--board-bg);
       border: 2px solid var(--board-border);
@@ -1778,15 +1786,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 102px 1fr;
+      grid-template-columns: 108px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
+      .mefun-ck-multi-grid {
+        grid-template-columns: 1fr;
+      }
       .mefun-ck-shell {
-        max-width: 237px;
+        max-width: 248px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 96px 1fr;
+        grid-template-columns: 100px 1fr;
       }
     }
     .mefun-ck-left {
@@ -4939,110 +4950,98 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const teamTarget = getTeamTargetScore(sb, activeMode, tIdx);
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
-        const currentScore = totals.totalKills + totals.totalHandicap - totals.totalDeductions + totals.totalChickenPoints;
-        const pctNum = (currentScore / (teamTarget > 0 ? teamTarget : 300)) * 100;
+        const combinedScore = totals.totalNet;
+        const pctNum = (combinedScore / (teamTarget > 0 ? teamTarget : 300)) * 100;
 
         teamEntries.push({
           tIdx,
-          isMyTeam: tIdx === 0,
           teamName,
           teamTarget,
           members,
           totals,
-          currentScore,
+          combinedScore,
           pctNum,
-          pctText: formatAchievementPct(currentScore, teamTarget)
+          pctText: formatAchievementPct(combinedScore, teamTarget)
         });
       }
 
-      const myEntry = teamEntries[0] || {
-        tIdx: 0,
-        isMyTeam: true,
-        teamName: "TEAM 1",
-        teamTarget: 175,
-        members: [],
-        totals: {
-          memberStats: [],
-          bigMapCount: 0,
-          smallMapCount: 0,
-          totalChickenPoints: 0
-        },
-        currentScore: 0,
-        pctText: "0.00%"
-      };
-
-      const memberRowsHtml = [];
-      for (let s = 0; s < maxMembers; s++) {
-        const m = myEntry.members[s] || {};
-        const mName = (m.name || "").trim() || `${s + 1}번`;
-        const ms = myEntry.totals.memberStats[s] || { kills: 0, deductionTotal: 0, handicap: 0, net: 0 };
-        const hasAnyActivity = (m.name && m.name.trim()) || ms.kills !== 0 || ms.deductionTotal !== 0 || ms.handicap !== 0 || ms.net !== 0;
-        if (!hasAnyActivity && s > 0 && activeMode !== "solo") continue;
-
-        const killsDisp = formatNumberDisplay(ms.kills + ms.handicap);
-        const dedDisp = formatNumberDisplay(ms.deductionTotal);
-        memberRowsHtml.push(`
-          <div class="mefun-ck-member-row">
-            <span class="mefun-ck-member-name" title="${escapeHtml(mName)}">${escapeHtml(mName)}</span>
-            <span class="mefun-ck-member-score">${formatNumberDisplay(ms.net)} (${killsDisp}-${dedDisp})</span>
-          </div>
-        `);
-      }
-
       const allSorted = [...teamEntries].sort((a, b) =>
-        b.pctNum - a.pctNum || b.currentScore - a.currentScore || a.tIdx - b.tIdx
+        b.pctNum - a.pctNum || b.combinedScore - a.combinedScore || a.tIdx - b.tIdx
       );
 
-      const rivalsHtml = allSorted.map((r, idx) => `
-        <div class="mefun-ck-rival-row ${r.isMyTeam ? "is-my-team" : ""}">
-          <div class="mefun-ck-rival-left">
-            <span class="mefun-ck-rank">${idx + 1}등</span>
-            <span class="mefun-ck-rival-name" title="${escapeHtml(r.teamName)}">${escapeHtml(r.teamName)}</span>
-            <span class="mefun-ck-rival-score">(${formatNumberDisplay(r.currentScore)})</span>
-          </div>
-          <span class="mefun-ck-rival-pct">${escapeHtml(r.pctText)}</span>
-        </div>
-      `).join("");
+      const multiGrid = document.createElement("div");
+      multiGrid.className = "mefun-ck-multi-grid";
 
-      const shell = document.createElement("div");
-      shell.className = "mefun-ck-shell";
-      shell.innerHTML = `
-        <div class="mefun-ck-grid">
-          <div class="mefun-ck-left">
-            <div class="mefun-ck-goal-top">
-              <div class="mefun-ck-small-lbl">목표킬</div>
-              <div class="mefun-ck-big-val">${escapeHtml(myEntry.teamTarget)}</div>
+      teamEntries.forEach(entry => {
+        const memberRowsHtml = [];
+        for (let s = 0; s < maxMembers; s++) {
+          const m = entry.members[s] || {};
+          const mName = (m.name || "").trim() || `${s + 1}번`;
+          const ms = entry.totals.memberStats[s] || { kills: 0, deductionTotal: 0, handicap: 0, net: 0 };
+          const hasAnyActivity = (m.name && m.name.trim()) || ms.kills !== 0 || ms.deductionTotal !== 0 || ms.handicap !== 0 || ms.net !== 0;
+          if (!hasAnyActivity && s > 0 && activeMode !== "solo") continue;
+
+          const killsDisp = formatNumberDisplay(ms.kills + ms.handicap);
+          const dedDisp = formatNumberDisplay(ms.deductionTotal);
+          memberRowsHtml.push(`
+            <div class="mefun-ck-member-row">
+              <span class="mefun-ck-member-name" title="${escapeHtml(mName)}">${escapeHtml(mName)}</span>
+              <span class="mefun-ck-member-score">${formatNumberDisplay(ms.net)} (${killsDisp}-${dedDisp})</span>
             </div>
-            <div class="mefun-ck-left-body">
-              <div class="mefun-ck-members">
-                ${memberRowsHtml.join("") || `<div class="mefun-ck-member-row"><span>-</span><span>0 (0-0)</span></div>`}
+          `);
+        }
+
+        const rivalsHtml = allSorted.map((r, idx) => `
+          <div class="mefun-ck-rival-row ${r.tIdx === entry.tIdx ? "is-my-team" : ""}">
+            <div class="mefun-ck-rival-left">
+              <span class="mefun-ck-rank">${idx + 1}등</span>
+              <span class="mefun-ck-rival-name" title="${escapeHtml(r.teamName)}">${escapeHtml(r.teamName)}</span>
+              <span class="mefun-ck-rival-score">(${formatNumberDisplay(r.combinedScore)})</span>
+            </div>
+            <span class="mefun-ck-rival-pct">${escapeHtml(r.pctText)}</span>
+          </div>
+        `).join("");
+
+        const shell = document.createElement("div");
+        shell.className = "mefun-ck-shell";
+        shell.innerHTML = `
+          <div class="mefun-ck-grid">
+            <div class="mefun-ck-left">
+              <div class="mefun-ck-goal-top">
+                <div class="mefun-ck-small-lbl">${escapeHtml(entry.teamName)} 목표</div>
+                <div class="mefun-ck-big-val">${escapeHtml(entry.teamTarget)}</div>
               </div>
-              <div class="mefun-ck-bonus-foot">
-                <span>🍗+${formatNumberDisplay(myEntry.totals.bigMapCount)}</span>
-                <span>🦺+${formatNumberDisplay(myEntry.totals.smallMapCount)}</span>
+              <div class="mefun-ck-left-body">
+                <div class="mefun-ck-members">
+                  ${memberRowsHtml.join("") || `<div class="mefun-ck-member-row"><span>-</span><span>0 (0-0)</span></div>`}
+                </div>
+                <div class="mefun-ck-bonus-foot">
+                  <span>🍗+${formatNumberDisplay(entry.totals.totalChickenPoints)} (${entry.totals.bigMapCount}/${entry.totals.smallMapCount})</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mefun-ck-right">
+              <div class="mefun-ck-right-top">
+                <div class="mefun-ck-stat-cell">
+                  <div class="mefun-ck-small-lbl">누적합</div>
+                  <div class="mefun-ck-big-val">${formatNumberDisplay(entry.combinedScore)}</div>
+                </div>
+                <div class="mefun-ck-stat-cell">
+                  <div class="mefun-ck-small-lbl">달성률</div>
+                  <div class="mefun-ck-big-val">${escapeHtml(entry.pctText)}</div>
+                </div>
+              </div>
+              <div class="mefun-ck-rivals">
+                ${rivalsHtml || `<div class="mefun-ck-rival-row"><span class="mefun-ck-rival-name">참가 팀 없음</span><span class="mefun-ck-rival-pct">0.00%</span></div>`}
               </div>
             </div>
           </div>
+        `;
+        multiGrid.appendChild(shell);
+      });
 
-          <div class="mefun-ck-right">
-            <div class="mefun-ck-right-top">
-              <div class="mefun-ck-stat-cell">
-                <div class="mefun-ck-small-lbl">현재킬</div>
-                <div class="mefun-ck-big-val">${formatNumberDisplay(myEntry.currentScore)}</div>
-              </div>
-              <div class="mefun-ck-stat-cell">
-                <div class="mefun-ck-small-lbl">달성률</div>
-                <div class="mefun-ck-big-val">${escapeHtml(myEntry.pctText)}</div>
-              </div>
-            </div>
-            <div class="mefun-ck-rivals">
-              ${rivalsHtml || `<div class="mefun-ck-rival-row"><span class="mefun-ck-rival-name">참가 팀 없음</span><span class="mefun-ck-rival-pct">0.00%</span></div>`}
-            </div>
-          </div>
-        </div>
-      `;
-
-      container.appendChild(shell);
+      container.appendChild(multiGrid);
 
       if (preserveFocus && canEditCurrentView()) {
         restoreFocusSnapshot(focusSnap);
@@ -6041,5 +6040,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 if __name__ == "__main__":
     import uvicorn
+
     port = int(os.environ.get("PORT", "8000"))
-    uvicorn.run(app, host="127.0.0.1", port=port, reload=False)
+    uvicorn.run("app:app", host="0.0.0.0", port=port, reload=False)
