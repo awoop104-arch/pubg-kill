@@ -1768,7 +1768,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     /* 메펀CK 전용 전광판 보기 */
     .mefun-ck-shell {
       width: 100%;
-      max-width: 330px;
+      max-width: 165px;
       margin: 0 auto;
       background: var(--board-bg);
       border: 1.5px solid var(--board-border);
@@ -1778,15 +1778,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 104px 1fr;
+      grid-template-columns: 68px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
       .mefun-ck-shell {
-        max-width: 316px;
+        max-width: 158px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 94px 1fr;
+        grid-template-columns: 64px 1fr;
       }
     }
     .mefun-ck-left {
@@ -1796,46 +1796,49 @@ HTML_PAGE = r"""<!DOCTYPE html>
       min-width: 0;
     }
     .mefun-ck-goal-top {
-      padding: 4px 5px;
+      padding: 3px 2px;
       text-align: center;
       border-bottom: 1.5px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-small-lbl {
-      font-size: 9.5px;
+      font-size: 8px;
       font-weight: 800;
       color: var(--text-muted);
-      line-height: 1.2;
+      line-height: 1.15;
+      letter-spacing: -0.3px;
     }
     .mefun-ck-big-val {
-      font-size: 12.5px;
+      font-size: 10px;
       font-weight: 900;
       color: var(--board-text);
-      line-height: 1.25;
+      line-height: 1.2;
       margin-top: 1px;
+      letter-spacing: -0.3px;
     }
     .mefun-ck-left-body {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px 4px;
-      gap: 4px;
+      padding: 3px 2px;
+      gap: 3px;
     }
     .mefun-ck-members {
       display: flex;
       flex-direction: column;
-      gap: 2.5px;
+      gap: 2px;
     }
     .mefun-ck-member-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 3px;
-      font-size: 10px;
+      gap: 1px;
+      font-size: 8px;
       font-weight: 800;
-      line-height: 1.28;
-      padding: 0 1px;
+      line-height: 1.22;
+      letter-spacing: -0.4px;
+      padding: 0;
       white-space: nowrap;
       overflow: hidden;
     }
@@ -1851,11 +1854,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 3px 2px 1px;
+      padding: 2px 1px 0;
       border-top: 1px dashed var(--board-border);
-      font-size: 10px;
+      font-size: 8px;
       font-weight: 800;
-      line-height: 1.25;
+      line-height: 1.2;
+      letter-spacing: -0.3px;
     }
     .mefun-ck-right {
       display: flex;
@@ -1869,7 +1873,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       background: var(--bg-subtle);
     }
     .mefun-ck-stat-cell {
-      padding: 4px 5px;
+      padding: 3px 2px;
       text-align: center;
       min-width: 0;
     }
@@ -1880,20 +1884,21 @@ HTML_PAGE = r"""<!DOCTYPE html>
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 3.5px 4px;
-      gap: 2.5px;
+      padding: 2.5px 2px;
+      gap: 2px;
     }
     .mefun-ck-rival-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding: 2.5px 4px;
-      border-radius: 4px;
+      gap: 2px;
+      padding: 2px 2.5px;
+      border-radius: 3px;
       background: var(--bg-muted);
-      font-size: 10.5px;
+      font-size: 8px;
       font-weight: 800;
-      line-height: 1.28;
+      line-height: 1.22;
+      letter-spacing: -0.4px;
     }
     .mefun-ck-rival-row.is-my-team {
       background: var(--accent-teal-bg);
@@ -1902,14 +1907,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-rival-left {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
     }
     .mefun-ck-rank {
       color: var(--text-muted);
-      font-size: 9.5px;
+      font-size: 7.5px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-name {
@@ -1918,12 +1923,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-rival-score {
       color: var(--text-muted);
-      font-size: 9.5px;
+      font-size: 7.5px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-pct {
       color: var(--accent-teal);
-      font-size: 10px;
+      font-size: 8px;
       flex-shrink: 0;
     }
 
@@ -6035,3 +6040,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(app, host="0.0.0.0", port=port)
