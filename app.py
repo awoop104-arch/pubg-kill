@@ -1768,47 +1768,47 @@ HTML_PAGE = r"""<!DOCTYPE html>
     /* 메펀CK 전광판 보기 */
     .mefun-ck-shell {
       width: 100%;
-      max-width: 470px;
+      max-width: 200px;
       margin: 0 auto;
       background: var(--board-bg);
-      border: 1px solid var(--board-border);
+      border: 1.5px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
       color: var(--board-text);
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 85px 1fr;
+      grid-template-columns: 128px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
       .mefun-ck-shell {
-        max-width: 227px;
+        max-width: 340px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 75px 1fr;
+        grid-template-columns: 100px 1fr;
       }
     }
     .mefun-ck-left {
       display: flex;
       flex-direction: column;
-      border-right: 1px solid var(--board-border);
+      border-right: 1.5px solid var(--board-border);
       min-width: 0;
     }
     .mefun-ck-goal-top {
-      padding: 2.5px 4px;
+      padding: 3px 5px;
       text-align: center;
       border-bottom: 1px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-small-lbl {
-      font-size: 7px;
+      font-size: 8.5px;
       font-weight: 800;
       color: var(--text-muted);
       line-height: 1.1;
     }
     .mefun-ck-big-val {
-      font-size: 9.5px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--board-text);
       line-height: 1.2;
@@ -1819,8 +1819,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 2.5px 3px;
-      gap: 2.5px;
+      padding: 3px 4px;
+      gap: 3px;
     }
     .mefun-ck-members {
       display: flex;
@@ -1831,10 +1831,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 2px;
-      font-size: 7px;
+      gap: 3px;
+      font-size: 8.5px;
       font-weight: 800;
-      line-height: 1.22;
+      line-height: 1.24;
       padding: 0 1px;
       white-space: nowrap;
       overflow: hidden;
