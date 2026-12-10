@@ -55,7 +55,7 @@ MODES = [
     ("squad", "스쿼드", 4),
     ("tiers", "티어표", 0),
     ("scoreboard", "점수판", 0),
-    ("pinball", "핀볼", 0),
+    ("pinball", "팀추첨", 0),
 ]
 
 TEAM_MODES = [
@@ -65,6 +65,8 @@ TEAM_MODES = [
 ]
 
 MAX_ROUNDS = 50
+LOTTERY_TEAM_COUNT = 10
+LOTTERY_TIERS = ["1티어", "2티어", "3티어", "4티어"]
 
 TIER_GROUPS = [
     ("0티어", ["0티어 최상", "0티어 상", "0티어 중", "0티어 하"]),
@@ -262,6 +264,69 @@ def normalize_tier_board(raw_board, is_initialized: bool = False):
     return default_tier_board()
 
 
+def default_team_lottery_data():
+    empty_slots = [{"name": "", "tier": ""} for _ in range(LOTTERY_TEAM_COUNT)]
+    return {
+        "inputs": {t: "" for t in LOTTERY_TIERS},
+        "drawn": {t: [] for t in LOTTERY_TIERS},
+        "slots": {t: [dict(item) for item in empty_slots] for t in LOTTERY_TIERS},
+        "next_team_idx": {t: 0 for t in LOTTERY_TIERS},
+    }
+
+
+def normalize_team_lottery_data(raw_tl):
+    base = default_team_lottery_data()
+    if not isinstance(raw_tl, dict):
+        return base
+
+    raw_inputs = raw_tl.get("inputs", {})
+    if isinstance(raw_inputs, dict):
+        for t in LOTTERY_TIERS:
+            if t in raw_inputs:
+                base["inputs"][t] = str(raw_inputs.get(t) or "")
+
+    raw_drawn = raw_tl.get("drawn", {})
+    if isinstance(raw_drawn, dict):
+        for t in LOTTERY_TIERS:
+            items = raw_drawn.get(t, [])
+            if isinstance(items, list):
+                cleaned = []
+                for x in items:
+                    s = str(x or "").strip()
+                    if s and s not in cleaned:
+                        cleaned.append(s)
+                base["drawn"][t] = cleaned
+
+    raw_slots = raw_tl.get("slots", {})
+    if isinstance(raw_slots, dict):
+        for t in LOTTERY_TIERS:
+            items = raw_slots.get(t, [])
+            slot_list = [{"name": "", "tier": ""} for _ in range(LOTTERY_TEAM_COUNT)]
+            if isinstance(items, list):
+                for idx in range(min(LOTTERY_TEAM_COUNT, len(items))):
+                    entry = items[idx]
+                    if isinstance(entry, dict):
+                        slot_list[idx] = {
+                            "name": str(entry.get("name") or "").strip(),
+                            "tier": str(entry.get("tier") or t).strip() or t,
+                        }
+                    elif isinstance(entry, str):
+                        s = entry.strip()
+                        slot_list[idx] = {"name": s, "tier": t if s else ""}
+            base["slots"][t] = slot_list
+
+    raw_next = raw_tl.get("next_team_idx", {})
+    if isinstance(raw_next, dict):
+        for t in LOTTERY_TIERS:
+            try:
+                val = int(raw_next.get(t, 0))
+                base["next_team_idx"][t] = max(0, min(LOTTERY_TEAM_COUNT, val))
+            except Exception:
+                base["next_team_idx"][t] = 0
+
+    return base
+
+
 def default_mode_data():
     return {
         "team_count": 2,
@@ -372,6 +437,7 @@ def default_channel_payload(raw_source: dict | None = None):
     return {
         "modes": modes_out,
         "scoreboard": normalize_scoreboard_data(src.get("scoreboard")),
+        "team_lottery": normalize_team_lottery_data(src.get("team_lottery")),
     }
 
 
@@ -433,6 +499,7 @@ def load_db():
         else:
             legacy["modes"] = raw.get("modes", {})
         legacy["scoreboard"] = raw.get("scoreboard")
+        legacy["team_lottery"] = raw.get("team_lottery")
         base["channels"]["kill1"] = default_channel_payload(legacy)
         return base
 
@@ -472,6 +539,13 @@ class ModeStatePayload(BaseModel):
 
 class TierBoardPayload(BaseModel):
     tier_board: dict
+
+
+class TeamLotteryPayload(BaseModel):
+    inputs: dict = {}
+    drawn: dict = {}
+    slots: dict = {}
+    next_team_idx: dict = {}
 
 
 class ScoreboardPayload(BaseModel):
@@ -573,6 +647,7 @@ def get_state(request: Request, channel: str = "kill1", client_id: str = "", in_
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
             "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
         },
     }
 
@@ -605,6 +680,7 @@ def update_mode(mode_key: str, payload: ModeStatePayload, request: Request, chan
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
             "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
         },
     }
 
@@ -633,6 +709,7 @@ def reset_mode(mode_key: str, request: Request, channel: str = "kill1"):
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
             "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
         },
     }
 
@@ -657,6 +734,7 @@ def update_tier_board(payload: TierBoardPayload, request: Request, channel: str 
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
             "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
         },
     }
 
@@ -681,6 +759,35 @@ def reset_tier_board(request: Request, channel: str = "kill1"):
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
             "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
+        },
+    }
+
+
+@app.put("/api/team-lottery")
+def update_team_lottery(payload: TeamLotteryPayload, request: Request, channel: str = "kill1"):
+    ch_id = channel if channel in VALID_CHANNELS else "kill1"
+    with FILE_LOCK:
+        db_obj = load_db()
+        ch_data = db_obj["channels"][ch_id]
+        ch_data["team_lottery"] = normalize_team_lottery_data({
+            "inputs": payload.inputs,
+            "drawn": payload.drawn,
+            "slots": payload.slots,
+            "next_team_idx": payload.next_team_idx,
+        })
+        save_db(db_obj)
+        version = STATE_VERSION
+        ch_data = db_obj["channels"][ch_id]
+        shared_tier_board = db_obj["tier_board"]
+    return {
+        "ok": True,
+        "version": version,
+        "data": {
+            "modes": ch_data["modes"],
+            "tier_board": shared_tier_board,
+            "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
         },
     }
 
@@ -713,6 +820,7 @@ def update_scoreboard(payload: ScoreboardPayload, request: Request, channel: str
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
             "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
         },
     }
 
@@ -739,6 +847,7 @@ def reset_scoreboard(request: Request, channel: str = "kill1"):
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
             "scoreboard": ch_data["scoreboard"],
+            "team_lottery": ch_data["team_lottery"],
         },
     }
 
@@ -786,6 +895,7 @@ async def stream_state(request: Request, channel: str = "kill1", client_id: str 
                             "modes": ch_data["modes"],
                             "tier_board": shared_tier_board,
                             "scoreboard": ch_data["scoreboard"],
+                            "team_lottery": ch_data["team_lottery"],
                         },
                     }
                 else:
@@ -1655,53 +1765,53 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .match-board-footer.tone-orange { background: #fdf0df; }
     .match-board-footer.tone-yellow { background: #fdf3d2; }
 
-    /* 전용 전광판 보기 */
+    /* 메펀CK 전용 전광판 보기 (기존 대비 2/3 크기 조정) */
     .mefun-ck-shell {
       width: 100%;
-      max-width: 470px;
+      max-width: 313px;
       margin: 0 auto;
       background: var(--board-bg);
-      border: 1.5px solid var(--board-border);
+      border: 1px solid var(--board-border);
       box-shadow: var(--shadow-card);
       overflow: hidden;
       color: var(--board-text);
     }
     .mefun-ck-grid {
       display: grid;
-      grid-template-columns: 128px 1fr;
+      grid-template-columns: 85px 1fr;
       align-items: stretch;
     }
     @media (max-width: 520px) {
       .mefun-ck-shell {
-        max-width: 340px;
+        max-width: 227px;
       }
       .mefun-ck-grid {
-        grid-template-columns: 112px 1fr;
+        grid-template-columns: 75px 1fr;
       }
     }
     .mefun-ck-left {
       display: flex;
       flex-direction: column;
-      border-right: 1.5px solid var(--board-border);
+      border-right: 1px solid var(--board-border);
       min-width: 0;
     }
     .mefun-ck-goal-top {
-      padding: 4px 6px;
+      padding: 2.5px 4px;
       text-align: center;
-      border-bottom: 1.5px solid var(--board-border);
+      border-bottom: 1px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-small-lbl {
-      font-size: 10px;
+      font-size: 7px;
       font-weight: 800;
       color: var(--text-muted);
-      line-height: 1.15;
+      line-height: 1.1;
     }
     .mefun-ck-big-val {
-      font-size: 14px;
+      font-size: 9.5px;
       font-weight: 900;
       color: var(--board-text);
-      line-height: 1.25;
+      line-height: 1.2;
       margin-top: 1px;
     }
     .mefun-ck-left-body {
@@ -1709,23 +1819,23 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px 5px;
-      gap: 4px;
+      padding: 2.5px 3px;
+      gap: 2.5px;
     }
     .mefun-ck-members {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1.5px;
     }
     .mefun-ck-member-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
-      font-size: 10.5px;
+      gap: 2px;
+      font-size: 7px;
       font-weight: 800;
-      line-height: 1.28;
-      padding: 0 2px;
+      line-height: 1.22;
+      padding: 0 1px;
       white-space: nowrap;
       overflow: hidden;
     }
@@ -1741,11 +1851,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 3px 3px 1px;
+      padding: 2px 2px 0.5px;
       border-top: 1px dashed var(--board-border);
-      font-size: 10.5px;
+      font-size: 7px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.15;
     }
     .mefun-ck-right {
       display: flex;
@@ -1755,11 +1865,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-right-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-bottom: 1.5px solid var(--board-border);
+      border-bottom: 1px solid var(--board-border);
       background: var(--bg-subtle);
     }
     .mefun-ck-stat-cell {
-      padding: 4px 6px;
+      padding: 2.5px 4px;
       text-align: center;
       min-width: 0;
     }
@@ -1770,20 +1880,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 3px 5px;
-      gap: 2px;
+      padding: 2px 3px;
+      gap: 1.5px;
     }
     .mefun-ck-rival-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 2px 5px;
-      border-radius: 3px;
+      gap: 4px;
+      padding: 1.5px 3px;
+      border-radius: 2px;
       background: var(--bg-muted);
-      font-size: 11px;
+      font-size: 7.5px;
       font-weight: 800;
-      line-height: 1.28;
+      line-height: 1.22;
     }
     .mefun-ck-rival-row.is-my-team {
       background: var(--accent-teal-bg);
@@ -1792,14 +1902,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .mefun-ck-rival-left {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 3px;
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
     }
     .mefun-ck-rank {
       color: var(--text-muted);
-      font-size: 10px;
+      font-size: 6.8px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-name {
@@ -1808,13 +1918,164 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .mefun-ck-rival-score {
       color: var(--text-muted);
-      font-size: 10px;
+      font-size: 6.8px;
       flex-shrink: 0;
     }
     .mefun-ck-rival-pct {
       color: var(--accent-teal);
-      font-size: 10.5px;
+      font-size: 7px;
       flex-shrink: 0;
+    }
+
+    /* 뽑기(1~4티어 추첨 배정) */
+    .tl-shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tl-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 980px) {
+      .tl-inputs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .tl-inputs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .tl-tier-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-main);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+    .tl-tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tl-tier-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-strong);
+    }
+    .tl-tier-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .tl-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      font-size: 12.5px;
+      line-height: 1.4;
+      font-family: inherit;
+    }
+    .tl-draw-btn {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+    .tl-draw-btn:hover:not(:disabled) {
+      background: #0d655e;
+    }
+    .tl-picked-banner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-main);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-teal);
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tl-teams-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1120px) {
+      .tl-teams-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .tl-teams-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .tl-team-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-main);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: var(--shadow-card);
+    }
+    .tl-team-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-strong);
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .tl-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      margin-top: 4px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+    .tl-slot-tier {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .tl-slot-name {
+      font-weight: 800;
+      color: var(--text-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tl-slot-empty {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tl-apply-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
     }
 
     /* 핀볼 */
@@ -2143,7 +2404,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <div class="auth-row">
         <div class="auth-left" id="authControls"></div>
-        <div class="info-text">비로그인 상태: 점수판 편집 가능 / 로그인 상태: 전체 편집 가능</div>
+        <div class="info-text">비로그인 상태: 점수판·뽑기 수정 가능 / 로그인 상태: 전체 편집 가능</div>
       </div>
     </div>
 
@@ -2175,6 +2436,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       kill3: "킬내기 3번방",
       mefun_ck: "메펀CK방"
     };
+    const LOTTERY_TIER_KEYS = ["1티어", "2티어", "3티어", "4티어"];
+    const LOTTERY_TEAM_SLOTS = 10;
 
     function getSavedDarkMode() {
       try {
@@ -2228,6 +2491,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     let currentChannel = "kill1";
     let inLobby = true;
     let currentMode = "solo";
+    let teamDrawSubTab = "pinball"; // "pinball" | "lottery"
+    let lastPickedByTier = { "1티어": "", "2티어": "", "3티어": "", "4티어": "" };
     let localVersion = 0;
     let saveTimer = null;
     let isSaving = false;
@@ -2241,7 +2506,319 @@ HTML_PAGE = r"""<!DOCTYPE html>
     let presenceTimer = null;
     let syncPollTimer = null;
 
+    // =========================================================
+    // 1~4티어 추첨 배정("뽑기") 상태 및 동작
+    // =========================================================
+    function defaultClientLotteryData() {
+      const makeSlots = () => Array.from({ length: LOTTERY_TEAM_SLOTS }, () => ({ name: "", tier: "" }));
+      return {
+        inputs: { "1티어": "", "2티어": "", "3티어": "", "4티어": "" },
+        drawn: { "1티어": [], "2티어": [], "3티어": [], "4티어": [] },
+        slots: {
+          "1티어": makeSlots(),
+          "2티어": makeSlots(),
+          "3티어": makeSlots(),
+          "4티어": makeSlots()
+        },
+        next_team_idx: { "1티어": 0, "2티어": 0, "3티어": 0, "4티어": 0 }
+      };
+    }
+
+    function getTeamLotteryData() {
+      if (!state.data) state.data = {};
+      if (!state.data.team_lottery || typeof state.data.team_lottery !== "object") {
+        state.data.team_lottery = defaultClientLotteryData();
+      }
+      const tl = state.data.team_lottery;
+      if (!tl.inputs || typeof tl.inputs !== "object") tl.inputs = {};
+      if (!tl.drawn || typeof tl.drawn !== "object") tl.drawn = {};
+      if (!tl.slots || typeof tl.slots !== "object") tl.slots = {};
+      if (!tl.next_team_idx || typeof tl.next_team_idx !== "object") tl.next_team_idx = {};
+
+      LOTTERY_TIER_KEYS.forEach(t => {
+        if (typeof tl.inputs[t] !== "string") tl.inputs[t] = String(tl.inputs[t] || "");
+        if (!Array.isArray(tl.drawn[t])) tl.drawn[t] = [];
+        if (!Array.isArray(tl.slots[t])) {
+          tl.slots[t] = Array.from({ length: LOTTERY_TEAM_SLOTS }, () => ({ name: "", tier: "" }));
+        } else {
+          while (tl.slots[t].length < LOTTERY_TEAM_SLOTS) {
+            tl.slots[t].push({ name: "", tier: "" });
+          }
+          tl.slots[t] = tl.slots[t].slice(0, LOTTERY_TEAM_SLOTS).map(item => ({
+            name: String((item && item.name) || "").trim(),
+            tier: String((item && item.tier) || t).trim()
+          }));
+        }
+        const nIdx = parseInt(tl.next_team_idx[t], 10);
+        tl.next_team_idx[t] = Number.isNaN(nIdx) ? 0 : Math.max(0, Math.min(LOTTERY_TEAM_SLOTS, nIdx));
+      });
+      return tl;
+    }
+
+    function parseLotteryNames(rawText) {
+      const parts = String(rawText || "")
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const unique = [];
+      parts.forEach(name => {
+        if (!unique.includes(name)) unique.push(name);
+      });
+      return unique;
+    }
+
+    function onLotteryInputChange(tierKey, value) {
+      const tl = getTeamLotteryData();
+      tl.inputs[tierKey] = value;
+      // 입력 목록에서 빠진 이름은 이미 뽑힌 목록에서도 정리
+      const validSet = new Set(parseLotteryNames(value));
+      tl.drawn[tierKey] = (tl.drawn[tierKey] || []).filter(n => validSet.has(n));
+      updateLotteryTierCounters(tierKey);
+      scheduleAutoSave();
+    }
+
+    function updateLotteryTierCounters(tierKey) {
+      const tl = getTeamLotteryData();
+      const candidates = parseLotteryNames(tl.inputs[tierKey]);
+      const drawnSet = new Set(tl.drawn[tierKey] || []);
+      const remaining = candidates.filter(n => !drawnSet.has(n));
+      const metaEl = document.getElementById(`tlMeta-${tierKey}`);
+      if (metaEl) {
+        metaEl.textContent = `남은 ${remaining.length}명 / 전체 ${candidates.length}명`;
+      }
+      const btnEl = document.getElementById(`tlDrawBtn-${tierKey}`);
+      if (btnEl) {
+        const nextTeam = tl.next_team_idx[tierKey] || 0;
+        btnEl.disabled = remaining.length === 0 || nextTeam >= LOTTERY_TEAM_SLOTS;
+      }
+    }
+
+    function drawTierMember(tierKey) {
+      if (!LOTTERY_TIER_KEYS.includes(tierKey)) return;
+      const tl = getTeamLotteryData();
+      const candidates = parseLotteryNames(tl.inputs[tierKey]);
+      const drawnSet = new Set(tl.drawn[tierKey] || []);
+      const pool = candidates.filter(n => !drawnSet.has(n));
+      const teamIdx = tl.next_team_idx[tierKey] || 0;
+
+      if (pool.length === 0) {
+        alert(`${tierKey} 추첨할 남은 인원이 없습니다.`);
+        return;
+      }
+      if (teamIdx >= LOTTERY_TEAM_SLOTS) {
+        alert(`${tierKey}는 1팀~10팀까지 이미 모두 배정되었습니다.`);
+        return;
+      }
+
+      const pickIdx = Math.floor(Math.random() * pool.length);
+      const pickedName = pool[pickIdx];
+
+      tl.drawn[tierKey].push(pickedName);
+      tl.slots[tierKey][teamIdx] = { name: pickedName, tier: tierKey };
+
+      // 다음 빈 팀 슬롯 찾기
+      let nextIdx = teamIdx + 1;
+      while (nextIdx < LOTTERY_TEAM_SLOTS && tl.slots[tierKey][nextIdx] && tl.slots[tierKey][nextIdx].name) {
+        nextIdx += 1;
+      }
+      tl.next_team_idx[tierKey] = nextIdx;
+      lastPickedByTier[tierKey] = `${teamIdx + 1}팀 ← ${pickedName}`;
+
+      renderTeamLotteryView(false);
+      scheduleAutoSave(50);
+    }
+
+    function resetTeamLotteryState() {
+      const tl = getTeamLotteryData();
+      const fresh = defaultClientLotteryData();
+      // 입력 명단(inputs)은 유지하고 1~10팀 배정 슬롯 및 뽑기 진행 상태 초기화
+      tl.drawn = fresh.drawn;
+      tl.slots = fresh.slots;
+      tl.next_team_idx = fresh.next_team_idx;
+      lastPickedByTier = { "1티어": "", "2티어": "", "3티어": "", "4티어": "" };
+      renderTeamLotteryView(false);
+      scheduleAutoSave(50);
+      const statusEl = document.getElementById("saveStatus");
+      if (statusEl) statusEl.textContent = "1~10팀 배정 및 뽑기 초기화 완료";
+    }
+
+    function applyLotterySlotsToTeamMode(targetModeKey) {
+      if (!fullEdit) {
+        alert("팀 편성 반영은 로그인 상태에서 가능합니다.");
+        return;
+      }
+      const tMeta = getTeamModeMeta(targetModeKey);
+      const maxMembers = Math.max(1, tMeta.max_members || 4);
+      const tl = getTeamLotteryData();
+
+      // 채워진 슬롯이 있는 마지막 팀 번호 계산(최소 2팀, 최대 10팀)
+      let highestUsedTeam = 0;
+      for (let i = 0; i < LOTTERY_TEAM_SLOTS; i++) {
+        const hasAny = LOTTERY_TIER_KEYS.some(t => tl.slots[t][i] && tl.slots[t][i].name);
+        if (hasAny) highestUsedTeam = i + 1;
+      }
+      const teamCount = Math.max(2, Math.min(LOTTERY_TEAM_SLOTS, highestUsedTeam || 2));
+      const existingTeams = (getModeData(targetModeKey).teams) || [];
+      const newTeams = [];
+
+      for (let i = 0; i < teamCount; i++) {
+        const prevTeam = existingTeams[i] || {};
+        const prevMembers = prevTeam.members || [];
+        const members = [];
+        let mCursor = 0;
+
+        for (const tKey of LOTTERY_TIER_KEYS) {
+          if (mCursor >= maxMembers) break;
+          const slotItem = tl.slots[tKey][i];
+          if (slotItem && slotItem.name) {
+            const prevM = prevMembers[mCursor] || {};
+            members.push({
+              slot: mCursor + 1,
+              name: slotItem.name,
+              tier: lookupAutoTier(slotItem.name) || prevM.tier || "",
+              penalty: prevM.penalty || 0,
+              handicap: prevM.handicap || 0,
+              personal_target: prevM.personal_target || 0
+            });
+            mCursor += 1;
+          }
+        }
+
+        while (members.length < maxMembers) {
+          const prevM = prevMembers[members.length] || {};
+          members.push({
+            slot: members.length + 1,
+            name: prevM.name || "",
+            tier: prevM.tier || "",
+            penalty: prevM.penalty || 0,
+            handicap: prevM.handicap || 0,
+            personal_target: prevM.personal_target || 0
+          });
+        }
+
+        newTeams.push({
+          name: (prevTeam.name || "").trim() || `TEAM ${i + 1}`,
+          summary: prevTeam.summary || "",
+          members
+        });
+      }
+
+      state.data.modes[targetModeKey] = {
+        team_count: teamCount,
+        teams: newTeams
+      };
+      currentMode = targetModeKey;
+      renderTabs();
+      renderSettingsBar();
+      renderMainContent(false);
+      scheduleAutoSave(50);
+    }
+
+    function renderTeamLotteryView(preserveFocus = false) {
+      const focusSnap = preserveFocus ? getFocusSnapshot() : null;
+      const tl = getTeamLotteryData();
+      const container = document.getElementById("mainContent");
+      container.innerHTML = "";
+
+      const shell = document.createElement("div");
+      shell.className = "tl-shell";
+
+      const inputsGrid = document.createElement("div");
+      inputsGrid.className = "tl-inputs-grid";
+
+      LOTTERY_TIER_KEYS.forEach(tierKey => {
+        const candidates = parseLotteryNames(tl.inputs[tierKey]);
+        const drawnSet = new Set(tl.drawn[tierKey] || []);
+        const remaining = candidates.filter(n => !drawnSet.has(n));
+        const nextTeam = tl.next_team_idx[tierKey] || 0;
+        const fieldKey = `tl-input-${tierKey}`;
+        const rawVal = (focusSnap && focusSnap.fieldKey === fieldKey)
+          ? focusSnap.value
+          : (tl.inputs[tierKey] || "");
+
+        const card = document.createElement("div");
+        card.className = "tl-tier-card";
+        card.innerHTML = `
+          <div class="tl-tier-head">
+            <span class="tl-tier-title">${escapeHtml(tierKey)}</span>
+            <span class="tl-tier-meta" id="tlMeta-${escapeHtml(tierKey)}">남은 ${remaining.length}명 / 전체 ${candidates.length}명</span>
+          </div>
+          <textarea
+            class="tl-textarea"
+            data-field-key="${escapeHtml(fieldKey)}"
+            placeholder="${escapeHtml(tierKey)} 명단 입력 (줄바꿈 또는 쉼표로 구분)"
+          >${escapeHtml(rawVal)}</textarea>
+          <button
+            type="button"
+            class="tl-draw-btn"
+            id="tlDrawBtn-${escapeHtml(tierKey)}"
+            onclick="drawTierMember('${escapeHtml(tierKey)}')"
+            ${(remaining.length === 0 || nextTeam >= LOTTERY_TEAM_SLOTS) ? "disabled" : ""}
+          >${escapeHtml(tierKey)} 뽑기 (${nextTeam < LOTTERY_TEAM_SLOTS ? `${nextTeam + 1}팀 차례` : "완료"})</button>
+          <div class="tl-picked-banner">
+            <span>최근 추첨</span>
+            <strong>${escapeHtml(lastPickedByTier[tierKey] || "-")}</strong>
+          </div>
+        `;
+
+        const ta = card.querySelector("textarea");
+        if (ta) {
+          ta.addEventListener("input", () => onLotteryInputChange(tierKey, ta.value));
+        }
+        inputsGrid.appendChild(card);
+      });
+
+      shell.appendChild(inputsGrid);
+
+      const teamsGrid = document.createElement("div");
+      teamsGrid.className = "tl-teams-grid";
+
+      for (let tIdx = 0; tIdx < LOTTERY_TEAM_SLOTS; tIdx++) {
+        const teamBox = document.createElement("div");
+        teamBox.className = "tl-team-box";
+
+        const slotRowsHtml = LOTTERY_TIER_KEYS.map(tierKey => {
+          const item = (tl.slots[tierKey] && tl.slots[tierKey][tIdx]) || { name: "", tier: tierKey };
+          const hasName = Boolean(item.name);
+          return `
+            <div class="tl-slot-row">
+              <span class="tl-slot-tier">${escapeHtml(tierKey)}</span>
+              <span class="${hasName ? "tl-slot-name" : "tl-slot-empty"}">${hasName ? escapeHtml(item.name) : "대기중"}</span>
+            </div>
+          `;
+        }).join("");
+
+        teamBox.innerHTML = `
+          <div class="tl-team-title">${tIdx + 1}팀</div>
+          ${slotRowsHtml}
+        `;
+        teamsGrid.appendChild(teamBox);
+      }
+
+      shell.appendChild(teamsGrid);
+
+      const applyBar = document.createElement("div");
+      applyBar.className = "card tl-apply-bar";
+      applyBar.innerHTML = `
+        <span class="info-text">1~10팀 추첨 결과를 팀 편성 탭에 반영할 수 있습니다.</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" onclick="applyLotterySlotsToTeamMode('solo')" ${fullEdit ? "" : "disabled"}>솔로 반영</button>
+          <button type="button" onclick="applyLotterySlotsToTeamMode('duo')" ${fullEdit ? "" : "disabled"}>듀오 반영</button>
+          <button type="button" class="primary" onclick="applyLotterySlotsToTeamMode('squad')" ${fullEdit ? "" : "disabled"}>스쿼드 반영</button>
+        </div>
+      `;
+      shell.appendChild(applyBar);
+
+      container.appendChild(shell);
+
+      if (preserveFocus) {
+        restoreFocusSnapshot(focusSnap);
+      }
+    }
+
+    // =========================================================
     // 핀볼
+    // =========================================================
     const PB_STORAGE_KEY = "pinball_roulette_saved_records_v1";
     const PB_COURSE_W = 540;
     const PB_COURSE_H = 3500;
@@ -3129,7 +3706,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     function pbFrame(now) {
-      if (inLobby || currentMode !== "pinball") {
+      if (inLobby || currentMode !== "pinball" || teamDrawSubTab !== "pinball") {
         pbRafId = null;
         return;
       }
@@ -3231,6 +3808,23 @@ HTML_PAGE = r"""<!DOCTYPE html>
       startPinballLoop();
     }
 
+    function renderTeamDrawTabView(preserveFocus = false) {
+      if (teamDrawSubTab === "lottery") {
+        stopPinballLoop();
+        renderTeamLotteryView(preserveFocus);
+      } else {
+        renderPinballView();
+      }
+    }
+
+    function switchTeamDrawSubTab(nextSub) {
+      if (nextSub !== "pinball" && nextSub !== "lottery") return;
+      if (teamDrawSubTab === nextSub) return;
+      teamDrawSubTab = nextSub;
+      renderSettingsBar();
+      renderTeamDrawTabView(false);
+    }
+
     function canEditCurrentView() {
       if (fullEdit) return true;
       return currentMode === "scoreboard" || currentMode === "pinball";
@@ -3271,6 +3865,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
           team_targets_by_mode: sb.team_targets_by_mode,
           rounds_by_mode: sb.rounds_by_mode
         };
+      } else if (currentMode === "pinball" && teamDrawSubTab === "lottery") {
+        url = `/api/team-lottery?${chParam}`;
+        bodyObj = getTeamLotteryData();
       } else if (["solo", "duo", "squad"].includes(currentMode) && fullEdit) {
         url = `/api/modes/${currentMode}?${chParam}`;
         bodyObj = collectCurrentTeamUI();
@@ -3360,6 +3957,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         if (!state.data) state.data = {};
         if (msg.data) {
           if (msg.data.modes) state.data.modes = msg.data.modes;
+          if (msg.data.team_lottery) state.data.team_lottery = msg.data.team_lottery;
           if (msg.data.scoreboard) {
             const incomingSb = msg.data.scoreboard;
             const preferredStyle = localViewStyle || (state.data.scoreboard && state.data.scoreboard.view_style) || incomingSb.view_style || "table";
@@ -3379,7 +3977,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (!inLobby) {
         renderSettingsBar();
       }
-      if (currentMode !== "pinball" || inLobby) {
+      if (!(currentMode === "pinball" && teamDrawSubTab === "pinball") || inLobby) {
         renderMainContent(preserveFocus);
       }
       const statusEl = document.getElementById("saveStatus");
@@ -3395,7 +3993,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         `;
       } else {
         container.innerHTML = `
-          <span class="lock-badge locked">비로그인 (점수판 뽑기 수정 가능)</span>
+          <span class="lock-badge locked">비로그인 (점수판·뽑기 수정 가능)</span>
           <input type="password" id="pinInput" placeholder="비밀번호(PIN)" />
           <button type="button" class="primary" onclick="unlockEditor()">로그인</button>
         `;
@@ -3509,7 +4107,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               <div class="lobby-card" onclick="selectChannel('${ch.id}')">
                 <div class="lobby-card-top">
                   <span class="lobby-card-title">${escapeHtml(ch.label)}</span>
-                  <span class="lock-badge ${fullEdit ? "unlocked" : "locked"}">${fullEdit ? "전체 수정" : "점수판 수정"}</span>
+                  <span class="lock-badge ${fullEdit ? "unlocked" : "locked"}">${fullEdit ? "전체 수정" : "점수판·뽑기"}</span>
                 </div>
                 <div class="lobby-card-desc">${escapeHtml(ch.desc || "")}</div>
                 <div class="info-text">입장 인원: ${ch.viewer_count || 0}명</div>
@@ -3747,7 +4345,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     async function flushAutoSave() {
       if (!canEditCurrentView()) return;
-      if (currentMode === "pinball") {
+      if (currentMode === "pinball" && teamDrawSubTab === "pinball") {
         document.getElementById("saveStatus").textContent = "실시간 동기화 중";
         return;
       }
@@ -3782,6 +4380,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
             state.tier_board = updatedBoard;
             if (state.data) state.data.tier_board = updatedBoard;
           }
+          document.getElementById("saveStatus").textContent = "실시간 저장 완료";
+        } else if (currentMode === "pinball" && teamDrawSubTab === "lottery") {
+          const tl = getTeamLotteryData();
+          const res = await fetch(`/api/team-lottery?${chParam}`, {
+            method: "PUT",
+            headers: authHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify(tl)
+          });
+          if (!res.ok) {
+            document.getElementById("saveStatus").textContent = "저장 오류 (재시도 대기)";
+            return;
+          }
+          const result = await res.json();
+          localVersion = Math.max(localVersion, result.version || 0);
           document.getElementById("saveStatus").textContent = "실시간 저장 완료";
         } else if (currentMode === "scoreboard") {
           const sb = getScoreboardData();
@@ -3897,18 +4509,34 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function renderSettingsBar() {
       const leftEl = document.getElementById("modeSettingsLeft");
       const resetBtn = document.getElementById("resetBtn");
-      resetBtn.disabled = !fullEdit;
       const chLabel = CHANNEL_LABELS[currentChannel] || currentChannel;
 
       if (currentMode === "pinball") {
+        resetBtn.disabled = false;
+        const subLabel = teamDrawSubTab === "lottery" ? "뽑기" : "핀볼";
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 핀볼] 핀 · 순위`;
+          `[${chLabel} · 팀추첨 · ${subLabel}]`;
         leftEl.innerHTML = `
-          <strong>핀볼</strong>
-          <span class="info-text">▶ 시작을 눌러 진행하세요.</span>
+          <strong>서브 탭</strong>
+          <div class="submode-pills" id="teamDrawSubPills"></div>
+          <span class="info-text">${teamDrawSubTab === "lottery" ? "1~4티어 추첨 배정 (1팀~10팀)" : "▶ 시작을 눌러 진행하세요."}</span>
         `;
         resetBtn.textContent = "초기화";
+
+        const subWrap = document.getElementById("teamDrawSubPills");
+        [
+          { key: "pinball", label: "핀볼" },
+          { key: "lottery", label: "뽑기" }
+        ].forEach(sub => {
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "pill-btn" + (sub.key === teamDrawSubTab ? " active" : "");
+          sBtn.textContent = sub.label;
+          sBtn.onclick = () => switchTeamDrawSubTab(sub.key);
+          subWrap.appendChild(sBtn);
+        });
       } else if (currentMode === "tiers") {
+        resetBtn.disabled = !fullEdit;
         const board = getTierBoard();
         const totalCount = state.tiers.reduce((acc, t) => acc + (board[t] ? board[t].length : 0), 0);
         document.getElementById("modeInfo").textContent =
@@ -3919,6 +4547,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         `;
         resetBtn.textContent = "티어표 복원";
       } else if (currentMode === "scoreboard") {
+        resetBtn.disabled = !fullEdit;
         const sb = getScoreboardData();
         const activeMode = sb.active_team_mode;
         const viewStyle = sb.view_style;
@@ -3930,7 +4559,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const sbEditable = canEditCurrentView();
 
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 점수판 · ${tMeta.label}] 팀별 목표점수 · 배틀로얄 +${bigPts} / 사녹 +${smallPts}`;
+          `[${chLabel} · 점수판 · ${tMeta.label}]`;
         leftEl.innerHTML = `
           <strong>모드</strong>
           <div class="submode-pills" id="sbModePills"></div>
@@ -4062,6 +4691,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           });
         }
       } else {
+        resetBtn.disabled = !fullEdit;
         const meta = getModeMeta(currentMode);
         const modeData = getModeData(currentMode);
         const teamCount = Math.max(2, Math.min(10, parseInt(modeData.team_count || 2, 10)));
@@ -5159,7 +5789,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         return;
       }
       if (currentMode === "pinball") {
-        renderPinballView();
+        renderTeamDrawTabView(preserveFocus);
       } else if (currentMode === "tiers") {
         stopPinballLoop();
         renderTierBoard(preserveFocus);
@@ -5202,7 +5832,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (currentMode === "pinball") {
         stopPinballLoop();
       }
-      if (canEditCurrentView() && currentMode !== "pinball" && saveTimer) {
+      if (canEditCurrentView() && !(currentMode === "pinball" && teamDrawSubTab === "pinball") && saveTimer) {
         clearTimeout(saveTimer);
         saveTimer = null;
         await flushAutoSave();
@@ -5221,7 +5851,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     async function resetCurrentView() {
       if (currentMode === "pinball") {
-        pbResetRace();
+        if (teamDrawSubTab === "lottery") {
+          resetTeamLotteryState();
+        } else {
+          pbResetRace();
+        }
         return;
       }
       if (!fullEdit) return;
@@ -5329,7 +5963,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (!inLobby) {
         renderSettingsBar();
       }
-      if (currentMode !== "pinball" || inLobby) {
+      if (!(currentMode === "pinball" && teamDrawSubTab === "pinball") || inLobby) {
         renderMainContent(preserveFocus);
       }
     }
@@ -5363,30 +5997,39 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const lobbyParam = inLobby ? 1 : 0;
       const q = `/api/state?channel=${encodeURIComponent(currentChannel)}&client_id=${encodeURIComponent(clientId)}&in_lobby=${lobbyParam}`;
       const res = await fetch(q, { headers: authHeaders() });
-      state = await res.json();
-      if (localViewStyle && state && state.data && state.data.scoreboard) {
-        state.data.scoreboard.view_style = localViewStyle;
+      const initial = await res.json();
+      if (localViewStyle && initial && initial.data && initial.data.scoreboard) {
+        initial.data.scoreboard.view_style = localViewStyle;
       }
-      localVersion = state.version || 1;
-      fullEdit = Boolean(state.full_edit ?? state.logged_in);
+      state = initial;
+      localVersion = initial.version || 1;
+      fullEdit = Boolean(initial.full_edit ?? initial.logged_in);
 
       renderAuthBar();
       renderTabs();
       syncShellVisibility();
-      renderLobby();
-      connectRealtimeStream();
+      renderMainContent(false);
+      sendPresenceHeartbeat(false);
       startPresenceLoop();
       startSyncBackupLoop();
+      connectRealtimeStream();
     }
 
     window.addEventListener("resize", () => {
-      if (!inLobby && currentMode === "pinball") {
+      if (!inLobby && currentMode === "pinball" && teamDrawSubTab === "pinball") {
         pbResizeMainCanvas();
       }
     });
 
+    window.addEventListener("pagehide", () => {
+      flushPendingOnUnload();
+      sendPresenceHeartbeat(false);
+      if (eventSource) {
+        try { eventSource.close(); } catch (e) {}
+      }
+    });
+
     window.addEventListener("beforeunload", () => {
-      stopPinballLoop();
       flushPendingOnUnload();
       sendPresenceHeartbeat(false);
     });
