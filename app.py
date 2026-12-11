@@ -108,7 +108,7 @@ INITIAL_PLAYER_TIER_MAP = {
     "스타": "2티어 최상",
     "뜬뜬": "2티어 최상",
     "토크": "2티어 상",
-    "정현석": "2티어 상",
+    "현석": "2티어 상",
     "세계": "2티어 상",
     "우이": "2티어 상",
     "하품": "2티어 상",
@@ -126,22 +126,22 @@ INITIAL_PLAYER_TIER_MAP = {
     "한솔": "2티어 하",
     "캘런": "2티어 하",
     "시우": "2티어 하",
-    "밍정뿌": "2티어 하",
-    "성현뚱": "2티어 하",
+    "밍정": "2티어 하",
+    "현뚱": "2티어 하",
     "알랄": "2티어 하",
     "류연": "2티어 하",
     "욤갓": "2티어 하",
     "밍훈": "2티어 하",
     "시멈": "2티어 하",
     "아지": "2티어 하",
-    "배경한": "2티어 하",
+    "경한": "2티어 하",
     "은찌": "2티어 하",
     "적묘": "2티어 하",
     "대희": "2티어 하",
     "가을": "3티어 최상",
     "경이": "3티어 최상",
     "천호": "3티어 최상",
-    "응갑맨": "3티어 최상",
+    "응갑": "3티어 최상",
     "으나": "3티어 상",
     "예둥": "3티어 상",
     "나영": "3티어 상",
@@ -183,7 +183,7 @@ INITIAL_PLAYER_TIER_MAP = {
     "하녜": "씨앗",
     "가빈": "씨앗",
     "청진": "씨앗",
-    "이로로": "씨앗",
+    "로로": "씨앗",
     "앙": "씨앗",
 }
 
@@ -1002,6 +1002,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
       margin: 0 auto;
       padding: 16px 14px 44px;
     }
+    body.mode-scoreboard .wrap {
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 6px 6px 24px 4px;
+    }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -1530,13 +1536,62 @@ HTML_PAGE = r"""<!DOCTYPE html>
       color: var(--accent-teal);
       white-space: nowrap;
     }
+    .sb-section-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+    }
+    .sb-summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 6px;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+    .sb-team-row {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-bottom: 9px;
+      width: 100%;
+    }
     .sb-team-card {
       background: var(--bg-card);
       border: 1px solid var(--border-main);
       border-radius: 9px;
-      margin-bottom: 9px;
+      margin-bottom: 0;
       overflow: hidden;
       box-shadow: var(--shadow-card);
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+    .sb-team-board-side {
+      flex: 0 0 auto;
+      min-width: 245px;
+      max-width: 310px;
+      position: sticky;
+      top: 6px;
+    }
+    .sb-team-board-side .mefun-ck-shell {
+      max-width: 100%;
+      margin: 0;
+    }
+    .sb-team-board-side .match-board-card {
+      max-width: 100%;
+      margin: 0;
+    }
+    @media (max-width: 960px) {
+      .sb-team-row {
+        flex-wrap: wrap;
+      }
+      .sb-team-board-side {
+        position: static;
+        max-width: 100%;
+      }
     }
     .sb-team-top {
       display: flex;
@@ -4615,8 +4670,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
         leftEl.innerHTML = `
           <strong>모드</strong>
           <div class="submode-pills" id="sbModePills"></div>
-          <strong>보기 전환</strong>
-          <div class="submode-pills" id="sbViewPills"></div>
           <strong>목표달성률</strong>
           <div class="pct-opt-group">
             <label class="pct-chk-label" for="sbTeamPctChk">
@@ -4670,27 +4723,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
           pillsWrap.appendChild(pBtn);
         });
 
-        const viewWrap = document.getElementById("sbViewPills");
-        [
-          { key: "table", label: "점수표" },
-          { key: "board", label: "전광판 보기" }
-        ].forEach(v => {
-          const vBtn = document.createElement("button");
-          vBtn.type = "button";
-          vBtn.className = "pill-btn" + (v.key === viewStyle ? " active" : "");
-          vBtn.textContent = v.label;
-          vBtn.onclick = () => switchScoreboardViewStyle(v.key);
-          viewWrap.appendChild(vBtn);
-        });
-
         const teamPctChk = document.getElementById("sbTeamPctChk");
         if (teamPctChk && sbEditable) {
           teamPctChk.addEventListener("change", () => {
             const currentSb = getScoreboardData();
             currentSb.show_team_pct = teamPctChk.checked;
-            if (currentSb.view_style === "board") {
-              renderScoreboard(false);
-            }
+            recomputeAllScoreboardTeamsLive();
             scheduleAutoSave(50);
           });
         }
@@ -4700,9 +4738,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           personalPctChk.addEventListener("change", () => {
             const currentSb = getScoreboardData();
             currentSb.show_personal_pct = personalPctChk.checked;
-            if (currentSb.view_style === "board") {
-              renderScoreboard(false);
-            }
+            recomputeAllScoreboardTeamsLive();
             scheduleAutoSave(50);
           });
         }
@@ -4955,15 +4991,133 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     function renderScoreboard(preserveFocus = false) {
-      const sb = getScoreboardData();
-      if (sb.view_style === "board") {
-        if (currentChannel === "mefun_ck") {
-          renderMefunCkBoardView(preserveFocus);
-        } else {
-          renderScoreboardBoardView(preserveFocus);
+      renderScoreboardTableView(preserveFocus);
+    }
+
+    function buildSingleTeamBoardHtml(tIdx, teamCount, activeMode, maxRounds, maxMembers, sb) {
+      const showTeamPct = Boolean(sb.show_team_pct);
+      const showPersonalPct = Boolean(sb.show_personal_pct);
+      const mData = getModeData(activeMode);
+      const savedTeams = Array.isArray(mData.teams) ? mData.teams : [];
+      const modeRoundsObj = sb.rounds_by_mode[activeMode];
+
+      const teamEntries = [];
+      for (let idx = 0; idx < teamCount; idx++) {
+        const tSaved = savedTeams[idx] || {};
+        const teamName = (tSaved.name || "").trim() || `TEAM ${idx + 1}`;
+        const teamTarget = getTeamTargetScore(sb, activeMode, idx);
+        const members = Array.isArray(tSaved.members) ? tSaved.members : [];
+        const totals = computeTeamScoreboardTotals(tSaved, idx, modeRoundsObj, maxRounds, maxMembers, sb);
+        const combinedScore = totals.totalNet;
+        const pctNum = (combinedScore / (teamTarget > 0 ? teamTarget : 300)) * 100;
+
+        teamEntries.push({
+          tIdx: idx,
+          teamName,
+          teamTarget,
+          members,
+          totals,
+          combinedScore,
+          pctNum,
+          pctText: formatAchievementPct(combinedScore, teamTarget)
+        });
+      }
+
+      const entry = teamEntries[tIdx];
+      if (!entry) return "";
+
+      const allSorted = [...teamEntries].sort((a, b) =>
+        b.pctNum - a.pctNum || b.combinedScore - a.combinedScore || a.tIdx - b.tIdx
+      );
+
+      const memberRowsHtml = [];
+      for (let s = 0; s < maxMembers; s++) {
+        const m = entry.members[s] || {};
+        const mName = (m.name || "").trim() || `${s + 1}번`;
+        const ms = entry.totals.memberStats[s] || { kills: 0, deductionTotal: 0, handicap: 0, net: 0 };
+        const hasAnyActivity = (m.name && m.name.trim()) || ms.kills !== 0 || ms.deductionTotal !== 0 || ms.handicap !== 0 || ms.net !== 0;
+        if (!hasAnyActivity && s > 0 && activeMode !== "solo") continue;
+
+        const killsDisp = formatNumberDisplay(ms.kills + ms.handicap);
+        const dedDisp = formatNumberDisplay(ms.deductionTotal);
+        const pTarget = parseFloat(m.personal_target);
+        const hasPersonalTarget = !Number.isNaN(pTarget) && pTarget > 0;
+        const pPctDisp = showPersonalPct
+          ? (hasPersonalTarget ? ` [${formatPersonalAchievementPct(ms.net, pTarget)}]` : ` [미설정]`)
+          : "";
+        memberRowsHtml.push(`
+          <div class="mefun-ck-member-row">
+            <span class="mefun-ck-member-name" title="${escapeHtml(mName)}">${escapeHtml(mName)}</span>
+            <span class="mefun-ck-member-score">${formatNumberDisplay(ms.net)} (${killsDisp}-${dedDisp})${pPctDisp}</span>
+          </div>
+        `);
+      }
+
+      const rivalsHtml = allSorted.map((r, idx) => `
+        <div class="mefun-ck-rival-row ${r.tIdx === entry.tIdx ? "is-my-team" : ""}">
+          <div class="mefun-ck-rival-left">
+            <span class="mefun-ck-rank">${idx + 1}등</span>
+            <span class="mefun-ck-rival-name" title="${escapeHtml(r.teamName)}">${escapeHtml(r.teamName)}</span>
+            <span class="mefun-ck-rival-score">(${formatNumberDisplay(r.combinedScore)})</span>
+          </div>
+          <span class="mefun-ck-rival-pct">${showTeamPct ? escapeHtml(r.pctText) : "-"}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div class="mefun-ck-shell">
+          <div class="mefun-ck-grid">
+            <div class="mefun-ck-left">
+              <div class="mefun-ck-goal-top">
+                <div class="mefun-ck-small-lbl">${escapeHtml(entry.teamName)} 목표</div>
+                <div class="mefun-ck-big-val">${escapeHtml(entry.teamTarget)}</div>
+              </div>
+              <div class="mefun-ck-left-body">
+                <div class="mefun-ck-members">
+                  ${memberRowsHtml.join("") || `<div class="mefun-ck-member-row"><span>-</span><span>0 (0-0)</span></div>`}
+                </div>
+                <div class="mefun-ck-bonus-foot">
+                  <span>🍗+${formatNumberDisplay(entry.totals.totalChickenPoints)} (${entry.totals.bigMapCount}/${entry.totals.smallMapCount})</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mefun-ck-right">
+              <div class="mefun-ck-right-top">
+                <div class="mefun-ck-stat-cell">
+                  <div class="mefun-ck-small-lbl">누적합</div>
+                  <div class="mefun-ck-big-val">${formatNumberDisplay(entry.combinedScore)}</div>
+                </div>
+                <div class="mefun-ck-stat-cell">
+                  <div class="mefun-ck-small-lbl">${showTeamPct ? "팀달성률" : "달성률"}</div>
+                  <div class="mefun-ck-big-val">${showTeamPct ? escapeHtml(entry.pctText) : "-"}</div>
+                </div>
+              </div>
+              <div class="mefun-ck-rivals">
+                ${rivalsHtml || `<div class="mefun-ck-rival-row"><span class="mefun-ck-rival-name">참가 팀 없음</span><span class="mefun-ck-rival-pct">0.00%</span></div>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshAllSideBoards(sb = null) {
+      const scoreCfg = sb || getScoreboardData();
+      const activeMode = scoreCfg.active_team_mode;
+      const tMeta = getTeamModeMeta(activeMode);
+      const mData = getModeData(activeMode);
+      const savedTeams = Array.isArray(mData.teams) ? mData.teams : [];
+      const configuredCount = Math.max(2, Math.min(10, parseInt(mData.team_count || 2, 10)));
+      const teamCount = Math.max(configuredCount, savedTeams.length);
+      const maxRounds = state.max_rounds || 30;
+      const maxMembers = tMeta.max_members || 4;
+
+      for (let tIdx = 0; tIdx < teamCount; tIdx++) {
+        const sideEl = document.getElementById(`sbTeamBoardSide-${tIdx}`);
+        if (sideEl) {
+          sideEl.innerHTML = buildSingleTeamBoardHtml(tIdx, teamCount, activeMode, maxRounds, maxMembers, scoreCfg);
         }
-      } else {
-        renderScoreboardTableView(preserveFocus);
       }
     }
 
@@ -5266,6 +5420,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const members = Array.isArray(tSaved.members) ? tSaved.members : [];
         const totals = computeTeamScoreboardTotals(tSaved, tIdx, modeRoundsObj, maxRounds, maxMembers, sb);
 
+        const teamRow = document.createElement("div");
+        teamRow.className = "sb-team-row";
+
         const card = document.createElement("div");
         card.className = "sb-team-card";
 
@@ -5434,7 +5591,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
         tableWrap.innerHTML = `<table class="sb-table">${headerHtml}${bodyHtml}</table>`;
         card.appendChild(tableWrap);
-        shell.appendChild(card);
+        teamRow.appendChild(card);
+
+        const sideBoard = document.createElement("div");
+        sideBoard.className = "sb-team-board-side";
+        sideBoard.id = `sbTeamBoardSide-${tIdx}`;
+        sideBoard.innerHTML = buildSingleTeamBoardHtml(tIdx, teamCount, activeMode, maxRounds, maxMembers, sb);
+        teamRow.appendChild(sideBoard);
+
+        shell.appendChild(teamRow);
 
         if (sbEditable) {
           tableWrap.querySelectorAll(".kill-input").forEach(inp => {
@@ -5557,6 +5722,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           cellEl.textContent = formatNumberDisplay(rt.net);
         }
       });
+      refreshAllSideBoards(scoreCfg);
     }
 
     async function addPlayerToTier(tier, inputEl) {
@@ -5833,6 +5999,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     function renderMainContent(preserveFocus = false) {
+      document.body.classList.toggle("mode-scoreboard", Boolean(!inLobby && currentChannel && currentMode === "scoreboard"));
       if (inLobby) {
         stopPinballLoop();
         renderLobby();
