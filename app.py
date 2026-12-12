@@ -6267,3 +6267,4 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </script>
 </body>
 </html>
+"""
