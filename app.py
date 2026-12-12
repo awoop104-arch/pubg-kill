@@ -1981,7 +1981,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      min-width: 0;
+      min-width: 175px;
+      flex: 0 0 auto;
     }
     .sb-mini-name {
       font-size: 12px;
@@ -1990,18 +1991,22 @@ HTML_PAGE = r"""<!DOCTYPE html>
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      max-width: 84px;
     }
     .sb-mini-right {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 4px;
       flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
     }
     .sb-mini-score {
       font-size: 11.5px;
       font-weight: 800;
       color: var(--accent-teal);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     .sb-section-shell {
       display: flex;
@@ -2025,18 +2030,21 @@ HTML_PAGE = r"""<!DOCTYPE html>
       margin-bottom: 0;
       overflow: hidden;
       box-shadow: var(--shadow-card);
-      flex: 0 1 auto;
-      max-width: 100%;
+      flex: 0 0 auto;
+      width: max-content;
+      max-width: calc(100% - 310px);
     }
     .sb-team-board-side {
-      flex: 1 1 auto;
-      min-width: 260px;
-      max-width: 100%;
+      flex: 0 0 296px;
+      width: 296px;
+      min-width: 296px;
+      max-width: 296px;
       position: sticky;
       top: 6px;
       overflow-x: auto;
     }
     .sb-team-board-side .mefun-ck-shell {
+      width: 292px;
       max-width: 292px;
       margin: 0;
     }
@@ -2044,8 +2052,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
       .sb-team-row {
         flex-wrap: wrap;
       }
+      .sb-team-card {
+        width: 100%;
+        max-width: 100%;
+      }
       .sb-team-board-side {
         position: static;
+        flex: 1 1 100%;
+        width: 100%;
         max-width: 100%;
       }
     }
@@ -2063,7 +2077,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
     .sb-team-title {
       font-size: 12.5px;
@@ -2072,11 +2087,28 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .sb-team-totals {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      align-items: center;
       gap: 7px;
       font-size: 11px;
       font-weight: 700;
       color: var(--accent-teal);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .sb-pct-pill {
+      display: inline-block;
+      min-width: 88px;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .sb-mini-pct-pill {
+      display: inline-block;
+      min-width: 60px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .sb-table-wrap {
       overflow-x: auto;
@@ -2251,6 +2283,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       line-height: 1.2;
       margin-top: 2px;
       letter-spacing: -0.3px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .mefun-ck-left-body {
       flex: 1;
@@ -2378,6 +2412,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-size: 11px;
       font-weight: 900;
       flex-shrink: 0;
+      min-width: 46px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     /* 킬내기 / 상대팀 VS 비교 전광판 */
@@ -5871,7 +5908,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <span class="sb-mini-name" title="${escapeHtml(teamName)}">${escapeHtml(teamName)}</span>
             <div class="sb-mini-right">
               <span class="sb-mini-score" id="sbMiniScore-${tIdx}">${formatNumberDisplay(totals.totalNet)}점</span>
-              <span class="sb-mini-score" id="sbMiniPct-${tIdx}">${sb.show_team_pct ? `(${pctText})` : ""}</span>
+              <span class="sb-mini-score sb-mini-pct-pill" id="sbMiniPct-${tIdx}">${sb.show_team_pct ? `(${pctText})` : ""}</span>
               <span class="sb-mini-score" id="sbMiniBulpan-${tIdx}">🔥${bulpanCnt}</span>
             </div>
           `
@@ -5944,7 +5981,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
                 <span>감점합: -${formatNumberDisplay(totals.totalDeductions)}</span>
                 <span>치킨보너스: +${formatNumberDisplay(totals.totalChickenPoints)}</span>
                 <span>총합: ${formatNumberDisplay(totals.totalNet)}</span>
-                ${sb.show_team_pct ? `<span>달성률: ${formatAchievementPct(totals.totalNet, teamTarget)}</span>` : ""}
+                ${sb.show_team_pct ? `<span class="sb-pct-pill">달성률: ${formatAchievementPct(totals.totalNet, teamTarget)}</span>` : ""}
               `
               : `
                 <span>킬합: ${formatNumberDisplay(totals.totalKills)}</span>
@@ -6268,7 +6305,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (totalsEl) {
         const pctHtml = scoreCfg.show_team_pct
           ? (isMefunCk
-              ? `<span>달성률: ${formatAchievementPct(totals.totalNet, teamTarget)}</span>`
+              ? `<span class="sb-pct-pill">달성률: ${formatAchievementPct(totals.totalNet, teamTarget)}</span>`
               : `<span>목표: ${teamTarget}점</span>`)
           : "";
         totalsEl.innerHTML = `
@@ -6634,80 +6671,99 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const board = getTierBoard();
       const container = document.getElementById("mainContent");
+      if (!container) return;
       container.innerHTML = "";
 
       const groupsWrap = document.createElement("div");
       groupsWrap.className = "tier-groups-wrap";
 
-      const groups = state.tier_groups || [
-        { group: "0티어", tiers: ["0티어 최상", "0티어 상", "0티어 중", "0티어 하"] },
-        { group: "1티어", tiers: ["1티어 최상", "1티어 상", "1티어 중", "1티어 하"] },
-        { group: "2티어", tiers: ["2티어 최상", "2티어 상", "2티어 중", "2티어 하"] },
-        { group: "3티어", tiers: ["3티어 최상", "3티어 상", "3티어 중", "3티어 하"] },
-        { group: "4티어", tiers: ["4티어 최상", "4티어 상", "4티어 중", "4티어 하"] },
-        { group: "씨앗", tiers: ["씨앗"] }
-      ];
+      const groups = (Array.isArray(state.tier_groups) && state.tier_groups.length > 0)
+        ? state.tier_groups
+        : [
+            { group: "0티어", tiers: ["0티어 최상", "0티어 상", "0티어 중", "0티어 하"] },
+            { group: "1티어", tiers: ["1티어 최상", "1티어 상", "1티어 중", "1티어 하"] },
+            { group: "2티어", tiers: ["2티어 최상", "2티어 상", "2티어 중", "2티어 하"] },
+            { group: "3티어", tiers: ["3티어 최상", "3티어 상", "3티어 중", "3티어 하"] },
+            { group: "4티어", tiers: ["4티어 최상", "4티어 상", "4티어 중", "4티어 하"] },
+            { group: "씨앗", tiers: ["씨앗"] }
+          ];
 
       groups.forEach(grp => {
-        const subTiers = grp.tiers || [];
+        const subTiers = Array.isArray(grp.tiers) ? grp.tiers : [];
         const groupTotal = subTiers.reduce((sum, t) => sum + ((board[t] && board[t].length) || 0), 0);
         const colClass = subTiers.length >= 4 ? "cols-4" : "cols-1";
 
         const groupCard = document.createElement("div");
         groupCard.className = "tier-group-card";
-        groupCard.innerHTML = `
-          <div class="tier-group-banner">
-            <span>${escapeHtml(grp.group)}</span>
-            <span class="tier-group-count">${groupTotal}명</span>
-          </div>
-          <div class="subtier-cols ${colClass}">
-            ${subTiers.map(t => {
-              const members = board[t] || [];
-              const inputId = `tierAddInput-${encodeURIComponent(t)}`;
-              const fieldKey = `tier-add-${t}`;
-              const inputVal = (focusSnap && focusSnap.fieldKey === fieldKey) ? focusSnap.value : "";
-              const shortLabel = t.startsWith(grp.group + " ") ? t.slice(grp.group.length + 1) : t;
-              return `
-                <div class="subtier-col">
-                  <div>
-                    <div class="subtier-col-header">${escapeHtml(shortLabel)} (${members.length})</div>
-                    <div class="subtier-vertical-list">
-                      ${members.map(name => `
-                        <div class="vertical-member-item">
-                          <span class="vertical-member-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
-                          ${fullEdit
-                            ? `<button type="button" class="chip-del" title="삭제" onclick="removePlayerFromTier('${escapeHtml(t)}', '${escapeHtml(name)}')">×</button>`
-                            : ""}
-                        </div>
-                      `).join("")}
-                    </div>
-                  </div>
-                  <div class="subtier-add-box">
-                    <input
-                      type="text"
-                      id="${inputId}"
-                      class="subtier-add-input"
-                      data-field-key="${fieldKey}"
-                      value="${escapeHtml(inputVal)}"
-                      placeholder="닉네임"
-                      ${fullEdit ? "" : "disabled"}
-                    />
-                    <button
-                      type="button"
-                      class="subtier-add-btn"
-                      onclick="addPlayerToTier('${escapeHtml(t)}')"
-                      ${fullEdit ? "" : "disabled"}
-                    >+</button>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
+
+        const banner = document.createElement("div");
+        banner.className = "tier-group-banner";
+        banner.innerHTML = `
+          <span>${escapeHtml(grp.group)}</span>
+          <span class="tier-group-count">${groupTotal}명</span>
         `;
+        groupCard.appendChild(banner);
+
+        const colsWrap = document.createElement("div");
+        colsWrap.className = `subtier-cols ${colClass}`;
 
         subTiers.forEach(t => {
-          const inp = groupCard.querySelector(`#tierAddInput-${encodeURIComponent(t)}`);
-          if (inp && fullEdit) {
+          const members = Array.isArray(board[t]) ? board[t] : [];
+          const inputId = `tierAddInput-${encodeURIComponent(t)}`;
+          const fieldKey = `tier-add-${t}`;
+          const inputVal = (focusSnap && focusSnap.fieldKey === fieldKey) ? focusSnap.value : "";
+          const shortLabel = t.startsWith(grp.group + " ") ? t.slice(grp.group.length + 1) : t;
+
+          const col = document.createElement("div");
+          col.className = "subtier-col";
+
+          const topPart = document.createElement("div");
+          const colHeader = document.createElement("div");
+          colHeader.className = "subtier-col-header";
+          colHeader.textContent = `${shortLabel} (${members.length})`;
+          topPart.appendChild(colHeader);
+
+          const listEl = document.createElement("div");
+          listEl.className = "subtier-vertical-list";
+
+          members.forEach(name => {
+            const item = document.createElement("div");
+            item.className = "vertical-member-item";
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "vertical-member-name";
+            nameSpan.title = name;
+            nameSpan.textContent = name;
+            item.appendChild(nameSpan);
+
+            if (fullEdit) {
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "chip-del";
+              delBtn.title = "삭제";
+              delBtn.textContent = "×";
+              delBtn.addEventListener("click", () => removePlayerFromTier(t, name));
+              item.appendChild(delBtn);
+            }
+
+            listEl.appendChild(item);
+          });
+
+          topPart.appendChild(listEl);
+          col.appendChild(topPart);
+
+          const addBox = document.createElement("div");
+          addBox.className = "subtier-add-box";
+
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.id = inputId;
+          inp.className = "subtier-add-input";
+          inp.dataset.fieldKey = fieldKey;
+          inp.value = inputVal;
+          inp.placeholder = "닉네임";
+          if (!fullEdit) inp.disabled = true;
+          if (fullEdit) {
             inp.addEventListener("keydown", (e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -6715,8 +6771,22 @@ HTML_PAGE = r"""<!DOCTYPE html>
               }
             });
           }
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "subtier-add-btn";
+          addBtn.textContent = "+";
+          if (!fullEdit) addBtn.disabled = true;
+          addBtn.addEventListener("click", () => addPlayerToTier(t));
+
+          addBox.appendChild(inp);
+          addBox.appendChild(addBtn);
+          col.appendChild(addBox);
+
+          colsWrap.appendChild(col);
         });
 
+        groupCard.appendChild(colsWrap);
         groupsWrap.appendChild(groupCard);
       });
 
