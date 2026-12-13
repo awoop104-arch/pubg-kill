@@ -1,4 +1,5 @@
 import asyncio
+import asyncio
 import hashlib
 import hmac
 import json
@@ -5007,6 +5008,42 @@ HTML_PAGE = r"""<!DOCTYPE html>
       return map;
     }
 
+    const TIER_STAT_RULES = {
+      "1티어 최상": { penalty: -7, target: 80 },
+      "1티어 상": { penalty: -7, target: 70 },
+      "1티어 중": { penalty: -6, target: 70 },
+      "1티어 하": { penalty: -5, target: 60 },
+      "2티어 최상": { penalty: -4, target: 50 },
+      "2티어 상": { penalty: -3, target: 40 },
+      "2티어 중": { penalty: -3, target: 35 },
+      "2티어 하": { penalty: -3, target: 30 },
+      "3티어 최상": { penalty: -2, target: 35 },
+      "3티어 상": { penalty: -2, target: 30 },
+      "3티어 중": { penalty: -2, target: 25 },
+      "3티어 하": { penalty: -2, target: 20 },
+      "4티어 최상": { penalty: -1, target: 20 },
+      "4티어 상": { penalty: -1, target: 15 },
+      "4티어 중": { penalty: -1, target: 10 },
+      "4티어 하": { penalty: -1, target: 5 }
+    };
+
+    function getTierStatRule(tierName) {
+      const clean = String(tierName || "").trim();
+      if (!clean) return null;
+      if (Object.prototype.hasOwnProperty.call(TIER_STAT_RULES, clean)) {
+        return TIER_STAT_RULES[clean];
+      }
+      const compact = clean.replace(/^0?티어\s*/, "");
+      const m = clean.match(/^([1-4])티어\s*(최상|상|중|하)$/);
+      if (m) {
+        const altKey = `${m[1]}${m[2]}`;
+        if (Object.prototype.hasOwnProperty.call(TIER_STAT_RULES, altKey)) {
+          return TIER_STAT_RULES[altKey];
+        }
+      }
+      return TIER_STAT_RULES[compact] || null;
+    }
+
     function lookupAutoTier(rawName) {
       const cleaned = (rawName || "").trim();
       if (!cleaned) return "";
@@ -6524,6 +6561,30 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const ptInput = row.querySelector(`input[data-field-key="${mPtKey}"]`);
 
           if (fullEdit) {
+            function applyTierAutoStats(tierName) {
+              const rule = getTierStatRule(tierName);
+              if (!rule) return;
+              const slotObj = ensureTeamMemberSlot(currentMode, tIdx, s);
+              slotObj.penalty = rule.penalty;
+              slotObj.personal_target = rule.target;
+              if (penInput) penInput.value = String(rule.penalty);
+              if (ptInput) ptInput.value = String(rule.target);
+              queueItemPatch("mode_member_field", {
+                mode: currentMode,
+                t_idx: tIdx,
+                s_idx: s,
+                field: "penalty",
+                value: rule.penalty
+              }, 140);
+              queueItemPatch("mode_member_field", {
+                mode: currentMode,
+                t_idx: tIdx,
+                s_idx: s,
+                field: "personal_target",
+                value: rule.target
+              }, 140);
+            }
+
             mNameInput.addEventListener("input", () => {
               const slotObj = ensureTeamMemberSlot(currentMode, tIdx, s);
               slotObj.name = mNameInput.value;
@@ -6538,6 +6599,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
                   field: "tier",
                   value: matched
                 }, 140);
+                applyTierAutoStats(matched);
               }
               updateTeamSummaryLive(currentMode, tIdx, maxMembers);
               queueItemPatch("mode_member_field", {
@@ -6552,6 +6614,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
             tierSelect.addEventListener("change", () => {
               const slotObj = ensureTeamMemberSlot(currentMode, tIdx, s);
               slotObj.tier = tierSelect.value;
+              if (tierSelect.value) {
+                applyTierAutoStats(tierSelect.value);
+              }
               updateTeamSummaryLive(currentMode, tIdx, maxMembers);
               queueItemPatch("mode_member_field", {
                 mode: currentMode,
