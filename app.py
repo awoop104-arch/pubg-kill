@@ -5355,11 +5355,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     function startSyncBackupLoop() {
       if (syncPollTimer) clearInterval(syncPollTimer);
+      // 실시간 SSE가 주 동기화 수단이므로 백업 조회는 10초 간격으로만 수행합니다.
+      // 로비에서는 presence heartbeat가 인원수를 갱신하므로 DB 상태 조회를 생략합니다.
       syncPollTimer = setInterval(async () => {
-        if (!state || saveTimer || isSaving || pendingSave || pendingPatchQueue.length > 0) return;
+        if (inLobby || !state || saveTimer || isSaving || pendingSave || pendingPatchQueue.length > 0) return;
         try {
-          const lobbyParam = inLobby ? 1 : 0;
-          const q = `/api/state?channel=${encodeURIComponent(currentChannel)}&client_id=${encodeURIComponent(clientId)}&in_lobby=${lobbyParam}`;
+          const q = `/api/state?channel=${encodeURIComponent(currentChannel)}&client_id=${encodeURIComponent(clientId)}&in_lobby=0`;
           const res = await fetch(q, { headers: authHeaders() });
           if (!res.ok) return;
           const latest = await res.json();
@@ -5367,7 +5368,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             applyRemoteState(latest, true);
           }
         } catch (e) {}
-      }, 2000);
+      }, 10000);
     }
 
     function mergeScoreboardRemote(currentSb, incomingSb) {
@@ -5536,11 +5537,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
       inLobby = false;
       currentChannel = chId;
       syncShellVisibility();
+      const statusEl = document.getElementById("saveStatus");
+      if (statusEl) statusEl.textContent = "채널 연결 중...";
       sendPresenceHeartbeat(true);
-      await reloadChannelState(chId, false);
-      connectRealtimeStream();
-      if (fullEdit) {
-        openQuickPopup(false);
+      try {
+        await reloadChannelState(chId, false);
+        connectRealtimeStream();
+        if (fullEdit) {
+          openQuickPopup(false);
+        }
+      } catch (err) {
+        console.error("채널 입장 실패:", err);
+        if (statusEl) statusEl.textContent = "채널 연결 실패 - 다시 시도해 주세요.";
+        alert("채널 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       }
     }
 
@@ -7695,6 +7704,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const res = await fetch(`/api/state?channel=${encodeURIComponent(chId)}&client_id=${encodeURIComponent(clientId)}&in_lobby=${lobbyParam}`, {
         headers: authHeaders()
       });
+      if (!res.ok) {
+        throw new Error(`채널 상태 조회 실패: HTTP ${res.status}`);
+      }
       state = await res.json();
       currentChannel = state.channel || chId;
       fullEdit = Boolean(state.full_edit);
