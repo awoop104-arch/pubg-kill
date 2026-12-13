@@ -46,10 +46,10 @@ CHANNELS = [
     ("kill1", "점수제 킬내기 1번방", "점수제 매치 #1"),
     ("kill2", "점수제 킬내기 2번방", "점수제 매치 #2"),
     ("kill3", "점수제 킬내기 3번방", "점수제 매치 #3"),
-    ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
     ("kill4", "퍼센트 킬내기 1번방", "퍼센트 매치 #1"),
     ("kill5", "퍼센트 킬내기 2번방", "퍼센트 매치 #2"),
     ("kill6", "퍼센트 킬내기 3번방", "퍼센트 매치 #3"),
+    ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
 ]
 VALID_CHANNELS = {cid for cid, _, _ in CHANNELS}
 MEFUN_CK_CHANNELS = {"mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"}
