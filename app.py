@@ -403,7 +403,7 @@ def default_scoreboard_data():
     return {
         "active_team_mode": "solo",
         "view_style": "table",
-        "show_team_pct": True,
+        "show_team_pct": False,
         "show_personal_pct": False,
         "target_score": 300,
         "big_map_points": 8,
@@ -732,7 +732,7 @@ class TeamLotteryPayload(BaseModel):
 class ScoreboardPayload(BaseModel):
     active_team_mode: str = "solo"
     view_style: str = "table"
-    show_team_pct: bool = True
+    show_team_pct: bool = False
     show_personal_pct: bool = False
     target_score: int = 300
     big_map_points: int = 8
@@ -2367,21 +2367,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
       box-shadow: var(--shadow-card);
       flex: 0 0 auto;
       width: max-content;
-      max-width: calc(100% - 310px);
+      max-width: calc(100% - 410px);
     }
     .sb-team-board-side {
-      flex: 0 0 296px;
-      width: 296px;
-      min-width: 296px;
-      max-width: 296px;
+      flex: 0 0 auto;
+      min-width: 240px;
+      max-width: 660px;
       position: sticky;
       top: 6px;
       overflow-x: auto;
-    }
-    .sb-team-board-side .mefun-ck-shell {
-      width: 292px;
-      max-width: 292px;
-      margin: 0;
     }
     @media (max-width: 960px) {
       .sb-team-row {
@@ -2433,14 +2427,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .sb-pct-pill {
       display: inline-block;
-      min-width: 88px;
+      min-width: 78px;
       text-align: left;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     .sb-mini-pct-pill {
       display: inline-block;
-      min-width: 60px;
+      min-width: 56px;
       text-align: right;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -2570,260 +2564,88 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-size: 11px;
     }
 
-    .board-fixed-light {
-      background: #ffffff !important;
-      color: #111111 !important;
-      border: 2px solid #111111 !important;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-    }
-
-    .mefun-ck-shell {
-      width: 100%;
-      max-width: 292px;
-      margin: 0 auto;
-      border-radius: 0;
-      overflow: hidden;
-    }
-    .mefun-ck-grid {
-      display: grid;
-      grid-template-columns: 122px 1fr;
-      align-items: stretch;
-    }
-    .mefun-ck-left {
-      display: flex;
-      flex-direction: column;
-      border-right: 2px solid #111111;
-      min-width: 0;
-      background: #ffffff;
-    }
-    .mefun-ck-goal-top {
-      padding: 5px 4px;
-      text-align: center;
-      border-bottom: 2px solid #111111;
-      background: var(--team-accent-bg, #f8d7dc);
-    }
-    .mefun-ck-small-lbl {
-      font-size: 11px;
-      font-weight: 800;
-      color: #222222;
-      line-height: 1.15;
-      letter-spacing: -0.3px;
-    }
-    .mefun-ck-big-val {
-      font-size: 15px;
-      font-weight: 900;
-      color: #111111;
-      line-height: 1.2;
-      margin-top: 2px;
-      letter-spacing: -0.3px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .mefun-ck-left-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 5px 4px;
-      gap: 5px;
-      background: #ffffff;
-    }
-    .mefun-ck-members {
-      display: flex;
-      flex-direction: column;
-      gap: 3.5px;
-    }
-    .mefun-ck-member-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 3px;
-      font-size: 11.5px;
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.4px;
-      color: #111111;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .mefun-ck-member-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: #111111;
-    }
-    .mefun-ck-member-score {
-      color: #111111;
-      flex-shrink: 0;
-    }
-    .mefun-ck-bonus-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 4px;
-      margin: 0 -4px -5px -4px;
-      border-top: 2px solid #111111;
-      background: var(--team-accent-bg, #f8d7dc);
-      color: #111111;
-      font-size: 11px;
-      font-weight: 900;
-      line-height: 1.2;
-      letter-spacing: -0.3px;
-      white-space: nowrap;
-    }
-    .mefun-ck-right {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: #ffffff;
-    }
-    .mefun-ck-right-top {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: 2px solid #111111;
-      background: var(--team-accent-bg, #f8d7dc);
-    }
-    .mefun-ck-stat-cell {
-      padding: 5px 3px;
-      text-align: center;
-      min-width: 0;
-    }
-    .mefun-ck-stat-cell + .mefun-ck-stat-cell {
-      border-left: 1.5px dashed #111111;
-    }
-    .mefun-ck-rivals {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 4px 4px;
-      gap: 3px;
-      background: #ffffff;
-    }
-    .mefun-ck-rival-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 3px;
-      padding: 3px 4px;
-      border-radius: 4px;
-      background: #f8fafc;
-      color: #111111;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1.22;
-      letter-spacing: -0.4px;
-    }
-    .mefun-ck-rival-row.is-my-team {
-      background: var(--team-accent-bg, #f8d7dc);
-      border: 1px solid #111111;
-      color: #111111;
-    }
-    .mefun-ck-rival-left {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .mefun-ck-rank {
-      font-size: 11.5px;
-      flex-shrink: 0;
-    }
-    .mefun-ck-rival-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: #111111;
-    }
-    .mefun-ck-rival-score {
-      color: #334155;
-      font-size: 10.5px;
-      flex-shrink: 0;
-    }
-    .mefun-ck-rival-pct {
-      color: #111111;
-      font-size: 11px;
-      font-weight: 900;
-      flex-shrink: 0;
-      min-width: 46px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .vs-compare-shell {
+    /* 첨부 사진 스타일 기반 전광판 (X : 0 제거) */
+    .ck-photo-board {
       display: inline-flex;
+      flex-direction: column;
+      background: #ffffff;
+      color: #111111;
+      border: 2px solid #1a1a1a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      min-width: 240px;
+      max-width: 100%;
+      user-select: none;
+    }
+    .ck-photo-header {
+      background: var(--team-accent-bg, #f8d7dc);
+      border-bottom: 2px solid #1a1a1a;
+      padding: 7px 14px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ck-photo-body {
+      display: flex;
       flex-direction: row;
       align-items: stretch;
-      max-width: 100%;
-    }
-    .vs-team-col {
-      min-width: 152px;
-      width: 164px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
       background: #ffffff;
-      color: #111111;
     }
-    .vs-team-col + .vs-team-col {
-      border-left: 1.5px dashed #111111;
-    }
-    .vs-col-header {
-      padding: 7px 6px;
-      text-align: center;
-      font-size: 12.5px;
-      font-weight: 900;
-      background: var(--team-accent-bg, #f8d7dc);
-      color: #111111;
-      border-bottom: 2px solid #111111;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: none;
-    }
-    .vs-col-goal-sub {
-      font-size: 11px;
-      font-weight: 800;
-      color: #0f766e;
-      margin-top: 2px;
-    }
-    .vs-members-box {
-      flex: 1;
-      padding: 7px 6px;
+    .ck-photo-col {
+      flex: 1 1 0;
+      min-width: 132px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
       justify-content: center;
-      background: #ffffff;
-    }
-    .vs-member-line {
+      gap: 5px;
       text-align: center;
-      font-size: 12px;
+    }
+    .ck-photo-col + .ck-photo-col {
+      border-left: 1.5px dashed #333333;
+    }
+    .ck-photo-row {
+      font-size: 12.5px;
       font-weight: 800;
-      line-height: 1.32;
+      line-height: 1.35;
       color: #111111;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
     }
-    .vs-member-sub {
+    .ck-photo-row-sub {
       font-size: 11px;
       font-weight: 700;
-      color: #222222;
+      color: #334155;
+      margin-left: 2px;
     }
-    .vs-foot-row {
+    .ck-photo-footer {
+      background: var(--team-accent-bg, #f8d7dc);
+      border-top: 2px solid #1a1a1a;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #111111;
+      font-variant-numeric: tabular-nums;
+    }
+    .ck-photo-foot-cell {
+      flex: 1 1 0;
+      min-width: 132px;
+      padding: 6px 10px;
+      text-align: center;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 6px 6px;
-      border-top: 2px solid #111111;
-      background: var(--team-accent-bg, #f8d7dc);
-      font-size: 12px;
-      font-weight: 900;
-      color: #111111;
+      gap: 6px;
       white-space: nowrap;
+    }
+    .ck-photo-foot-cell + .ck-photo-foot-cell {
+      border-left: 1.5px dashed #333333;
     }
 
     .tl-shell {
@@ -5543,7 +5365,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         state.data.scoreboard = {
           active_team_mode: "solo",
           view_style: localViewStyle || "table",
-          show_team_pct: true,
+          show_team_pct: false,
           show_personal_pct: false,
           target_score: 300,
           big_map_points: 8,
@@ -5554,9 +5376,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         };
       }
       if (typeof state.data.scoreboard.show_team_pct !== "boolean") {
-        state.data.scoreboard.show_team_pct = state.data.scoreboard.show_team_pct === undefined
-          ? true
-          : Boolean(state.data.scoreboard.show_team_pct);
+        state.data.scoreboard.show_team_pct = Boolean(state.data.scoreboard.show_team_pct);
       }
       if (typeof state.data.scoreboard.show_personal_pct !== "boolean") {
         state.data.scoreboard.show_personal_pct = Boolean(state.data.scoreboard.show_personal_pct);
@@ -5609,21 +5429,40 @@ HTML_PAGE = r"""<!DOCTYPE html>
       return state.data.scoreboard;
     }
 
+    function getRosterCombinedTargetScore(modeKey, tIdx) {
+      const mData = getModeData(modeKey);
+      const teamObj = (mData && Array.isArray(mData.teams)) ? mData.teams[tIdx] : null;
+      if (!teamObj || !Array.isArray(teamObj.members)) return 0;
+      let sum = 0;
+      teamObj.members.forEach(m => {
+        if (!m || typeof m !== "object") return;
+        const mName = String(m.name || "").trim();
+        const tier = mName ? (lookupAutoTier(mName) || m.tier || "") : (m.tier || "");
+        const rule = getTierStatRule(tier);
+        const pt = (m.personal_target !== undefined && m.personal_target !== null && String(m.personal_target).trim() !== "")
+          ? Math.max(0, parseFloat(m.personal_target) || 0)
+          : (rule ? rule.target : 0);
+        sum += pt;
+      });
+      return sum;
+    }
+
     function getTeamTargetScore(sb, modeKey, tIdx) {
+      if (sb && sb.team_targets_by_mode && typeof sb.team_targets_by_mode === "object") {
+        const modeMap = sb.team_targets_by_mode[modeKey];
+        if (modeMap && typeof modeMap === "object" && Object.prototype.hasOwnProperty.call(modeMap, `t${tIdx}`)) {
+          const parsed = parseInt(modeMap[`t${tIdx}`], 10);
+          if (!Number.isNaN(parsed) && parsed > 0) {
+            return Math.max(1, Math.min(999999, parsed));
+          }
+        }
+      }
+      const rosterSum = getRosterCombinedTargetScore(modeKey, tIdx);
+      if (rosterSum > 0) {
+        return Math.max(1, Math.min(999999, Math.round(rosterSum)));
+      }
       const fallback = sb && sb.target_score ? Math.max(1, parseInt(sb.target_score, 10) || 300) : 300;
-      if (!sb || !sb.team_targets_by_mode || typeof sb.team_targets_by_mode !== "object") {
-        return fallback;
-      }
-      const modeMap = sb.team_targets_by_mode[modeKey];
-      if (!modeMap || typeof modeMap !== "object") {
-        return fallback;
-      }
-      const raw = modeMap[`t${tIdx}`];
-      const parsed = parseInt(raw, 10);
-      if (Number.isNaN(parsed) || parsed <= 0) {
-        return fallback;
-      }
-      return Math.max(1, Math.min(999999, parsed));
+      return fallback;
     }
 
     function setTeamTargetScore(sb, modeKey, tIdx, value) {
@@ -5635,7 +5474,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       }
       const parsed = parseInt(value, 10);
       const cleanVal = Number.isNaN(parsed)
-        ? (sb.target_score || 300)
+        ? getTeamTargetScore(sb, modeKey, tIdx)
         : Math.max(1, Math.min(999999, parsed));
       sb.team_targets_by_mode[modeKey][`t${tIdx}`] = cleanVal;
       return cleanVal;
@@ -5823,9 +5662,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const sm = savedMembers[s] || {};
         const mName = String(sm.name || "").trim();
         const tierVal = mName ? (lookupAutoTier(mName) || sm.tier || "") : (sm.tier || "");
-        const pen = parseFloat(sm.penalty) || 0;
+        const rule = getTierStatRule(tierVal);
+        const pen = (sm.penalty !== undefined && sm.penalty !== null && String(sm.penalty).trim() !== "")
+          ? (parseFloat(sm.penalty) || 0)
+          : (rule ? rule.penalty : 0);
         const han = parseFloat(sm.handicap) || 0;
-        const pt = Math.max(0, parseFloat(sm.personal_target) || 0);
+        const pt = (sm.personal_target !== undefined && sm.personal_target !== null && String(sm.personal_target).trim() !== "")
+          ? Math.max(0, parseFloat(sm.personal_target) || 0)
+          : (rule ? rule.target : 0);
 
         if (mName || tierVal) activeMembers += 1;
         if (mName) memberNames.push(mName);
@@ -5981,7 +5825,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         document.getElementById("modeInfo").textContent =
           `[${chLabel} · 점수판 · ${tMeta.label} · 1~${maxRounds}R]`;
 
-        const showTeamPct = sb.show_team_pct !== false;
+        const showTeamPct = Boolean(sb.show_team_pct);
         const showPersonalPct = Boolean(sb.show_personal_pct);
         const bigPts = sb.big_map_points ?? 8;
         const smallPts = sb.small_map_points ?? 5;
@@ -5990,13 +5834,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <strong>팀 모드</strong>
           <div class="submode-pills" id="sbTeamModePills"></div>
           <div class="pct-opt-group">
-            <label class="pct-chk-label" for="sbShowTeamPctChk">
+            <label class="pct-chk-label" for="sbShowTeamPctChk" title="팀 합산 목표점수 대비 팀 달성률">
               <input type="checkbox" id="sbShowTeamPctChk" ${showTeamPct ? "checked" : ""} />
-              <span>팀 달성률</span>
+              <span>팀 %</span>
             </label>
-            <label class="pct-chk-label" for="sbShowPersonalPctChk">
+            <label class="pct-chk-label" for="sbShowPersonalPctChk" title="개인 목표점수 대비 개인 달성률">
               <input type="checkbox" id="sbShowPersonalPctChk" ${showPersonalPct ? "checked" : ""} />
-              <span>개인 달성률</span>
+              <span>개인 %</span>
             </label>
           </div>
           <label class="target-inline" for="sbBigMapInput">
@@ -6077,57 +5921,71 @@ HTML_PAGE = r"""<!DOCTYPE html>
         resetBtn.disabled = !fullEdit;
         const meta = getModeMeta();
         const modeData = getModeData();
-        const count = modeData.team_count || 2;
-        const subLabel = teamModeSubTab === "completed" ? "완료된 팀" : "팀 편성";
+        const completedCount = (modeData.teams || []).filter(t => t && t.completed).length;
+
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · ${meta.label} · ${subLabel} · ${count}팀 · 팀당 최대 ${meta.max_members}명]`;
+          `[${chLabel} · ${meta.label} · 팀당 최대 ${meta.max_members}명]`;
 
         leftEl.innerHTML = `
           <div class="submode-pills" id="teamModeSubPills"></div>
-          <label for="teamCountInput"><strong>팀 갯수 (2~10)</strong></label>
-          <input type="number" id="teamCountInput" data-field-key="team-count-${currentMode}" min="2" max="10" value="${count}" ${fullEdit ? "" : "disabled"} />
-          <span class="info-text">이름 입력 시 티어 자동 연결</span>
+          <label for="teamCountInput"><strong>팀 개수</strong></label>
+          <input
+            type="number"
+            id="teamCountInput"
+            data-field-key="team-count-${currentMode}"
+            min="2"
+            max="10"
+            value="${modeData.team_count}"
+            ${fullEdit ? "" : "disabled"}
+          />
+          <span class="info-text">(2~10개 · 완료 팀: ${completedCount}개)</span>
         `;
         resetBtn.textContent = `${meta.label} 초기화`;
 
         const subPillsWrap = document.getElementById("teamModeSubPills");
         [
           { key: "edit", label: "팀 편성" },
-          { key: "completed", label: "완료된 팀" }
-        ].forEach(sOpt => {
+          { key: "completed", label: `완료된 팀 (${completedCount})` }
+        ].forEach(sub => {
           const sBtn = document.createElement("button");
           sBtn.type = "button";
-          sBtn.className = "pill-btn" + (sOpt.key === teamModeSubTab ? " active" : "");
-          sBtn.textContent = sOpt.label;
-          sBtn.onclick = () => switchTeamModeSubTab(sOpt.key);
+          sBtn.className = "pill-btn" + (sub.key === teamModeSubTab ? " active" : "");
+          sBtn.textContent = sub.label;
+          sBtn.onclick = () => switchTeamModeSubTab(sub.key);
           subPillsWrap.appendChild(sBtn);
         });
 
-        const countInput = document.getElementById("teamCountInput");
-        if (countInput) {
-          countInput.addEventListener("change", () => {
-            if (!fullEdit) return;
-            const parsed = parseInt(countInput.value, 10);
-            const nextCount = Math.max(2, Math.min(10, Number.isNaN(parsed) ? 2 : parsed));
-            countInput.value = nextCount;
-            getModeData().team_count = nextCount;
+        const cntInput = document.getElementById("teamCountInput");
+        if (cntInput && fullEdit) {
+          cntInput.addEventListener("change", () => {
+            const parsed = parseInt(cntInput.value, 10);
+            const count = Math.max(2, Math.min(10, Number.isNaN(parsed) ? 2 : parsed));
+            getModeData().team_count = count;
             renderTeamMode(true);
-            queueItemPatch("mode_team_count", { mode: currentMode, team_count: nextCount }, 80);
+            queueItemPatch("mode_team_count", { mode: currentMode, team_count: count }, 60);
           });
         }
       }
     }
 
     function switchMode(modeKey) {
-      if (modeKey === currentMode && !inLobby) return;
-      stopPinballLoop();
-      currentMode = modeKey;
-      if (currentMode === "pinball") {
-        teamDrawSubTab = "pinball";
+      if (currentMode === modeKey && !inLobby) return;
+      if (canEditCurrentView() && saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        flushPatchQueue();
       }
-      if (["solo", "duo", "squad"].includes(currentMode)) {
+      if (modeKey !== "pinball") {
+        stopPinballLoop();
+      }
+      currentMode = modeKey;
+      if (modeKey === "solo" || modeKey === "duo" || modeKey === "squad") {
         teamModeSubTab = "edit";
       }
+      if (modeKey === "pinball") {
+        teamDrawSubTab = "pinball";
+      }
+      document.body.classList.toggle("mode-scoreboard", modeKey === "scoreboard");
       renderTabs();
       renderSettingsBar();
       renderMainContent(false);
@@ -6144,471 +6002,605 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     function switchScoreboardViewStyle(styleKey) {
       if (styleKey !== "table" && styleKey !== "board") return;
+      const sb = getScoreboardData();
       localViewStyle = styleKey;
       setSavedViewStyle(styleKey);
-      const sb = getScoreboardData();
       sb.view_style = styleKey;
       renderSettingsBar();
       renderScoreboard(false);
-      queueItemPatch("sb_meta", { view_style: styleKey }, 60);
     }
 
-    function renderMainContent(preserveFocus = false) {
-      if (inLobby) {
-        stopPinballLoop();
-        document.body.classList.remove("mode-scoreboard");
-        renderLobby();
-        return;
+    function computeTeamScoreboardSummary(sb, modeKey, tIdx, maxMembers) {
+      const modeRounds = (sb.rounds_by_mode && sb.rounds_by_mode[modeKey]) || {};
+      const teamRounds = modeRounds[`t${tIdx}`] || {};
+      const maxRounds = state.max_rounds || 50;
+      const bigPts = sb.big_map_points ?? 8;
+      const smallPts = sb.small_map_points ?? 5;
+      const bulpanCount = getTeamBulpanCount(sb, modeKey, tIdx);
+      const bulpanEnabled = hasBulpanFeature(currentChannel);
+
+      const mData = getModeData(modeKey);
+      const savedTeam = (mData.teams && mData.teams[tIdx]) || {};
+      const savedMembers = Array.isArray(savedTeam.members) ? savedTeam.members : [];
+
+      const memberNames = [];
+      const memberPenalties = [];
+      const memberPersonalTargets = [];
+      const memberRosterTargets = [];
+
+      for (let s = 0; s < maxMembers; s++) {
+        const sm = savedMembers[s] || {};
+        const mName = String(sm.name || "").trim();
+        const tierVal = mName ? (lookupAutoTier(mName) || sm.tier || "") : (sm.tier || "");
+        const rule = getTierStatRule(tierVal);
+        const pen = (sm.penalty !== undefined && sm.penalty !== null && String(sm.penalty).trim() !== "")
+          ? (parseFloat(sm.penalty) || 0)
+          : (rule ? rule.penalty : 0);
+        const pt = (sm.personal_target !== undefined && sm.personal_target !== null && String(sm.personal_target).trim() !== "")
+          ? Math.max(0, parseFloat(sm.personal_target) || 0)
+          : (rule ? rule.target : 0);
+
+        memberNames.push(mName || `멤버 ${s + 1}`);
+        memberPenalties.push(pen);
+        memberPersonalTargets.push(pt > 0 ? pt : 0);
+        memberRosterTargets.push(pt);
       }
-      document.body.classList.toggle("mode-scoreboard", currentMode === "scoreboard");
-      if (currentMode === "pinball") {
-        renderTeamDrawTabView(preserveFocus);
-      } else if (currentMode === "tiers") {
-        stopPinballLoop();
-        renderTierBoard(preserveFocus);
-      } else if (currentMode === "scoreboard") {
-        stopPinballLoop();
-        renderScoreboard(preserveFocus);
-      } else {
-        stopPinballLoop();
-        renderTeamMode(preserveFocus);
+
+      const rosterTargetSum = memberRosterTargets.reduce((acc, v) => acc + v, 0);
+      const targetScore = (sb && sb.team_targets_by_mode && sb.team_targets_by_mode[modeKey] && Object.prototype.hasOwnProperty.call(sb.team_targets_by_mode[modeKey], `t${tIdx}`))
+        ? getTeamTargetScore(sb, modeKey, tIdx)
+        : (rosterTargetSum > 0 ? Math.max(1, Math.round(rosterTargetSum)) : (sb.target_score || 300));
+
+      const memberKills = Array.from({ length: maxMembers }, () => 0);
+      const memberDeaths = Array.from({ length: maxMembers }, () => 0);
+      let chickenCount = 0;
+      let chickenBonusTotal = 0;
+      const roundRows = [];
+
+      for (let r = 1; r <= maxRounds; r++) {
+        const rEntry = teamRounds[`r${r}`] || {};
+        const mapName = String(rEntry.map_name || "").trim();
+        const killsArr = Array.isArray(rEntry.kills) ? rEntry.kills : [];
+        const deathsArr = Array.isArray(rEntry.deaths) ? rEntry.deaths : [];
+        const isBigMap = Boolean(rEntry.big_map);
+        const isSmallMap = Boolean(rEntry.small_map);
+
+        if (isBigMap || isSmallMap) {
+          chickenCount += 1;
+          if (isBigMap) chickenBonusTotal += bigPts;
+          if (isSmallMap) chickenBonusTotal += smallPts;
+        }
+
+        let roundKillSum = 0;
+        const roundMemberScores = [];
+
+        for (let s = 0; s < maxMembers; s++) {
+          const kVal = parseDecimalInput(killsArr[s]);
+          const isDead = Boolean(deathsArr[s]);
+          memberKills[s] += kVal;
+          if (isDead) memberDeaths[s] += 1;
+          roundKillSum += kVal;
+          const mNet = kVal - (isDead ? memberPenalties[s] : 0);
+          roundMemberScores.push(mNet);
+        }
+
+        const roundBonus = (isBigMap ? bigPts : 0) + (isSmallMap ? smallPts : 0);
+        const roundTotal = roundKillSum + roundBonus;
+
+        roundRows.push({
+          round: r,
+          mapName,
+          killsArr,
+          deathsArr,
+          isBigMap,
+          isSmallMap,
+          roundMemberScores,
+          roundTotal
+        });
       }
-    }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+      const memberNetScores = [];
+      let totalKillScore = 0;
+      let totalPenaltyDeduction = 0;
+      let totalNetScore = 0;
+      const memberPcts = [];
 
-    function formatNumberDisplay(num) {
-      const val = Number(num) || 0;
-      if (Math.abs(val - Math.round(val)) < 1e-9) {
-        return String(Math.round(val));
+      for (let s = 0; s < maxMembers; s++) {
+        const deathPen = memberDeaths[s] * memberPenalties[s];
+        const net = memberKills[s] - deathPen;
+        const pTarget = memberPersonalTargets[s];
+        const pct = pTarget > 0 ? ((net / pTarget) * 100) : null;
+        memberNetScores.push(net);
+        memberPcts.push(pct);
+        totalKillScore += memberKills[s];
+        totalPenaltyDeduction += deathPen;
+        totalNetScore += net;
       }
-      return String(Number(val.toFixed(2)));
+
+      const teamTotalScore = totalNetScore + chickenBonusTotal + (bulpanEnabled ? bulpanCount : 0);
+      const teamPct = targetScore > 0 ? ((teamTotalScore / targetScore) * 100) : null;
+
+      return {
+        memberNames,
+        memberPenalties,
+        memberPersonalTargets,
+        memberKills,
+        memberDeaths,
+        memberNetScores,
+        memberPcts,
+        totalKillScore,
+        totalPenaltyDeduction,
+        totalNetScore,
+        chickenCount,
+        chickenBonusTotal,
+        bulpanCount,
+        teamTotalScore,
+        targetScore,
+        teamPct,
+        roundRows
+      };
     }
 
-    function formatPctDisplay(numerator, denominator) {
-      const den = Number(denominator) || 0;
-      if (den <= 0) return "0.0%";
-      const pct = ((Number(numerator) || 0) / den) * 100;
-      return `${pct.toFixed(1)}%`;
-    }
-
-    function buildTierOptionsHtml(selectedTier) {
-      const list = Array.isArray(state.tiers) ? state.tiers : [];
-      const hasSelected = selectedTier && list.includes(selectedTier);
-      const options = [`<option value="">티어 선택</option>`];
-      if (selectedTier && !hasSelected) {
-        options.push(`<option value="${escapeHtml(selectedTier)}" selected>${escapeHtml(selectedTier)}</option>`);
+    function formatNumberDisplay(val) {
+      const num = Number(val) || 0;
+      if (Math.abs(num - Math.round(num)) < 1e-9) {
+        return String(Math.round(num));
       }
-      list.forEach(t => {
-        const sel = t === selectedTier ? " selected" : "";
-        options.push(`<option value="${escapeHtml(t)}"${sel}>${escapeHtml(t)}</option>`);
-      });
-      return options.join("");
+      return num.toFixed(1).replace(/\.0$/, "");
     }
 
-    function applyTierRuleToInputs(rowEl, tierName, forceOverwrite = false) {
-      if (!rowEl) return;
-      const penInput = rowEl.querySelector('[data-field="penalty"]');
-      const targetInput = rowEl.querySelector('[data-field="personal_target"]');
-      const rule = getTierStatRule(tierName);
-      if (!rule) return;
-
-      if (penInput && (forceOverwrite || String(penInput.value ?? "").trim() === "" || Number(penInput.value) === 0)) {
-        penInput.value = formatNumberDisplay(rule.penalty);
-      }
-      if (targetInput && (forceOverwrite || String(targetInput.value ?? "").trim() === "" || Number(targetInput.value) === 0)) {
-        targetInput.value = formatNumberDisplay(rule.target);
-      }
+    function formatPctDisplay(pctVal) {
+      if (pctVal === null || pctVal === undefined || Number.isNaN(pctVal)) return "-";
+      const rounded = Math.round(pctVal * 10) / 10;
+      return `${Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)}%`;
     }
 
-    function renderTeamMode(preserveFocus = false) {
+    function renderCompactTeamSummaryStrip(sb, modeKey, teamCount, maxMembers, showTeamPct) {
+      const items = [];
+      for (let t = 0; t < teamCount; t++) {
+        const mData = getModeData(modeKey);
+        const savedTeam = (mData.teams && mData.teams[t]) || {};
+        const tName = (savedTeam.name || "").trim() || `TEAM ${t + 1}`;
+        const sum = computeTeamScoreboardSummary(sb, modeKey, t, maxMembers);
+        const pctHtml = showTeamPct
+          ? ` <span class="sb-mini-pct-pill">(${formatPctDisplay(sum.teamPct)})</span>`
+          : "";
+        items.push(`
+          <div class="sb-mini-card">
+            <span class="sb-mini-name" title="${escapeHtml(tName)}">${escapeHtml(tName)}</span>
+            <div class="sb-mini-right">
+              <span class="sb-mini-score">${formatNumberDisplay(sum.teamTotalScore)}점</span>${pctHtml}
+            </div>
+          </div>
+        `);
+      }
+      return `<div class="sb-summary-grid">${items.join("")}</div>`;
+    }
+
+    function renderTeamPhotoBoard(tIdx, teamName, sum, showTeamPct, showPersonalPct) {
+      const accentBg = getTeamAccentColor(tIdx);
+      const maxMembers = sum.memberNames.length;
+      const headerPctPart = showTeamPct ? ` [${formatPctDisplay(sum.teamPct)}]` : "";
+      const headerText = `[ ${teamName}${headerPctPart} ] ${formatNumberDisplay(sum.teamTotalScore)}점`;
+
+      const colsHtml = [];
+      for (let s = 0; s < maxMembers; s++) {
+        const mName = sum.memberNames[s] || `멤버 ${s + 1}`;
+        const mNet = sum.memberNetScores[s] ?? 0;
+        const mKills = sum.memberKills[s] ?? 0;
+        const mDeaths = sum.memberDeaths[s] ?? 0;
+        const mPctText = showPersonalPct ? ` (${formatPctDisplay(sum.memberPcts[s])})` : "";
+
+        colsHtml.push(`
+          <div class="ck-photo-col">
+            <div class="ck-photo-row">
+              ${escapeHtml(mName)}: ${formatNumberDisplay(mNet)}${escapeHtml(mPctText)}
+              <span class="ck-photo-row-sub">(${formatNumberDisplay(mKills)}-${mDeaths})</span>
+            </div>
+          </div>
+        `);
+      }
+
+      const footCellsHtml = [];
+      for (let s = 0; s < maxMembers; s++) {
+        if (s === 0) {
+          footCellsHtml.push(`
+            <div class="ck-photo-foot-cell">
+              <span>🍗 : ${sum.chickenCount}</span>
+            </div>
+          `);
+        } else {
+          footCellsHtml.push(`<div class="ck-photo-foot-cell"></div>`);
+        }
+      }
+
+      return `
+        <div class="ck-photo-board" style="--team-accent-bg:${accentBg};">
+          <div class="ck-photo-header" title="${escapeHtml(headerText)}">${escapeHtml(headerText)}</div>
+          <div class="ck-photo-body">
+            ${colsHtml.join("")}
+          </div>
+          <div class="ck-photo-footer">
+            ${footCellsHtml.join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScoreboard(preserveFocus = false) {
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
+      const sb = getScoreboardData();
+      const modeKey = sb.active_team_mode;
+      const tMeta = getTeamModeMeta(modeKey);
+      const maxMembers = tMeta.max_members || 4;
+      const maxRounds = state.max_rounds || 50;
+      const modeData = getModeData(modeKey);
+      const teamCount = Math.max(2, Math.min(10, parseInt(modeData.team_count || 2, 10)));
+      const viewStyle = sb.view_style || "table";
+      const showTeamPct = Boolean(sb.show_team_pct);
+      const showPersonalPct = Boolean(sb.show_personal_pct);
+      const bulpanEnabled = hasBulpanFeature(currentChannel);
+
       const container = document.getElementById("mainContent");
       container.innerHTML = "";
 
-      const modeKey = currentMode;
-      const meta = getModeMeta(modeKey);
-      const modeData = getModeData(modeKey);
-      const teamCount = modeData.team_count || 2;
-      const savedTeams = Array.isArray(modeData.teams) ? modeData.teams : [];
-
-      if (teamModeSubTab === "completed") {
-        const completedEntries = [];
-        for (let t = 0; t < teamCount; t++) {
-          const st = savedTeams[t] || {};
-          if (st.completed) {
-            const metrics = calculateTeamRosterMetrics(modeKey, t, meta.max_members);
-            const snap = st.completed_summary || {};
-            completedEntries.push({
-              tIdx: t,
-              teamName: st.name || metrics.teamName || `TEAM ${t + 1}`,
-              summary: st.summary || "",
-              teamSum: snap.teamSum !== undefined ? snap.teamSum : metrics.teamSum,
-              penalty: snap.penalty !== undefined ? snap.penalty : metrics.penalty,
-              handicap: snap.handicap !== undefined ? snap.handicap : metrics.handicap,
-              targetScore: snap.targetScore !== undefined ? snap.targetScore : metrics.targetKillSum,
-              activeMembers: snap.activeMembers !== undefined ? snap.activeMembers : metrics.activeMembers,
-              memberNames: Array.isArray(snap.memberNames) ? snap.memberNames : metrics.memberNames
-            });
-          }
-        }
-
-        if (!completedEntries.length) {
-          container.innerHTML = `
-            <div class="card">
-              <div class="info-text">완료된 팀이 없습니다. [팀 편성] 탭에서 팀을 편성한 뒤 [완료] 버튼을 눌러주세요.</div>
-            </div>
-          `;
-          return;
-        }
-
-        completedEntries.forEach(entry => {
-          const card = document.createElement("div");
-          card.className = "card is-completed-team";
-          const membersText = entry.memberNames && entry.memberNames.length
-            ? entry.memberNames.join(", ")
-            : "등록된 멤버 없음";
-          card.innerHTML = `
-            <div class="team-header" style="margin-bottom:4px; padding-bottom:6px;">
-              <div class="team-title-group">
-                <span class="team-badge">${escapeHtml(entry.teamName)}</span>
-                <span class="done-pill">완료</span>
-                <span class="info-text">(${entry.activeMembers}/${meta.max_members}명 · ${escapeHtml(membersText)})</span>
-              </div>
-              <div class="team-right">
-                ${entry.summary ? `<span class="summary-text">${escapeHtml(entry.summary)}</span>` : ""}
-                <button
-                  type="button"
-                  class="mini-reset-btn"
-                  onclick="toggleTeamComplete('${modeKey}', ${entry.tIdx})"
-                  ${fullEdit ? "" : "disabled"}
-                >완료 해제</button>
-              </div>
-            </div>
-            <div class="completed-stat-bar">
-              <div class="completed-stat-chip">합계<span>${formatNumberDisplay(entry.teamSum)}</span></div>
-              <div class="completed-stat-chip">감점<span>${formatNumberDisplay(entry.penalty)}</span></div>
-              <div class="completed-stat-chip">핸디<span>${formatNumberDisplay(entry.handicap)}</span></div>
-              <div class="completed-stat-chip">목표점수<span>${formatNumberDisplay(entry.targetScore)}</span></div>
-            </div>
-          `;
-          container.appendChild(card);
-        });
-        return;
-      }
+      const shell = document.createElement("div");
+      shell.className = "sb-section-shell";
+      shell.insertAdjacentHTML(
+        "beforeend",
+        renderCompactTeamSummaryStrip(sb, modeKey, teamCount, maxMembers, showTeamPct)
+      );
 
       for (let t = 0; t < teamCount; t++) {
-        const savedTeam = savedTeams[t] || {};
-        const savedMembers = Array.isArray(savedTeam.members) ? savedTeam.members : [];
-        const isCompleted = Boolean(savedTeam.completed);
+        const savedTeam = (modeData.teams && modeData.teams[t]) || {};
+        const teamName = (savedTeam.name || "").trim() || `TEAM ${t + 1}`;
+        const sum = computeTeamScoreboardSummary(sb, modeKey, t, maxMembers);
+        const currentTeamTarget = getTeamTargetScore(sb, modeKey, t);
+        const currentTeamBulpan = getTeamBulpanCount(sb, modeKey, t);
+
+        const teamRow = document.createElement("div");
+        teamRow.className = "sb-team-row";
 
         const card = document.createElement("div");
-        card.className = "card" + (isCompleted ? " is-completed-team" : "");
+        card.className = "sb-team-card";
 
-        const header = document.createElement("div");
-        header.className = "team-header";
+        const teamPctHtml = showTeamPct
+          ? `<span class="sb-pct-pill">달성률 ${formatPctDisplay(sum.teamPct)}</span>`
+          : "";
 
-        const titleGroup = document.createElement("div");
-        titleGroup.className = "team-title-group";
+        const bulpanControlHtml = bulpanEnabled
+          ? `
+            <label class="team-target-inline" title="팀 불판 보너스 점수">
+              <span>불판</span>
+              <input
+                type="number"
+                class="bulpan-input"
+                data-field-key="sb-tbulpan-${modeKey}-${t}"
+                min="0"
+                max="9999"
+                value="${currentTeamBulpan}"
+              />
+            </label>
+          `
+          : "";
 
-        const badge = document.createElement("span");
-        badge.className = "team-badge";
-        badge.textContent = `${t + 1}팀`;
+        const targetControlHtml = showTeamPct
+          ? `
+            <label class="team-target-inline" title="팀 합산 목표점수">
+              <span>합목표</span>
+              <input
+                type="number"
+                class="target-input"
+                data-field-key="sb-ttarget-${modeKey}-${t}"
+                min="1"
+                max="999999"
+                value="${currentTeamTarget}"
+              />
+            </label>
+          `
+          : "";
 
-        const nameInput = document.createElement("input");
-        nameInput.type = "text";
-        const teamNameKey = `team-name-${currentChannel}-${modeKey}-${t}`;
-        nameInput.dataset.fieldKey = teamNameKey;
-        nameInput.value = (focusSnap && focusSnap.fieldKey === teamNameKey)
-          ? focusSnap.value
-          : (savedTeam.name || `TEAM ${t + 1}`);
-        nameInput.placeholder = `TEAM ${t + 1}`;
-        nameInput.disabled = !fullEdit;
-        nameInput.addEventListener("input", () => {
-          if (!fullEdit) return;
-          const cleanName = nameInput.value.trim() || `TEAM ${t + 1}`;
-          ensureTeamObject(modeKey, t).name = cleanName;
-          queueItemPatch("mode_team_name", { mode: modeKey, t_idx: t, name: cleanName }, 140);
-        });
+        const topBar = document.createElement("div");
+        topBar.className = "sb-team-top";
+        topBar.innerHTML = `
+          <div class="sb-team-title-wrap">
+            <span class="sb-team-title">${escapeHtml(teamName)}</span>
+            ${bulpanControlHtml}
+            ${targetControlHtml}
+          </div>
+          <div class="sb-team-totals">
+            <span>총점 ${formatNumberDisplay(sum.teamTotalScore)}</span>${teamPctHtml}
+            <span>치킨 ${sum.chickenCount}회 (+${formatNumberDisplay(sum.chickenBonusTotal)})</span>
+            <button
+              type="button"
+              class="danger mini-reset-btn"
+              onclick="resetSingleTeamScoreboard('${modeKey}', ${t})"
+              ${fullEdit ? "" : "disabled"}
+            >팀 초기화</button>
+          </div>
+        `;
+        card.appendChild(topBar);
 
-        titleGroup.appendChild(badge);
-        titleGroup.appendChild(nameInput);
-        if (isCompleted) {
-          const doneTag = document.createElement("span");
-          doneTag.className = "done-pill";
-          doneTag.textContent = "완료";
-          titleGroup.appendChild(doneTag);
+        const bulpanInp = topBar.querySelector(`[data-field-key="sb-tbulpan-${modeKey}-${t}"]`);
+        if (bulpanInp) {
+          bulpanInp.addEventListener("input", () => {
+            const curSb = getScoreboardData();
+            const val = parseChickenIntInput(bulpanInp.value, 0);
+            setTeamBulpanCount(curSb, modeKey, t, val);
+            renderScoreboard(true);
+            queueItemPatch("sb_team_bulpan", { mode: modeKey, t_idx: t, value: val }, 120);
+          });
         }
 
-        const rightBox = document.createElement("div");
-        rightBox.className = "team-right";
+        const tTargetInp = topBar.querySelector(`[data-field-key="sb-ttarget-${modeKey}-${t}"]`);
+        if (tTargetInp) {
+          tTargetInp.addEventListener("input", () => {
+            const curSb = getScoreboardData();
+            const parsed = parseInt(tTargetInp.value, 10);
+            const val = Number.isNaN(parsed) ? getTeamTargetScore(curSb, modeKey, t) : Math.max(1, Math.min(999999, parsed));
+            setTeamTargetScore(curSb, modeKey, t, val);
+            renderScoreboard(true);
+            queueItemPatch("sb_team_target", { mode: modeKey, t_idx: t, value: val }, 120);
+          });
+        }
 
-        const summaryEl = document.createElement("span");
-        summaryEl.className = "summary-text";
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "sb-table-wrap";
 
-        const completeBtn = document.createElement("button");
-        completeBtn.type = "button";
-        completeBtn.className = "complete-btn" + (isCompleted ? " is-done" : "");
-        completeBtn.textContent = isCompleted ? "완료됨" : "완료";
-        completeBtn.disabled = !fullEdit;
-        completeBtn.onclick = () => toggleTeamComplete(modeKey, t);
+        let headerCells = `
+          <th class="round-col">R</th>
+          <th class="map-col">맵</th>
+        `;
+        for (let s = 0; s < maxMembers; s++) {
+          const mPctSub = showPersonalPct ? ` / 목표${formatNumberDisplay(sum.memberPersonalTargets[s])}` : "";
+          headerCells += `
+            <th>
+              <div>${escapeHtml(sum.memberNames[s])}</div>
+              <div style="font-size:10px; font-weight:500; color:#cbd5e1;">감점 ${formatNumberDisplay(sum.memberPenalties[s])}${escapeHtml(mPctSub)}</div>
+            </th>
+          `;
+        }
+        headerCells += `<th>맵</th><th>합계</th>`;
 
-        rightBox.appendChild(summaryEl);
-        rightBox.appendChild(completeBtn);
+        let bodyRowsHtml = "";
+        for (let r = 1; r <= maxRounds; r++) {
+          const rowInfo = sum.roundRows[r - 1];
+          let cellsHtml = `
+            <td class="round-col">${r}</td>
+            <td class="map-col">
+              <input
+                type="text"
+                class="map-name-input"
+                data-field-key="sb-mapname-${modeKey}-${t}-${r}"
+                value="${escapeHtml(rowInfo.mapName)}"
+                placeholder="맵"
+              />
+            </td>
+          `;
 
-        header.appendChild(titleGroup);
-        header.appendChild(rightBox);
-        card.appendChild(header);
+          for (let s = 0; s < maxMembers; s++) {
+            const rawK = rowInfo.killsArr[s] ?? "";
+            const isDead = Boolean(rowInfo.deathsArr[s]);
+            const kFieldKey = `sb-k-${modeKey}-${t}-${r}-${s}`;
+            const dFieldKey = `sb-d-${modeKey}-${t}-${r}-${s}`;
+            const penVal = sum.memberPenalties[s];
 
-        const memberRows = [];
-
-        for (let s = 0; s < meta.max_members; s++) {
-          const sm = savedMembers[s] || {};
-          const row = document.createElement("div");
-          row.className = "member-row";
-
-          const slotLbl = document.createElement("span");
-          slotLbl.className = "slot-label";
-          slotLbl.textContent = `#${s + 1}`;
-
-          const nameFieldKey = `m-name-${currentChannel}-${modeKey}-${t}-${s}`;
-          const initialName = (focusSnap && focusSnap.fieldKey === nameFieldKey)
-            ? focusSnap.value
-            : (sm.name || "");
-
-          const autoTierFromName = lookupAutoTier(initialName);
-          const initialTier = autoTierFromName || sm.tier || "";
-          const tierRule = getTierStatRule(initialTier);
-
-          const nameInp = document.createElement("input");
-          nameInp.type = "text";
-          nameInp.className = "member-name";
-          nameInp.dataset.fieldKey = nameFieldKey;
-          nameInp.placeholder = "멤버 이름";
-          nameInp.value = initialName;
-          nameInp.disabled = !fullEdit;
-
-          const tierSelect = document.createElement("select");
-          tierSelect.dataset.field = "tier";
-          tierSelect.dataset.fieldKey = `m-tier-${currentChannel}-${modeKey}-${t}-${s}`;
-          tierSelect.innerHTML = buildTierOptionsHtml(initialTier);
-          tierSelect.disabled = !fullEdit;
-
-          const penLbl = document.createElement("span");
-          penLbl.className = "field-label";
-          penLbl.textContent = "감점";
-
-          const penFieldKey = `m-pen-${currentChannel}-${modeKey}-${t}-${s}`;
-          const penInp = document.createElement("input");
-          penInp.type = "number";
-          penInp.step = "any";
-          penInp.className = "stat-num-input";
-          penInp.dataset.field = "penalty";
-          penInp.dataset.fieldKey = penFieldKey;
-          if (focusSnap && focusSnap.fieldKey === penFieldKey) {
-            penInp.value = focusSnap.value;
-          } else if (sm.penalty !== undefined && sm.penalty !== null && sm.penalty !== "") {
-            penInp.value = sm.penalty;
-          } else if (tierRule) {
-            penInp.value = formatNumberDisplay(tierRule.penalty);
-          } else {
-            penInp.value = 0;
+            cellsHtml += `
+              <td>
+                <div class="death-cell-wrap">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    class="kill-input"
+                    data-field-key="${kFieldKey}"
+                    value="${escapeHtml(String(rawK))}"
+                    placeholder="0"
+                  />
+                  <input
+                    type="checkbox"
+                    class="death-chk"
+                    data-field-key="${dFieldKey}"
+                    ${isDead ? "checked" : ""}
+                    title="사망 체크 (감점 ${formatNumberDisplay(penVal)})"
+                  />
+                  <span class="pen-tag">${formatNumberDisplay(penVal)}</span>
+                </div>
+              </td>
+            `;
           }
-          penInp.disabled = !fullEdit;
 
-          const hanLbl = document.createElement("span");
-          hanLbl.className = "field-label";
-          hanLbl.textContent = "핸디";
+          const bigFieldKey = `sb-big-${modeKey}-${t}-${r}`;
+          const smallFieldKey = `sb-small-${modeKey}-${t}-${r}`;
+          cellsHtml += `
+            <td>
+              <div class="map-chk-group">
+                <label class="map-chk-label" title="큰맵 치킨 (+${sb.big_map_points ?? 8})">
+                  <input
+                    type="checkbox"
+                    class="map-chk"
+                    data-field-key="${bigFieldKey}"
+                    ${rowInfo.isBigMap ? "checked" : ""}
+                  />
+                  <span>큰</span>
+                </label>
+                <label class="map-chk-label" title="작은맵 치킨 (+${sb.small_map_points ?? 5})">
+                  <input
+                    type="checkbox"
+                    class="map-chk"
+                    data-field-key="${smallFieldKey}"
+                    ${rowInfo.isSmallMap ? "checked" : ""}
+                  />
+                  <span>작</span>
+                </label>
+              </div>
+            </td>
+            <td class="round-sum-cell">${formatNumberDisplay(rowInfo.roundTotal)}</td>
+          `;
 
-          const hanFieldKey = `m-han-${currentChannel}-${modeKey}-${t}-${s}`;
-          const hanInp = document.createElement("input");
-          hanInp.type = "number";
-          hanInp.step = "any";
-          hanInp.className = "stat-num-input";
-          hanInp.dataset.field = "handicap";
-          hanInp.dataset.fieldKey = hanFieldKey;
-          hanInp.value = (focusSnap && focusSnap.fieldKey === hanFieldKey)
-            ? focusSnap.value
-            : (sm.handicap ?? 0);
-          hanInp.disabled = !fullEdit;
+          bodyRowsHtml += `<tr>${cellsHtml}</tr>`;
+        }
 
-          const targetLbl = document.createElement("span");
-          targetLbl.className = "field-label";
-          targetLbl.textContent = "목표점수";
+        let summaryKillRow = `<td class="round-col">킬</td><td class="map-col">-</td>`;
+        let summaryDeathRow = `<td class="round-col">사망</td><td class="map-col">-</td>`;
+        let summaryNetRow = `<td class="round-col">순점</td><td class="map-col">-</td>`;
 
-          const targetFieldKey = `m-target-${currentChannel}-${modeKey}-${t}-${s}`;
-          const targetInp = document.createElement("input");
-          targetInp.type = "number";
-          targetInp.step = "any";
-          targetInp.min = "0";
-          targetInp.className = "stat-num-input";
-          targetInp.dataset.field = "personal_target";
-          targetInp.dataset.fieldKey = targetFieldKey;
-          if (focusSnap && focusSnap.fieldKey === targetFieldKey) {
-            targetInp.value = focusSnap.value;
-          } else if (sm.personal_target !== undefined && sm.personal_target !== null && sm.personal_target !== "") {
-            targetInp.value = sm.personal_target;
-          } else if (tierRule) {
-            targetInp.value = formatNumberDisplay(tierRule.target);
-          } else {
-            targetInp.value = 0;
-          }
-          targetInp.disabled = !fullEdit;
+        for (let s = 0; s < maxMembers; s++) {
+          summaryKillRow += `<td class="round-sum-cell">${formatNumberDisplay(sum.memberKills[s])}</td>`;
+          summaryDeathRow += `<td class="round-sum-cell">${sum.memberDeaths[s]}회 (-${formatNumberDisplay(sum.memberDeaths[s] * sum.memberPenalties[s])})</td>`;
+          const pPctText = showPersonalPct ? ` (${formatPctDisplay(sum.memberPcts[s])})` : "";
+          summaryNetRow += `<td class="round-sum-cell">${formatNumberDisplay(sum.memberNetScores[s])}${escapeHtml(pPctText)}</td>`;
+        }
 
-          const updateTeamSummary = () => {
-            let activeMembers = 0;
-            let totalPenalty = 0;
-            let totalHandicap = 0;
-            let totalPersonalTarget = 0;
+        summaryKillRow += `<td class="round-sum-cell">-</td><td class="round-sum-cell">${formatNumberDisplay(sum.totalKillScore)}</td>`;
+        summaryDeathRow += `<td class="round-sum-cell">-</td><td class="round-sum-cell">-${formatNumberDisplay(sum.totalPenaltyDeduction)}</td>`;
+        summaryNetRow += `<td class="round-sum-cell">+${formatNumberDisplay(sum.chickenBonusTotal)}</td><td class="round-sum-cell">${formatNumberDisplay(sum.teamTotalScore)}</td>`;
 
-            memberRows.forEach(r => {
-              const mNameVal = (r.querySelector(".member-name")?.value || "").trim();
-              const tVal = r.querySelector('select[data-field="tier"]')?.value || "";
-              const pVal = parseDecimalInput(r.querySelector('[data-field="penalty"]')?.value);
-              const hVal = parseDecimalInput(r.querySelector('[data-field="handicap"]')?.value);
-              const ptVal = Math.max(0, parseDecimalInput(r.querySelector('[data-field="personal_target"]')?.value));
+        tableWrap.innerHTML = `
+          <table class="sb-table">
+            <thead><tr>${headerCells}</tr></thead>
+            <tbody>
+              ${bodyRowsHtml}
+              <tr>${summaryKillRow}</tr>
+              <tr>${summaryDeathRow}</tr>
+              <tr>${summaryNetRow}</tr>
+            </tbody>
+          </table>
+        `;
 
-              if (mNameVal || tVal) activeMembers += 1;
-              totalPenalty += pVal;
-              totalHandicap += hVal;
-              totalPersonalTarget += ptVal;
+        card.appendChild(tableWrap);
+        teamRow.appendChild(card);
+
+        if (viewStyle === "board") {
+          const boardSide = document.createElement("div");
+          boardSide.className = "sb-team-board-side";
+          boardSide.innerHTML = renderTeamPhotoBoard(t, teamName, sum, showTeamPct, showPersonalPct);
+          teamRow.appendChild(boardSide);
+        }
+
+        shell.appendChild(teamRow);
+
+        for (let r = 1; r <= maxRounds; r++) {
+          const mapNameInp = tableWrap.querySelector(`[data-field-key="sb-mapname-${modeKey}-${t}-${r}"]`);
+          if (mapNameInp) {
+            mapNameInp.addEventListener("input", () => {
+              const curSb = getScoreboardData();
+              const entry = ensureScoreboardRoundEntry(curSb, modeKey, t, r);
+              entry.map_name = mapNameInp.value.trim();
+              queueItemPatch("sb_map_name", { mode: modeKey, t_idx: t, r_num: r, value: entry.map_name }, 120);
             });
+          }
 
-            const teamSum = totalHandicap - totalPenalty;
-            const summaryStr =
-              `인원 ${activeMembers}/${meta.max_members}명 · 합계 ${formatNumberDisplay(teamSum)} ` +
-              `(감점 ${formatNumberDisplay(totalPenalty)} / 핸디 ${formatNumberDisplay(totalHandicap)}) · 목표점수 ${formatNumberDisplay(totalPersonalTarget)}`;
-            summaryEl.textContent = summaryStr;
-
-            const tObj = ensureTeamObject(modeKey, t);
-            tObj.summary = summaryStr;
-            queueItemPatch("mode_team_summary", { mode: modeKey, t_idx: t, summary: summaryStr }, 180);
-          };
-
-          const syncMemberFieldToState = (fieldName, rawVal) => {
-            if (!fullEdit) return;
-            const mObj = ensureTeamMemberSlot(modeKey, t, s);
-            mObj.slot = s + 1;
-            if (fieldName === "name") {
-              mObj.name = String(rawVal || "").trim();
-            } else if (fieldName === "tier") {
-              mObj.tier = String(rawVal || "");
-            } else {
-              const numVal = parseDecimalInput(rawVal);
-              mObj[fieldName] = fieldName === "personal_target" ? Math.max(0, numVal) : numVal;
+          for (let s = 0; s < maxMembers; s++) {
+            const kInp = tableWrap.querySelector(`[data-field-key="sb-k-${modeKey}-${t}-${r}-${s}"]`);
+            if (kInp) {
+              kInp.addEventListener("input", () => {
+                const curSb = getScoreboardData();
+                const entry = ensureScoreboardRoundEntry(curSb, modeKey, t, r);
+                entry.kills[s] = kInp.value;
+                renderScoreboard(true);
+                queueItemPatch("sb_kill", { mode: modeKey, t_idx: t, r_num: r, s_idx: s, value: kInp.value }, 90);
+              });
             }
-            queueItemPatch("mode_member_field", {
-              mode: modeKey,
-              t_idx: t,
-              s_idx: s,
-              field: fieldName,
-              value: mObj[fieldName]
-            }, 140);
-          };
 
-          nameInp.addEventListener("input", () => {
-            if (!fullEdit) return;
-            const typedName = nameInp.value.trim();
-            const matchedTier = lookupAutoTier(typedName);
-            syncMemberFieldToState("name", typedName);
-            if (matchedTier) {
-              tierSelect.innerHTML = buildTierOptionsHtml(matchedTier);
-              tierSelect.value = matchedTier;
-              applyTierRuleToInputs(row, matchedTier, true);
-              syncMemberFieldToState("tier", matchedTier);
-              syncMemberFieldToState("penalty", penInp.value);
-              syncMemberFieldToState("personal_target", targetInp.value);
+            const dChk = tableWrap.querySelector(`[data-field-key="sb-d-${modeKey}-${t}-${r}-${s}"]`);
+            if (dChk) {
+              dChk.addEventListener("change", () => {
+                const curSb = getScoreboardData();
+                const entry = ensureScoreboardRoundEntry(curSb, modeKey, t, r);
+                entry.deaths[s] = dChk.checked;
+                renderScoreboard(true);
+                queueItemPatch("sb_death", { mode: modeKey, t_idx: t, r_num: r, s_idx: s, checked: dChk.checked }, 60);
+              });
             }
-            updateTeamSummary();
-          });
+          }
 
-          tierSelect.addEventListener("change", () => {
-            if (!fullEdit) return;
-            applyTierRuleToInputs(row, tierSelect.value, true);
-            syncMemberFieldToState("tier", tierSelect.value);
-            syncMemberFieldToState("penalty", penInp.value);
-            syncMemberFieldToState("personal_target", targetInp.value);
-            updateTeamSummary();
-          });
+          const bigChk = tableWrap.querySelector(`[data-field-key="sb-big-${modeKey}-${t}-${r}"]`);
+          if (bigChk) {
+            bigChk.addEventListener("change", () => {
+              const curSb = getScoreboardData();
+              const entry = ensureScoreboardRoundEntry(curSb, modeKey, t, r);
+              entry.big_map = bigChk.checked;
+              renderScoreboard(true);
+              queueItemPatch("sb_map", { mode: modeKey, t_idx: t, r_num: r, field: "big_map", checked: bigChk.checked }, 60);
+            });
+          }
 
-          penInp.addEventListener("input", () => {
-            if (!fullEdit) return;
-            syncMemberFieldToState("penalty", penInp.value);
-            updateTeamSummary();
-          });
-
-          hanInp.addEventListener("input", () => {
-            if (!fullEdit) return;
-            syncMemberFieldToState("handicap", hanInp.value);
-            updateTeamSummary();
-          });
-
-          targetInp.addEventListener("input", () => {
-            if (!fullEdit) return;
-            syncMemberFieldToState("personal_target", targetInp.value);
-            updateTeamSummary();
-          });
-
-          row.appendChild(slotLbl);
-          row.appendChild(nameInp);
-          row.appendChild(tierSelect);
-          row.appendChild(penLbl);
-          row.appendChild(penInp);
-          row.appendChild(hanLbl);
-          row.appendChild(hanInp);
-          row.appendChild(targetLbl);
-          row.appendChild(targetInp);
-
-          memberRows.push(row);
-          card.appendChild(row);
+          const smallChk = tableWrap.querySelector(`[data-field-key="sb-small-${modeKey}-${t}-${r}"]`);
+          if (smallChk) {
+            smallChk.addEventListener("change", () => {
+              const curSb = getScoreboardData();
+              const entry = ensureScoreboardRoundEntry(curSb, modeKey, t, r);
+              entry.small_map = smallChk.checked;
+              renderScoreboard(true);
+              queueItemPatch("sb_map", { mode: modeKey, t_idx: t, r_num: r, field: "small_map", checked: smallChk.checked }, 60);
+            });
+          }
         }
-
-        let initActive = 0;
-        let initPen = 0;
-        let initHan = 0;
-        let initPersonalTarget = 0;
-        memberRows.forEach(r => {
-          const mNameVal = (r.querySelector(".member-name")?.value || "").trim();
-          const tVal = r.querySelector('select[data-field="tier"]')?.value || "";
-          const pVal = parseDecimalInput(r.querySelector('[data-field="penalty"]')?.value);
-          const hVal = parseDecimalInput(r.querySelector('[data-field="handicap"]')?.value);
-          const ptVal = Math.max(0, parseDecimalInput(r.querySelector('[data-field="personal_target"]')?.value));
-          if (mNameVal || tVal) initActive += 1;
-          initPen += pVal;
-          initHan += hVal;
-          initPersonalTarget += ptVal;
-        });
-        summaryEl.textContent =
-          `인원 ${initActive}/${meta.max_members}명 · 합계 ${formatNumberDisplay(initHan - initPen)} ` +
-          `(감점 ${formatNumberDisplay(initPen)} / 핸디 ${formatNumberDisplay(initHan)}) · 목표점수 ${formatNumberDisplay(initPersonalTarget)}`;
-
-        container.appendChild(card);
       }
+
+      container.appendChild(shell);
 
       if (preserveFocus) {
         restoreFocusSnapshot(focusSnap);
       }
     }
 
-    function renderTierBoard(preserveFocus = false) {
+    function ensureScoreboardRoundEntry(sb, modeKey, tIdx, rNum) {
+      if (!sb.rounds_by_mode[modeKey]) sb.rounds_by_mode[modeKey] = {};
+      const tKey = `t${tIdx}`;
+      if (!sb.rounds_by_mode[modeKey][tKey]) sb.rounds_by_mode[modeKey][tKey] = {};
+      const rKey = `r${rNum}`;
+      if (!sb.rounds_by_mode[modeKey][tKey][rKey]) {
+        sb.rounds_by_mode[modeKey][tKey][rKey] = {
+          map_name: "",
+          kills: [],
+          deaths: [],
+          big_map: false,
+          small_map: false
+        };
+      }
+      const entry = sb.rounds_by_mode[modeKey][tKey][rKey];
+      if (!Array.isArray(entry.kills)) entry.kills = [];
+      if (!Array.isArray(entry.deaths)) entry.deaths = [];
+      entry.big_map = Boolean(entry.big_map);
+      entry.small_map = Boolean(entry.small_map);
+      return entry;
+    }
+
+    function resetSingleTeamScoreboard(modeKey, tIdx) {
+      if (!fullEdit) {
+        alert("점수판 개별 팀 초기화는 로그인 상태에서 가능합니다.");
+        return;
+      }
+      const mData = getModeData(modeKey);
+      const savedTeam = (mData.teams && mData.teams[tIdx]) || {};
+      const teamName = (savedTeam.name || "").trim() || `TEAM ${tIdx + 1}`;
+      if (!confirm(`${teamName}의 1~50라운드 점수판 기록을 초기화하시겠습니까?`)) return;
+
+      const sb = getScoreboardData();
+      if (!sb.rounds_by_mode[modeKey]) sb.rounds_by_mode[modeKey] = {};
+      sb.rounds_by_mode[modeKey][`t${tIdx}`] = {};
+      if (!isMefunCkChannel(currentChannel)) {
+        setTeamBulpanCount(sb, modeKey, tIdx, 0);
+      }
+
+      renderScoreboard(false);
+      queueItemPatch("sb_reset_team", { mode: modeKey, t_idx: tIdx }, 40);
+      const statusEl = document.getElementById("saveStatus");
+      if (statusEl) statusEl.textContent = `${teamName} 초기화 완료`;
+    }
+
+    function renderTiersView(preserveFocus = false) {
       const focusSnap = preserveFocus ? getFocusSnapshot() : null;
       const container = document.getElementById("mainContent");
       container.innerHTML = "";
-
       const board = getTierBoard();
-      const groups = Array.isArray(state.tier_groups) ? state.tier_groups : [];
 
       const groupsWrap = document.createElement("div");
       groupsWrap.className = "tier-groups-wrap";
 
-      groups.forEach(grp => {
-        const subTiers = Array.isArray(grp.tiers) ? grp.tiers : [];
+      (state.tier_groups || []).forEach(grp => {
+        const subTiers = grp.tiers || [];
         let groupTotalCount = 0;
         subTiers.forEach(t => {
           groupTotalCount += (board[t] || []).length;
@@ -6625,101 +6617,73 @@ HTML_PAGE = r"""<!DOCTYPE html>
         `;
         groupCard.appendChild(banner);
 
-        const colsWrap = document.createElement("div");
-        colsWrap.className = "subtier-cols " + (subTiers.length === 1 ? "cols-1" : "cols-4");
+        const colsContainer = document.createElement("div");
+        colsContainer.className = "subtier-cols " + (subTiers.length === 1 ? "cols-1" : "cols-4");
 
         subTiers.forEach(tier => {
           const players = board[tier] || [];
+          const addFieldKey = `tier-add-${tier}`;
+          const addInputVal = (focusSnap && focusSnap.fieldKey === addFieldKey) ? focusSnap.value : "";
+          const shortHeader = tier.startsWith(grp.group + " ")
+            ? tier.slice(grp.group.length + 1)
+            : tier;
+
           const col = document.createElement("div");
           col.className = "subtier-col";
 
-          const colHeader = document.createElement("div");
-          colHeader.className = "subtier-col-header";
-          colHeader.textContent = `${tier} (${players.length})`;
-          col.appendChild(colHeader);
+          const listHtml = players.map(name => `
+            <div class="vertical-member-item">
+              <span class="vertical-member-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+              ${fullEdit ? `<button type="button" class="chip-del" title="삭제" onclick="removeTierPlayer('${escapeAttr(tier)}', '${escapeAttr(name)}')">×</button>` : ""}
+            </div>
+          `).join("");
 
-          const vList = document.createElement("div");
-          vList.className = "subtier-vertical-list";
+          col.innerHTML = `
+            <div>
+              <div class="subtier-col-header">${escapeHtml(shortHeader)} (${players.length})</div>
+              <div class="subtier-vertical-list">${listHtml}</div>
+            </div>
+            <div class="subtier-add-box">
+              <input
+                type="text"
+                class="subtier-add-input"
+                data-field-key="${escapeAttr(addFieldKey)}"
+                placeholder="이름"
+                value="${escapeHtml(addInputVal)}"
+                ${fullEdit ? "" : "disabled"}
+              />
+              <button
+                type="button"
+                class="subtier-add-btn"
+                ${fullEdit ? "" : "disabled"}
+              >+</button>
+            </div>
+          `;
 
-          players.forEach(playerName => {
-            const item = document.createElement("div");
-            item.className = "vertical-member-item";
+          const inputEl = col.querySelector(".subtier-add-input");
+          const addBtn = col.querySelector(".subtier-add-btn");
+          const submitAdd = () => {
+            if (!fullEdit || !inputEl) return;
+            const val = inputEl.value.trim();
+            if (!val) return;
+            inputEl.value = "";
+            addTierPlayer(tier, val);
+          };
 
-            const nameSpan = document.createElement("span");
-            nameSpan.className = "vertical-member-name";
-            nameSpan.textContent = playerName;
-            nameSpan.title = playerName;
-            item.appendChild(nameSpan);
-
-            if (fullEdit) {
-              const delBtn = document.createElement("button");
-              delBtn.type = "button";
-              delBtn.className = "chip-del";
-              delBtn.textContent = "×";
-              delBtn.title = `${playerName} 삭제`;
-              delBtn.onclick = () => {
-                if (!fullEdit) return;
-                const currentBoard = getTierBoard();
-                currentBoard[tier] = (currentBoard[tier] || []).filter(n => n !== playerName);
-                renderTierBoard(false);
-                queueItemPatch("tier_remove_player", { tier, name: playerName }, 60);
-              };
-              item.appendChild(delBtn);
-            }
-
-            vList.appendChild(item);
-          });
-
-          col.appendChild(vList);
-
-          if (fullEdit) {
-            const addBox = document.createElement("div");
-            addBox.className = "subtier-add-box";
-
-            const addInput = document.createElement("input");
-            addInput.type = "text";
-            addInput.className = "subtier-add-input";
-            const addFieldKey = `tier-add-${tier}`;
-            addInput.dataset.fieldKey = addFieldKey;
-            addInput.placeholder = "이름";
-            addInput.value = (focusSnap && focusSnap.fieldKey === addFieldKey) ? focusSnap.value : "";
-
-            const addBtn = document.createElement("button");
-            addBtn.type = "button";
-            addBtn.className = "primary subtier-add-btn";
-            addBtn.textContent = "+";
-
-            const doAdd = () => {
-              if (!fullEdit) return;
-              const val = addInput.value.trim();
-              if (!val) return;
-              const currentBoard = getTierBoard();
-              Object.keys(currentBoard).forEach(tKey => {
-                currentBoard[tKey] = (currentBoard[tKey] || []).filter(n => n !== val);
-              });
-              currentBoard[tier].push(val);
-              addInput.value = "";
-              renderTierBoard(false);
-              queueItemPatch("tier_add_player", { tier, name: val }, 60);
-            };
-
-            addBtn.onclick = doAdd;
-            addInput.addEventListener("keydown", (e) => {
+          if (addBtn) addBtn.addEventListener("click", submitAdd);
+          if (inputEl) {
+            inputEl.addEventListener("keydown", (e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                doAdd();
+                submitAdd();
               }
             });
-
-            addBox.appendChild(addInput);
-            addBox.appendChild(addBtn);
-            col.appendChild(addBox);
           }
 
-          colsWrap.appendChild(col);
+          colsContainer.appendChild(col);
         });
 
-        groupCard.appendChild(colsWrap);
+        groupCard.appendChild(colsContainer);
         groupsWrap.appendChild(groupCard);
       });
 
@@ -6730,743 +6694,430 @@ HTML_PAGE = r"""<!DOCTYPE html>
       }
     }
 
-    function ensureRoundEntry(sb, modeKey, tIdx, rNum) {
-      const modeRounds = sb.rounds_by_mode[modeKey];
-      const tKey = `t${tIdx}`;
-      const rKey = `r${rNum}`;
-      if (!modeRounds[tKey] || typeof modeRounds[tKey] !== "object") {
-        modeRounds[tKey] = {};
-      }
-      if (!modeRounds[tKey][rKey] || typeof modeRounds[tKey][rKey] !== "object") {
-        modeRounds[tKey][rKey] = {
-          map_name: "",
-          kills: [],
-          deaths: [],
-          big_map: false,
-          small_map: false
-        };
-      }
-      const entry = modeRounds[tKey][rKey];
-      entry.map_name = String(entry.map_name || "");
-      if (!Array.isArray(entry.kills)) entry.kills = [];
-      if (!Array.isArray(entry.deaths)) entry.deaths = [];
-      entry.big_map = Boolean(entry.big_map);
-      entry.small_map = Boolean(entry.small_map);
-      return entry;
-    }
-
-    function computeTeamScoreboardSummary(sb, modeKey, tIdx, memberCount, teamMembersMeta = []) {
-      const maxRounds = state.max_rounds || 50;
-      const tKey = `t${tIdx}`;
-      const modeRounds = (sb.rounds_by_mode && sb.rounds_by_mode[modeKey] && sb.rounds_by_mode[modeKey][tKey]) || {};
-      const bigPts = sb.big_map_points ?? 8;
-      const smallPts = sb.small_map_points ?? 5;
-
-      let totalKills = 0;
-      let totalChickenPoints = 0;
-      let totalPenalty = 0;
-      let totalScore = 0;
-      const perMemberKills = Array.from({ length: memberCount }, () => 0);
-      const perMemberDeaths = Array.from({ length: memberCount }, () => 0);
-      const perMemberPenalty = Array.from({ length: memberCount }, () => 0);
-      const perMemberNet = Array.from({ length: memberCount }, () => 0);
-
-      for (let r = 1; r <= maxRounds; r++) {
-        const entry = modeRounds[`r${r}`] || {};
-        const killsArr = Array.isArray(entry.kills) ? entry.kills : [];
-        const deathsArr = Array.isArray(entry.deaths) ? entry.deaths : [];
-
-        let roundKills = 0;
-        let roundPenalty = 0;
-
-        for (let s = 0; s < memberCount; s++) {
-          const kVal = Math.max(0, parseInt(killsArr[s], 10) || 0);
-          const isDead = Boolean(deathsArr[s]);
-          const mMeta = teamMembersMeta[s] || { penalty: 0 };
-          const penUnit = Math.abs(parseFloat(mMeta.penalty) || 0);
-          const mPen = isDead ? penUnit : 0;
-
-          roundKills += kVal;
-          roundPenalty += mPen;
-          perMemberKills[s] += kVal;
-          if (isDead) perMemberDeaths[s] += 1;
-          perMemberPenalty[s] += mPen;
-          perMemberNet[s] += (kVal - mPen);
-        }
-
-        const isBig = Boolean(entry.big_map);
-        const isSmall = Boolean(entry.small_map);
-        const chickenPts = (isBig ? bigPts : 0) + (isSmall ? smallPts : 0);
-        const roundTotal = roundKills + chickenPts - roundPenalty;
-
-        totalKills += roundKills;
-        totalChickenPoints += chickenPts;
-        totalPenalty += roundPenalty;
-        totalScore += roundTotal;
-      }
-
-      const bulpanCnt = getTeamBulpanCount(sb, modeKey, tIdx);
-      const targetScore = getTeamTargetScore(sb, modeKey, tIdx);
-
-      return {
-        totalKills,
-        totalChickenPoints,
-        totalPenalty,
-        bulpanCnt,
-        totalScore,
-        targetScore,
-        perMemberKills,
-        perMemberDeaths,
-        perMemberPenalty,
-        perMemberNet
-      };
-    }
-
-    function buildSingleTeamBoardHtml(entry, allEntries, showTeamPct, showPersonalPct, chId) {
-      const accentColor = getTeamAccentColor(entry.tIdx);
-      const membersHtml = entry.membersMeta.map((m, idx) => {
-        const kCnt = entry.totals.perMemberKills[idx] || 0;
-        const netVal = entry.totals.perMemberNet[idx] || 0;
-        const pTarget = Math.max(0, parseFloat(m.personalTarget) || 0);
-        const personalPctStr = showPersonalPct
-          ? ` (${pTarget > 0 ? formatPctDisplay(netVal, pTarget) : "-"})`
-          : "";
-        return `
-          <div class="mefun-ck-member-row">
-            <span class="mefun-ck-member-name">${escapeHtml(m.name)}</span>
-            <span class="mefun-ck-member-score">${kCnt}킬${escapeHtml(personalPctStr)}</span>
-          </div>
-        `;
-      }).join("");
-
-      const ranked = [...allEntries].sort((a, b) => {
-        if (b.totals.totalScore !== a.totals.totalScore) {
-          return b.totals.totalScore - a.totals.totalScore;
-        }
-        return a.tIdx - b.tIdx;
+    function addTierPlayer(tier, playerName) {
+      if (!fullEdit) return;
+      const clean = (playerName || "").trim();
+      if (!clean) return;
+      const board = getTierBoard();
+      state.tiers.forEach(t => {
+        board[t] = (board[t] || []).filter(n => n !== clean);
       });
-
-      const medals = ["🥇", "🥈", "🥉"];
-      const rivalsHtml = ranked.map((rEntry, rIdx) => {
-        const isMine = rEntry.tIdx === entry.tIdx;
-        const rankBadge = medals[rIdx] || `${rIdx + 1}위`;
-        const rPct = showTeamPct
-          ? formatPctDisplay(rEntry.totals.totalScore, rEntry.totals.targetScore)
-          : "";
-        return `
-          <div class="mefun-ck-rival-row ${isMine ? "is-my-team" : ""}">
-            <span class="mefun-ck-rival-left">
-              <span class="mefun-ck-rank">${rankBadge}</span>
-              <span class="mefun-ck-rival-name">${escapeHtml(rEntry.teamName)}</span>
-            </span>
-            <span style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
-              <span class="mefun-ck-rival-score">${formatNumberDisplay(rEntry.totals.totalScore)}점</span>
-              ${showTeamPct ? `<span class="mefun-ck-rival-pct">${rPct}</span>` : ""}
-            </span>
-          </div>
-        `;
-      }).join("");
-
-      const myTeamPctStr = showTeamPct
-        ? formatPctDisplay(entry.totals.totalScore, entry.totals.targetScore)
-        : "";
-      const showBulpan = hasBulpanFeature(chId);
-
-      return `
-        <div class="mefun-ck-shell board-fixed-light" style="--team-accent-bg: ${accentColor};">
-          <div class="mefun-ck-grid">
-            <div class="mefun-ck-left">
-              <div class="mefun-ck-goal-top">
-                <div class="mefun-ck-small-lbl">목표점수</div>
-                <div class="mefun-ck-big-val">${formatNumberDisplay(entry.totals.targetScore)}</div>
-              </div>
-              <div class="mefun-ck-left-body">
-                <div class="mefun-ck-members">
-                  ${membersHtml}
-                </div>
-                <div class="mefun-ck-bonus-foot">
-                  <span>🍗+${formatNumberDisplay(entry.totals.totalChickenPoints)}</span>
-                  ${showBulpan ? `<span>🔥 ${entry.bulpanCnt}</span>` : ""}
-                </div>
-              </div>
-            </div>
-            <div class="mefun-ck-right">
-              <div class="mefun-ck-right-top">
-                <div class="mefun-ck-stat-cell">
-                  <div class="mefun-ck-small-lbl">현재점수</div>
-                  <div class="mefun-ck-big-val">${formatNumberDisplay(entry.totals.totalScore)}</div>
-                </div>
-                <div class="mefun-ck-stat-cell">
-                  <div class="mefun-ck-small-lbl">${showTeamPct ? "달성률" : "킬합계"}</div>
-                  <div class="mefun-ck-big-val">${showTeamPct ? myTeamPctStr : `${entry.totals.totalKills}킬`}</div>
-                </div>
-              </div>
-              <div class="mefun-ck-rivals">
-                ${rivalsHtml}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      if (!Array.isArray(board[tier])) board[tier] = [];
+      board[tier].push(clean);
+      renderTiersView(true);
+      queueItemPatch("tier_add_player", { tier, name: clean }, 40);
     }
 
-    function buildVsCompareBoardHtml(teamEntries, showTeamPct, showPersonalPct) {
-      const colsHtml = teamEntries.map(entry => {
-        const accentColor = getTeamAccentColor(entry.tIdx);
-        const membersHtml = entry.membersMeta.map((m, idx) => {
-          const kCnt = entry.totals.perMemberKills[idx] || 0;
-          const netVal = entry.totals.perMemberNet[idx] || 0;
-          const pTarget = Math.max(0, parseFloat(m.personalTarget) || 0);
-          const personalPctStr = showPersonalPct
-            ? ` (${pTarget > 0 ? formatPctDisplay(netVal, pTarget) : "-"})`
-            : "";
-          return `
-            <div class="vs-member-line">
-              ${escapeHtml(m.name)} <span class="vs-member-sub">${kCnt}킬${escapeHtml(personalPctStr)}</span>
-            </div>
-          `;
-        }).join("");
-
-        const pctHtml = showTeamPct
-          ? `<span>${formatPctDisplay(entry.totals.totalScore, entry.totals.targetScore)}</span>`
-          : "";
-
-        return `
-          <div class="vs-team-col" style="--team-accent-bg: ${accentColor};">
-            <div>
-              <div class="vs-col-header">${escapeHtml(entry.teamName)}</div>
-              <div class="vs-col-goal-sub" style="text-align:center; padding:3px 4px 0;">목표 ${formatNumberDisplay(entry.totals.targetScore)}</div>
-            </div>
-            <div class="vs-members-box">
-              ${membersHtml}
-            </div>
-            <div class="vs-foot-row">
-              <span>${formatNumberDisplay(entry.totals.totalScore)}점</span>
-              ${pctHtml}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <div class="vs-compare-shell board-fixed-light">
-          ${colsHtml}
-        </div>
-      `;
+    function removeTierPlayer(tier, playerName) {
+      if (!fullEdit) return;
+      const board = getTierBoard();
+      board[tier] = (board[tier] || []).filter(n => n !== playerName);
+      renderTiersView(true);
+      queueItemPatch("tier_remove_player", { tier, name: playerName }, 40);
     }
 
-    function renderScoreboard(preserveFocus = false) {
-      const focusSnap = preserveFocus ? getFocusSnapshot() : null;
+    function renderCompletedTeamsView(modeKey, meta, modeData) {
       const container = document.getElementById("mainContent");
-      container.innerHTML = "";
+      const maxMembers = meta.max_members || 4;
+      const teamCount = Math.max(2, Math.min(10, parseInt(modeData.team_count || 2, 10)));
+      const teams = Array.isArray(modeData.teams) ? modeData.teams : [];
+      const completedEntries = [];
 
-      const sb = getScoreboardData();
-      const activeMode = sb.active_team_mode;
-      const tMeta = getTeamModeMeta(activeMode);
-      const modeData = getModeData(activeMode);
-      const teamCount = modeData.team_count || 2;
-      const savedTeams = Array.isArray(modeData.teams) ? modeData.teams : [];
-      const memberCount = Math.max(1, tMeta.max_members || 1);
-      const maxRounds = state.max_rounds || 50;
-      const viewStyle = sb.view_style || "table";
-      const showTeamPct = sb.show_team_pct !== false;
-      const showPersonalPct = Boolean(sb.show_personal_pct);
-      const showBulpan = hasBulpanFeature(currentChannel);
-
-      const teamEntries = [];
       for (let t = 0; t < teamCount; t++) {
-        const st = savedTeams[t] || {};
-        const teamName = (st.name || "").trim() || `TEAM ${t + 1}`;
-        const sMembers = Array.isArray(st.members) ? st.members : [];
-        const membersMeta = [];
-        for (let s = 0; s < memberCount; s++) {
-          const sm = sMembers[s] || {};
-          const mName = (sm.name || "").trim() || `멤버${s + 1}`;
-          const mTier = mName ? (lookupAutoTier(mName) || sm.tier || "") : (sm.tier || "");
-          const tRule = getTierStatRule(mTier);
-          const penVal = (sm.penalty !== undefined && sm.penalty !== null && sm.penalty !== "")
-            ? (parseFloat(sm.penalty) || 0)
-            : (tRule ? Math.abs(tRule.penalty) : 0);
-          const pTargetVal = (sm.personal_target !== undefined && sm.personal_target !== null && sm.personal_target !== "")
-            ? Math.max(0, parseFloat(sm.personal_target) || 0)
-            : (tRule ? tRule.target : 0);
-
-          membersMeta.push({
-            name: mName,
-            penalty: penVal,
-            personalTarget: pTargetVal
+        const tObj = teams[t];
+        if (tObj && tObj.completed) {
+          const liveMetrics = calculateTeamRosterMetrics(modeKey, t, maxMembers);
+          const snap = (tObj.completed_summary && typeof tObj.completed_summary === "object")
+            ? tObj.completed_summary
+            : {
+                teamSum: liveMetrics.teamSum,
+                penalty: liveMetrics.penalty,
+                handicap: liveMetrics.handicap,
+                targetScore: liveMetrics.targetKillSum,
+                activeMembers: liveMetrics.activeMembers,
+                memberNames: liveMetrics.memberNames
+              };
+          completedEntries.push({
+            tIdx: t,
+            teamName: (tObj.name || "").trim() || `TEAM ${t + 1}`,
+            snap,
+            liveMetrics
           });
         }
-        const totals = computeTeamScoreboardSummary(sb, activeMode, t, memberCount, membersMeta);
-        const bulpanCnt = getTeamBulpanCount(sb, activeMode, t);
-        teamEntries.push({ tIdx: t, teamName, membersMeta, totals, bulpanCnt });
       }
 
-      if (viewStyle === "board") {
-        const boardSection = document.createElement("div");
-        boardSection.className = "sb-section-shell";
-        boardSection.style.gap = "12px";
-
-        const allBoardsWrap = document.createElement("div");
-        allBoardsWrap.style.display = "flex";
-        allBoardsWrap.style.flexWrap = "wrap";
-        allBoardsWrap.style.gap = "12px";
-        allBoardsWrap.style.alignItems = "flex-start";
-        allBoardsWrap.style.justifyContent = "flex-start";
-        allBoardsWrap.style.width = "100%";
-
-        teamEntries.forEach(entry => {
-          const singleWrap = document.createElement("div");
-          singleWrap.style.flex = "0 0 296px";
-          singleWrap.style.width = "296px";
-          singleWrap.innerHTML = buildSingleTeamBoardHtml(entry, teamEntries, showTeamPct, showPersonalPct, currentChannel);
-          allBoardsWrap.appendChild(singleWrap);
-        });
-
-        const vsCard = document.createElement("div");
-        vsCard.style.background = "transparent";
-        vsCard.style.border = "none";
-        vsCard.style.padding = "0";
-        vsCard.style.margin = "0";
-        vsCard.style.boxShadow = "none";
-        vsCard.style.width = "100%";
-        vsCard.style.overflowX = "auto";
-        vsCard.innerHTML = buildVsCompareBoardHtml(teamEntries, showTeamPct, showPersonalPct);
-
-        boardSection.appendChild(allBoardsWrap);
-        boardSection.appendChild(vsCard);
-        container.appendChild(boardSection);
+      if (!completedEntries.length) {
+        const emptyCard = document.createElement("div");
+        emptyCard.className = "card";
+        emptyCard.innerHTML = `<div class="info-text">아직 완료 처리된 팀이 없습니다. 팀 편성 탭에서 각 팀의 '완료' 버튼을 눌러 주세요.</div>`;
+        container.appendChild(emptyCard);
         return;
       }
 
-      const summaryGrid = document.createElement("div");
-      summaryGrid.className = "sb-summary-grid";
-      teamEntries.forEach(entry => {
-        const mini = document.createElement("div");
-        mini.className = "sb-mini-card";
-        const pctHtml = showTeamPct
-          ? `<span class="sb-mini-pct-pill">${formatPctDisplay(entry.totals.totalScore, entry.totals.targetScore)}</span>`
-          : "";
-        mini.innerHTML = `
-          <span class="sb-mini-name">${escapeHtml(entry.teamName)}</span>
-          <span class="sb-mini-right">
-            <span class="sb-mini-score">${formatNumberDisplay(entry.totals.totalScore)}점</span>
-            ${pctHtml}
-          </span>
-        `;
-        summaryGrid.appendChild(mini);
-      });
-      container.appendChild(summaryGrid);
+      completedEntries.forEach(entry => {
+        const { tIdx, teamName, snap } = entry;
+        const card = document.createElement("div");
+        card.className = "card is-completed-team";
 
-      const sectionShell = document.createElement("div");
-      sectionShell.className = "sb-section-shell";
+        const membersHtml = [];
+        for (let s = 0; s < maxMembers; s++) {
+          const sm = (teams[tIdx] && Array.isArray(teams[tIdx].members) && teams[tIdx].members[s]) || {};
+          const mName = String(sm.name || "").trim() || `멤버 ${s + 1}`;
+          const tierVal = mName ? (lookupAutoTier(mName) || sm.tier || "-") : (sm.tier || "-");
+          const rule = getTierStatRule(tierVal);
+          const penVal = (sm.penalty !== undefined && sm.penalty !== null && String(sm.penalty).trim() !== "")
+            ? (parseFloat(sm.penalty) || 0)
+            : (rule ? rule.penalty : 0);
+          const hanVal = parseFloat(sm.handicap) || 0;
+          const ptVal = (sm.personal_target !== undefined && sm.personal_target !== null && String(sm.personal_target).trim() !== "")
+            ? Math.max(0, parseFloat(sm.personal_target) || 0)
+            : (rule ? rule.target : 0);
 
-      teamEntries.forEach(entry => {
-        const tIdx = entry.tIdx;
-        const membersMeta = entry.membersMeta;
+          membersHtml.push(`
+            <div class="member-row">
+              <span class="slot-label">#${s + 1}</span>
+              <span style="font-weight:700; min-width:120px;">${escapeHtml(mName)}</span>
+              <span class="info-text">티어: <strong>${escapeHtml(tierVal)}</strong></span>
+              <span class="info-text">감점: <strong>${formatNumberDisplay(penVal)}</strong></span>
+              <span class="info-text">핸디: <strong>${formatNumberDisplay(hanVal)}</strong></span>
+              <span class="info-text">개인목표: <strong>${formatNumberDisplay(ptVal)}</strong></span>
+            </div>
+          `);
+        }
 
-        const teamRow = document.createElement("div");
-        teamRow.className = "sb-team-row";
-
-        const teamCard = document.createElement("div");
-        teamCard.className = "sb-team-card";
-
-        const topBar = document.createElement("div");
-        topBar.className = "sb-team-top";
-
-        const targetFieldKey = `sb-team-target-${currentChannel}-${activeMode}-${tIdx}`;
-        const targetVal = (focusSnap && focusSnap.fieldKey === targetFieldKey)
-          ? focusSnap.value
-          : entry.totals.targetScore;
-
-        const bulpanFieldKey = `sb-team-bulpan-${currentChannel}-${activeMode}-${tIdx}`;
-        const bulpanVal = (focusSnap && focusSnap.fieldKey === bulpanFieldKey)
-          ? focusSnap.value
-          : entry.bulpanCnt;
-
-        const bulpanControlHtml = showBulpan
-          ? `
-              <label class="team-target-inline" for="sbBulpanInput-${activeMode}-${tIdx}">
-                <span>🔥 불판</span>
-                <input
-                  type="number"
-                  id="sbBulpanInput-${activeMode}-${tIdx}"
-                  class="bulpan-input"
-                  data-field-key="${bulpanFieldKey}"
-                  data-sb-bulpan="1"
-                  data-mode="${activeMode}"
-                  data-t-idx="${tIdx}"
-                  min="0"
-                  max="9999"
-                  step="1"
-                  value="${escapeHtml(bulpanVal)}"
-                />
-              </label>
-            `
-          : "";
-
-        topBar.innerHTML = `
-          <div class="sb-team-title-wrap">
-            <span class="sb-team-title">${escapeHtml(entry.teamName)}</span>
-            <label class="team-target-inline" for="sbTargetInput-${activeMode}-${tIdx}">
-              <span>목표점수</span>
-              <input
-                type="number"
-                id="sbTargetInput-${activeMode}-${tIdx}"
-                class="target-input"
-                data-field-key="${targetFieldKey}"
-                data-sb-target="1"
-                data-mode="${activeMode}"
-                data-t-idx="${tIdx}"
-                min="1"
-                max="999999"
-                step="1"
-                value="${escapeHtml(targetVal)}"
-              />
-            </label>
-            ${bulpanControlHtml}
-            <button type="button" class="danger mini-reset-btn" onclick="resetSingleTeamScoreboard('${activeMode}', ${tIdx})" ${fullEdit ? "" : "disabled"}>초기화</button>
+        card.innerHTML = `
+          <div class="team-header">
+            <div class="team-title-group">
+              <span class="team-badge">${escapeHtml(teamName)}</span>
+              <span class="done-pill">완료됨</span>
+            </div>
+            <div class="team-right">
+              <span class="summary-text">합계 ${formatNumberDisplay(snap.teamSum ?? 0)} (감점 ${formatNumberDisplay(snap.penalty ?? 0)} / 핸디 ${formatNumberDisplay(snap.handicap ?? 0)})</span>
+              <button
+                type="button"
+                class="complete-btn is-done"
+                onclick="toggleTeamComplete('${modeKey}', ${tIdx})"
+                ${fullEdit ? "" : "disabled"}
+              >완료 취소</button>
+            </div>
           </div>
-          <div class="sb-team-totals" id="sbTeamTotals-${activeMode}-${tIdx}"></div>
+          <div>${membersHtml.join("")}</div>
+          <div class="completed-stat-bar">
+            <div class="completed-stat-chip">총합 <span>${formatNumberDisplay(snap.teamSum ?? 0)}</span></div>
+            <div class="completed-stat-chip">감점 합계 <span>${formatNumberDisplay(snap.penalty ?? 0)}</span></div>
+            <div class="completed-stat-chip">핸디 합계 <span>${formatNumberDisplay(snap.handicap ?? 0)}</span></div>
+            <div class="completed-stat-chip">팀 합산 목표점수 <span>${formatNumberDisplay(snap.targetScore ?? 0)}</span></div>
+          </div>
         `;
-        teamCard.appendChild(topBar);
 
-        const tableWrap = document.createElement("div");
-        tableWrap.className = "sb-table-wrap";
-
-        const table = document.createElement("table");
-        table.className = "sb-table";
-
-        const thead = document.createElement("thead");
-        let headHtml = `<tr><th class="round-col">R</th><th class="map-col">맵</th>`;
-        membersMeta.forEach(m => {
-          const penLabel = m.penalty > 0 ? ` <span class="pen-tag">(-${formatNumberDisplay(m.penalty)})</span>` : "";
-          headHtml += `<th>${escapeHtml(m.name)}${penLabel} 킬</th><th>사망</th>`;
-        });
-        headHtml += `<th>맵</th><th>합계</th></tr>`;
-        thead.innerHTML = headHtml;
-        table.appendChild(thead);
-
-        const tbody = document.createElement("tbody");
-        const modeRounds = sb.rounds_by_mode[activeMode];
-        const tKey = `t${tIdx}`;
-
-        for (let r = 1; r <= maxRounds; r++) {
-          const rKey = `r${r}`;
-          const rawEntry = (modeRounds[tKey] && modeRounds[tKey][rKey]) || {};
-          const killsArr = Array.isArray(rawEntry.kills) ? rawEntry.kills : [];
-          const deathsArr = Array.isArray(rawEntry.deaths) ? rawEntry.deaths : [];
-          const isBig = Boolean(rawEntry.big_map);
-          const isSmall = Boolean(rawEntry.small_map);
-
-          let rowHtml = `<tr><td class="round-col">${r}</td>`;
-
-          const mapNameKey = `sb-mapname-${currentChannel}-${activeMode}-${tIdx}-${r}`;
-          const mapNameVal = (focusSnap && focusSnap.fieldKey === mapNameKey)
-            ? focusSnap.value
-            : String(rawEntry.map_name || "");
-          rowHtml += `
-            <td class="map-col">
-              <input
-                type="text"
-                class="map-name-input"
-                data-field-key="${mapNameKey}"
-                data-sb-mapname="1"
-                data-mode="${activeMode}"
-                data-t-idx="${tIdx}"
-                data-r-num="${r}"
-                value="${escapeHtml(mapNameVal)}"
-                placeholder="맵"
-              />
-            </td>
-          `;
-
-          for (let s = 0; s < memberCount; s++) {
-            const killFieldKey = `sb-kill-${currentChannel}-${activeMode}-${tIdx}-${r}-${s}`;
-            const rawK = killsArr[s];
-            const kDisplay = (focusSnap && focusSnap.fieldKey === killFieldKey)
-              ? focusSnap.value
-              : ((rawK === 0 || rawK === "0") ? "0" : (rawK ?? ""));
-            const checkedAttr = deathsArr[s] ? "checked" : "";
-
-            rowHtml += `
-              <td>
-                <input
-                  type="number"
-                  min="0"
-                  max="999"
-                  class="kill-input"
-                  data-field-key="${killFieldKey}"
-                  data-sb-kill="1"
-                  data-mode="${activeMode}"
-                  data-t-idx="${tIdx}"
-                  data-r-num="${r}"
-                  data-s-idx="${s}"
-                  value="${escapeHtml(kDisplay)}"
-                />
-              </td>
-              <td>
-                <span class="death-cell-wrap">
-                  <input
-                    type="checkbox"
-                    class="death-chk"
-                    data-sb-death="1"
-                    data-mode="${activeMode}"
-                    data-t-idx="${tIdx}"
-                    data-r-num="${r}"
-                    data-s-idx="${s}"
-                    ${checkedAttr}
-                  />
-                </span>
-              </td>
-            `;
-          }
-
-          rowHtml += `
-            <td>
-              <span class="map-chk-group">
-                <label class="map-chk-label" title="큰맵 치킨 (+${sb.big_map_points ?? 8})">
-                  <input
-                    type="checkbox"
-                    class="map-chk"
-                    data-sb-map="1"
-                    data-field="big_map"
-                    data-mode="${activeMode}"
-                    data-t-idx="${tIdx}"
-                    data-r-num="${r}"
-                    ${isBig ? "checked" : ""}
-                  />큰
-                </label>
-                <label class="map-chk-label" title="작은맵 치킨 (+${sb.small_map_points ?? 5})">
-                  <input
-                    type="checkbox"
-                    class="map-chk"
-                    data-sb-map="1"
-                    data-field="small_map"
-                    data-mode="${activeMode}"
-                    data-t-idx="${tIdx}"
-                    data-r-num="${r}"
-                    ${isSmall ? "checked" : ""}
-                  />작
-                </label>
-              </span>
-            </td>
-            <td class="round-sum-cell" id="sbRoundSum-${activeMode}-${tIdx}-${r}">0</td>
-          </tr>`;
-
-          tbody.insertAdjacentHTML("beforeend", rowHtml);
-        }
-
-        table.appendChild(tbody);
-        tableWrap.appendChild(table);
-        teamCard.appendChild(tableWrap);
-
-        const boardSide = document.createElement("div");
-        boardSide.className = "sb-team-board-side";
-        boardSide.id = `sbSideBoard-${activeMode}-${tIdx}`;
-        boardSide.innerHTML = buildSingleTeamBoardHtml(entry, teamEntries, showTeamPct, showPersonalPct, currentChannel);
-
-        teamRow.appendChild(teamCard);
-        teamRow.appendChild(boardSide);
-        sectionShell.appendChild(teamRow);
+        container.appendChild(card);
       });
+    }
 
-      container.appendChild(sectionShell);
+    function renderTeamMode(preserveFocus = false) {
+      const focusSnap = preserveFocus ? getFocusSnapshot() : null;
+      const modeKey = currentMode;
+      const meta = getModeMeta(modeKey);
+      const modeData = getModeData(modeKey);
+      const maxMembers = meta.max_members;
+      const teamCount = Math.max(2, Math.min(10, parseInt(modeData.team_count || 2, 10)));
+      const container = document.getElementById("mainContent");
+      container.innerHTML = "";
 
-      const refreshTeamTotalsDom = (targetTIdx) => {
-        const curSb = getScoreboardData();
-        const curEntry = teamEntries[targetTIdx];
-        if (!curEntry) return;
-        const mMeta = curEntry.membersMeta;
-        const tKey = `t${targetTIdx}`;
-        const modeRounds = curSb.rounds_by_mode[activeMode] || {};
-        const tRounds = modeRounds[tKey] || {};
-        const bigPts = curSb.big_map_points ?? 8;
-        const smallPts = curSb.small_map_points ?? 5;
-
-        let totalKills = 0;
-        let totalChicken = 0;
-        let totalPenalty = 0;
-        let totalScore = 0;
-        const perMemberKills = Array.from({ length: memberCount }, () => 0);
-        const perMemberNet = Array.from({ length: memberCount }, () => 0);
-
-        for (let r = 1; r <= maxRounds; r++) {
-          const rEntry = tRounds[`r${r}`] || {};
-          const killsArr = Array.isArray(rEntry.kills) ? rEntry.kills : [];
-          const deathsArr = Array.isArray(rEntry.deaths) ? rEntry.deaths : [];
-
-          let rKills = 0;
-          let rPen = 0;
-          for (let s = 0; s < memberCount; s++) {
-            const kVal = Math.max(0, parseInt(killsArr[s], 10) || 0);
-            const isDead = Boolean(deathsArr[s]);
-            const penUnit = Math.abs(parseFloat(mMeta[s]?.penalty) || 0);
-            const mPen = isDead ? penUnit : 0;
-            rKills += kVal;
-            rPen += mPen;
-            perMemberKills[s] += kVal;
-            perMemberNet[s] += (kVal - mPen);
-          }
-
-          const cPts = (rEntry.big_map ? bigPts : 0) + (rEntry.small_map ? smallPts : 0);
-          const rSum = rKills + cPts - rPen;
-
-          totalKills += rKills;
-          totalChicken += cPts;
-          totalPenalty += rPen;
-          totalScore += rSum;
-
-          const sumCell = document.getElementById(`sbRoundSum-${activeMode}-${targetTIdx}-${r}`);
-          if (sumCell) sumCell.textContent = formatNumberDisplay(rSum);
-        }
-
-        const bulpanCnt = getTeamBulpanCount(curSb, activeMode, targetTIdx);
-        const targetScore = getTeamTargetScore(curSb, activeMode, targetTIdx);
-        const pctSpanHtml = curSb.show_team_pct !== false
-          ? `<span class="sb-pct-pill">달성률 ${formatPctDisplay(totalScore, targetScore)}</span>`
-          : "";
-        const bulpanSpanHtml = hasBulpanFeature(currentChannel)
-          ? `<span>🔥 ${bulpanCnt}</span>`
-          : "";
-
-        const totalsEl = document.getElementById(`sbTeamTotals-${activeMode}-${targetTIdx}`);
-        if (totalsEl) {
-          totalsEl.innerHTML = `
-            <span>킬 ${totalKills}</span>
-            <span>치킨 +${formatNumberDisplay(totalChicken)}</span>
-            <span>감점 -${formatNumberDisplay(totalPenalty)}</span>
-            ${bulpanSpanHtml}
-            <span>총점 ${formatNumberDisplay(totalScore)}점</span>
-            ${pctSpanHtml}
-          `;
-        }
-
-        curEntry.totals = {
-          totalKills,
-          totalChickenPoints: totalChicken,
-          totalPenalty,
-          bulpanCnt,
-          totalScore,
-          targetScore,
-          perMemberKills,
-          perMemberNet
-        };
-        curEntry.bulpanCnt = bulpanCnt;
-
-        const sideBoardEl = document.getElementById(`sbSideBoard-${activeMode}-${targetTIdx}`);
-        if (sideBoardEl) {
-          sideBoardEl.innerHTML = buildSingleTeamBoardHtml(
-            curEntry,
-            teamEntries,
-            curSb.show_team_pct !== false,
-            Boolean(curSb.show_personal_pct),
-            currentChannel
-          );
-        }
-      };
-
-      for (let t = 0; t < teamCount; t++) {
-        refreshTeamTotalsDom(t);
+      if (teamModeSubTab === "completed") {
+        renderCompletedTeamsView(modeKey, meta, modeData);
+        if (preserveFocus) restoreFocusSnapshot(focusSnap);
+        return;
       }
 
-      container.querySelectorAll('input[data-sb-target="1"]').forEach(inp => {
-        inp.addEventListener("input", () => {
-          const tIdx = parseInt(inp.dataset.tIdx, 10);
-          const curSb = getScoreboardData();
-          const appliedVal = setTeamTargetScore(curSb, activeMode, tIdx, inp.value);
-          refreshTeamTotalsDom(tIdx);
-          queueItemPatch("sb_team_target", { mode: activeMode, t_idx: tIdx, value: appliedVal }, 100);
-        });
-      });
+      if (!Array.isArray(modeData.teams)) modeData.teams = [];
 
-      container.querySelectorAll('input[data-sb-bulpan="1"]').forEach(inp => {
-        inp.addEventListener("input", () => {
-          const tIdx = parseInt(inp.dataset.tIdx, 10);
-          const curSb = getScoreboardData();
-          const appliedVal = setTeamBulpanCount(curSb, activeMode, tIdx, inp.value);
-          refreshTeamTotalsDom(tIdx);
-          queueItemPatch("sb_team_bulpan", { mode: activeMode, t_idx: tIdx, value: appliedVal }, 100);
-        });
-      });
+      for (let t = 0; t < teamCount; t++) {
+        if (!modeData.teams[t]) {
+          modeData.teams[t] = {
+            name: `TEAM ${t + 1}`,
+            summary: "",
+            completed: false,
+            completed_summary: null,
+            members: []
+          };
+        }
+        const teamObj = modeData.teams[t];
+        const isCompleted = Boolean(teamObj.completed);
+        if (!Array.isArray(teamObj.members)) teamObj.members = [];
 
-      container.querySelectorAll('input[data-sb-mapname="1"]').forEach(inp => {
-        inp.addEventListener("input", () => {
-          const tIdx = parseInt(inp.dataset.tIdx, 10);
-          const rNum = parseInt(inp.dataset.rNum, 10);
-          const cleanMap = String(inp.value || "").trim();
-          const curSb = getScoreboardData();
-          const entry = ensureRoundEntry(curSb, activeMode, tIdx, rNum);
-          entry.map_name = cleanMap;
-          queueItemPatch("sb_map_name", { mode: activeMode, t_idx: tIdx, r_num: rNum, value: cleanMap }, 120);
-        });
-      });
+        const tNameFieldKey = `tname-${modeKey}-${t}`;
+        const tNameVal = (focusSnap && focusSnap.fieldKey === tNameFieldKey)
+          ? focusSnap.value
+          : ((teamObj.name || "").trim() || `TEAM ${t + 1}`);
 
-      container.querySelectorAll('input[data-sb-kill="1"]').forEach(inp => {
-        inp.addEventListener("input", () => {
-          const tIdx = parseInt(inp.dataset.tIdx, 10);
-          const rNum = parseInt(inp.dataset.rNum, 10);
-          const sIdx = parseInt(inp.dataset.sIdx, 10);
-          const rawStr = String(inp.value ?? "").trim();
-          const parsedVal = rawStr === "" ? "" : Math.max(0, parseInt(rawStr, 10) || 0);
-          const curSb = getScoreboardData();
-          const entry = ensureRoundEntry(curSb, activeMode, tIdx, rNum);
-          entry.kills[sIdx] = parsedVal;
-          refreshTeamTotalsDom(tIdx);
-          queueItemPatch("sb_kill", { mode: activeMode, t_idx: tIdx, r_num: rNum, s_idx: sIdx, value: parsedVal }, 80);
-        });
-      });
+        const card = document.createElement("div");
+        card.className = "card" + (isCompleted ? " is-completed-team" : "");
 
-      container.querySelectorAll('input[data-sb-death="1"]').forEach(chk => {
-        chk.addEventListener("change", () => {
-          const tIdx = parseInt(chk.dataset.tIdx, 10);
-          const rNum = parseInt(chk.dataset.rNum, 10);
-          const sIdx = parseInt(chk.dataset.sIdx, 10);
-          const curSb = getScoreboardData();
-          const entry = ensureRoundEntry(curSb, activeMode, tIdx, rNum);
-          entry.deaths[sIdx] = chk.checked;
-          refreshTeamTotalsDom(tIdx);
-          queueItemPatch("sb_death", { mode: activeMode, t_idx: tIdx, r_num: rNum, s_idx: sIdx, checked: chk.checked }, 50);
-        });
-      });
+        const header = document.createElement("div");
+        header.className = "team-header";
+        header.innerHTML = `
+          <div class="team-title-group">
+            <span class="team-badge">${t + 1}팀</span>
+            <input
+              type="text"
+              data-field-key="${tNameFieldKey}"
+              value="${escapeHtml(tNameVal)}"
+              placeholder="TEAM ${t + 1}"
+              style="width:140px; font-weight:700;"
+              ${fullEdit ? "" : "disabled"}
+            />
+            ${isCompleted ? `<span class="done-pill">완료됨</span>` : ""}
+          </div>
+          <div class="team-right">
+            <span class="summary-text" id="summary-${modeKey}-${t}"></span>
+            <button
+              type="button"
+              class="complete-btn ${isCompleted ? "is-done" : ""}"
+              onclick="toggleTeamComplete('${modeKey}', ${t})"
+              ${fullEdit ? "" : "disabled"}
+            >${isCompleted ? "완료됨 (취소)" : "완료"}</button>
+          </div>
+        `;
+        card.appendChild(header);
 
-      container.querySelectorAll('input[data-sb-map="1"]').forEach(chk => {
-        chk.addEventListener("change", () => {
-          const tIdx = parseInt(chk.dataset.tIdx, 10);
-          const rNum = parseInt(chk.dataset.rNum, 10);
-          const field = chk.dataset.field;
-          const curSb = getScoreboardData();
-          const entry = ensureRoundEntry(curSb, activeMode, tIdx, rNum);
-          entry[field] = chk.checked;
-          refreshTeamTotalsDom(tIdx);
-          queueItemPatch("sb_map", { mode: activeMode, t_idx: tIdx, r_num: rNum, field, checked: chk.checked }, 50);
-        });
-      });
+        const tNameInput = header.querySelector("input");
+        if (tNameInput && fullEdit) {
+          tNameInput.addEventListener("input", () => {
+            const cleanName = tNameInput.value.trim() || `TEAM ${t + 1}`;
+            ensureTeamObject(modeKey, t).name = cleanName;
+            queueItemPatch("mode_team_name", { mode: modeKey, t_idx: t, name: cleanName }, 120);
+          });
+        }
+
+        for (let s = 0; s < maxMembers; s++) {
+          const m = ensureTeamMemberSlot(modeKey, t, s);
+          const nameFieldKey = `m-name-${modeKey}-${t}-${s}`;
+          const tierFieldKey = `m-tier-${modeKey}-${t}-${s}`;
+          const penFieldKey = `m-pen-${modeKey}-${t}-${s}`;
+          const hanFieldKey = `m-han-${modeKey}-${t}-${s}`;
+          const ptFieldKey = `m-pt-${modeKey}-${t}-${s}`;
+
+          const currentNameVal = (focusSnap && focusSnap.fieldKey === nameFieldKey)
+            ? focusSnap.value
+            : (m.name || "");
+          const autoTier = lookupAutoTier(currentNameVal);
+          const currentTierVal = (focusSnap && focusSnap.fieldKey === tierFieldKey)
+            ? focusSnap.value
+            : (autoTier || m.tier || "");
+          const rule = getTierStatRule(currentTierVal);
+
+          const currentPenVal = (focusSnap && focusSnap.fieldKey === penFieldKey)
+            ? focusSnap.value
+            : (m.penalty !== undefined && m.penalty !== null && String(m.penalty).trim() !== ""
+                ? String(m.penalty)
+                : (rule ? String(rule.penalty) : "0"));
+
+          const currentHanVal = (focusSnap && focusSnap.fieldKey === hanFieldKey)
+            ? focusSnap.value
+            : String(m.handicap ?? 0);
+
+          const currentPtVal = (focusSnap && focusSnap.fieldKey === ptFieldKey)
+            ? focusSnap.value
+            : (m.personal_target !== undefined && m.personal_target !== null && String(m.personal_target).trim() !== ""
+                ? String(m.personal_target)
+                : (rule ? String(rule.target) : "0"));
+
+          const row = document.createElement("div");
+          row.className = "member-row";
+          row.innerHTML = `
+            <span class="slot-label">#${s + 1}</span>
+            <input
+              type="text"
+              class="member-name"
+              data-field-key="${nameFieldKey}"
+              placeholder="멤버 ${s + 1} 이름"
+              value="${escapeHtml(currentNameVal)}"
+              ${fullEdit ? "" : "disabled"}
+            />
+            <span class="field-label">티어</span>
+            <select data-field-key="${tierFieldKey}" ${fullEdit ? "" : "disabled"}>
+              <option value="">선택</option>
+              ${state.tiers.map(tier => `<option value="${escapeHtml(tier)}" ${currentTierVal === tier ? "selected" : ""}>${escapeHtml(tier)}</option>`).join("")}
+            </select>
+            <span class="field-label">감점</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              class="stat-num-input"
+              data-field-key="${penFieldKey}"
+              value="${escapeHtml(currentPenVal)}"
+              ${fullEdit ? "" : "disabled"}
+            />
+            <span class="field-label">핸디</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              class="stat-num-input"
+              data-field-key="${hanFieldKey}"
+              value="${escapeHtml(currentHanVal)}"
+              ${fullEdit ? "" : "disabled"}
+            />
+            <span class="field-label">개인목표</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              class="stat-num-input"
+              data-field-key="${ptFieldKey}"
+              value="${escapeHtml(currentPtVal)}"
+              ${fullEdit ? "" : "disabled"}
+            />
+          `;
+
+          const nameInput = row.querySelector(`[data-field-key="${nameFieldKey}"]`);
+          const tierSelect = row.querySelector(`[data-field-key="${tierFieldKey}"]`);
+          const penInput = row.querySelector(`[data-field-key="${penFieldKey}"]`);
+          const hanInput = row.querySelector(`[data-field-key="${hanFieldKey}"]`);
+          const ptInput = row.querySelector(`[data-field-key="${ptFieldKey}"]`);
+
+          if (nameInput && fullEdit) {
+            nameInput.addEventListener("input", () => {
+              const slotObj = ensureTeamMemberSlot(modeKey, t, s);
+              const typedName = nameInput.value;
+              slotObj.name = typedName.trim();
+              queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "name", value: slotObj.name }, 120);
+
+              const matchedTier = lookupAutoTier(typedName);
+              if (matchedTier) {
+                slotObj.tier = matchedTier;
+                if (tierSelect) tierSelect.value = matchedTier;
+                queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "tier", value: matchedTier }, 120);
+
+                const tierRule = getTierStatRule(matchedTier);
+                if (tierRule) {
+                  slotObj.penalty = tierRule.penalty;
+                  slotObj.personal_target = tierRule.target;
+                  if (penInput) penInput.value = String(tierRule.penalty);
+                  if (ptInput) ptInput.value = String(tierRule.target);
+                  queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "penalty", value: tierRule.penalty }, 120);
+                  queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "personal_target", value: tierRule.target }, 120);
+                }
+              }
+              recalcTeamSummary(modeKey, t, maxMembers);
+            });
+          }
+
+          if (tierSelect && fullEdit) {
+            tierSelect.addEventListener("change", () => {
+              const slotObj = ensureTeamMemberSlot(modeKey, t, s);
+              slotObj.tier = tierSelect.value;
+              queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "tier", value: slotObj.tier }, 80);
+
+              const tierRule = getTierStatRule(tierSelect.value);
+              if (tierRule) {
+                slotObj.penalty = tierRule.penalty;
+                slotObj.personal_target = tierRule.target;
+                if (penInput) penInput.value = String(tierRule.penalty);
+                if (ptInput) ptInput.value = String(tierRule.target);
+                queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "penalty", value: tierRule.penalty }, 80);
+                queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "personal_target", value: tierRule.target }, 80);
+              }
+              recalcTeamSummary(modeKey, t, maxMembers);
+            });
+          }
+
+          if (penInput && fullEdit) {
+            penInput.addEventListener("input", () => {
+              const slotObj = ensureTeamMemberSlot(modeKey, t, s);
+              const val = parseDecimalInput(penInput.value);
+              slotObj.penalty = val;
+              recalcTeamSummary(modeKey, t, maxMembers);
+              queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "penalty", value: val }, 120);
+            });
+          }
+
+          if (hanInput && fullEdit) {
+            hanInput.addEventListener("input", () => {
+              const slotObj = ensureTeamMemberSlot(modeKey, t, s);
+              const val = parseDecimalInput(hanInput.value);
+              slotObj.handicap = val;
+              recalcTeamSummary(modeKey, t, maxMembers);
+              queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "handicap", value: val }, 120);
+            });
+          }
+
+          if (ptInput && fullEdit) {
+            ptInput.addEventListener("input", () => {
+              const slotObj = ensureTeamMemberSlot(modeKey, t, s);
+              const val = Math.max(0, parseDecimalInput(ptInput.value));
+              slotObj.personal_target = val;
+              recalcTeamSummary(modeKey, t, maxMembers);
+              queueItemPatch("mode_member_field", { mode: modeKey, t_idx: t, s_idx: s, field: "personal_target", value: val }, 120);
+            });
+          }
+
+          card.appendChild(row);
+        }
+
+        container.appendChild(card);
+        recalcTeamSummary(modeKey, t, maxMembers);
+      }
 
       if (preserveFocus) {
         restoreFocusSnapshot(focusSnap);
       }
     }
 
-    async function resetSingleTeamScoreboard(modeKey, tIdx) {
-      if (!fullEdit) return;
-      const teamName = (getModeData(modeKey).teams?.[tIdx]?.name || "").trim() || `TEAM ${tIdx + 1}`;
-      if (!confirm(`[${teamName}] 팀의 점수판 기록을 초기화하시겠습니까?`)) return;
+    function recalcTeamSummary(modeKey, tIdx, maxMembers) {
+      const mData = getModeData(modeKey);
+      const savedTeam = (mData.teams && mData.teams[tIdx]) || {};
+      const savedMembers = Array.isArray(savedTeam.members) ? savedTeam.members : [];
+      let totalPenalty = 0;
+      let totalHandicap = 0;
+      let totalPersonalTarget = 0;
 
-      const sb = getScoreboardData();
-      if (sb.rounds_by_mode && sb.rounds_by_mode[modeKey]) {
-        sb.rounds_by_mode[modeKey][`t${tIdx}`] = {};
+      for (let s = 0; s < maxMembers; s++) {
+        const sm = savedMembers[s] || {};
+        const mName = String(sm.name || "").trim();
+        const tierVal = mName ? (lookupAutoTier(mName) || sm.tier || "") : (sm.tier || "");
+        const rule = getTierStatRule(tierVal);
+        const pen = (sm.penalty !== undefined && sm.penalty !== null && String(sm.penalty).trim() !== "")
+          ? (parseFloat(sm.penalty) || 0)
+          : (rule ? rule.penalty : 0);
+        const han = parseFloat(sm.handicap) || 0;
+        const pt = (sm.personal_target !== undefined && sm.personal_target !== null && String(sm.personal_target).trim() !== "")
+          ? Math.max(0, parseFloat(sm.personal_target) || 0)
+          : (rule ? rule.target : 0);
+
+        totalPenalty += pen;
+        totalHandicap += han;
+        totalPersonalTarget += pt;
       }
-      if (!isMefunCkChannel(currentChannel) && sb.team_bulpan_by_mode && sb.team_bulpan_by_mode[modeKey]) {
-        sb.team_bulpan_by_mode[modeKey][`t${tIdx}`] = 0;
+
+      const sum = totalHandicap - totalPenalty;
+      const summaryText = `합계 ${formatNumberDisplay(sum)} (감점 ${formatNumberDisplay(totalPenalty)} / 핸디 ${formatNumberDisplay(totalHandicap)} / 합목표 ${formatNumberDisplay(totalPersonalTarget)})`;
+      if (mData.teams && mData.teams[tIdx]) {
+        mData.teams[tIdx].summary = summaryText;
       }
-      renderScoreboard(false);
-      queueItemPatch("sb_reset_team", { mode: modeKey, t_idx: tIdx }, 40);
-      const statusEl = document.getElementById("saveStatus");
-      if (statusEl) statusEl.textContent = `${teamName} 점수판 초기화 완료`;
+      const el = document.getElementById(`summary-${modeKey}-${tIdx}`);
+      if (el) el.textContent = summaryText;
+    }
+
+    function renderMainContent(preserveFocus = false) {
+      if (inLobby) {
+        renderLobby();
+        return;
+      }
+      if (currentMode === "pinball") {
+        renderTeamDrawTabView(preserveFocus);
+      } else if (currentMode === "tiers") {
+        renderTiersView(preserveFocus);
+      } else if (currentMode === "scoreboard") {
+        renderScoreboard(preserveFocus);
+      } else {
+        renderTeamMode(preserveFocus);
+      }
     }
 
     async function resetCurrentView() {
+      if (inLobby) return;
+      const chParam = `channel=${encodeURIComponent(currentChannel)}`;
+
       if (currentMode === "pinball") {
         if (teamDrawSubTab === "lottery") {
           if (!confirm("1~10팀 추첨 배정 및 뽑기 기록을 초기화하시겠습니까?")) return;
@@ -7482,8 +7133,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
         return;
       }
 
-      const chParam = `channel=${encodeURIComponent(currentChannel)}`;
-
       if (currentMode === "tiers") {
         if (!confirm("통합 티어표를 기본값으로 초기화하시겠습니까?")) return;
         const res = await fetch(`/api/tier-board/reset?${chParam}`, {
@@ -7494,11 +7143,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const result = await res.json();
           localVersion = Math.max(localVersion, result.version || 0);
           state.tier_board = result.tier_board;
-          if (result.data && result.data.tier_board) {
-            state.data.tier_board = result.data.tier_board;
-          }
-          renderTierBoard(false);
-          document.getElementById("saveStatus").textContent = "통합 티어표 초기화 완료";
+          state.data.tier_board = result.tier_board;
+          renderTiersView(false);
+          document.getElementById("saveStatus").textContent = "티어표 초기화 완료";
         }
         return;
       }
@@ -7507,8 +7154,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const sb = getScoreboardData();
         const activeTeamMode = sb.active_team_mode;
         const tMeta = getTeamModeMeta(activeTeamMode);
-        if (!confirm(`[${tMeta.label}] 점수판 기록을 초기화하시겠습니까?`)) return;
-
+        if (!confirm(`[${CHANNEL_LABELS[currentChannel]}] ${tMeta.label} 점수판을 초기화하시겠습니까?`)) return;
         const res = await fetch(`/api/scoreboard/reset?${chParam}`, {
           method: "POST",
           headers: authHeaders()
@@ -7517,7 +7163,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const result = await res.json();
           localVersion = Math.max(localVersion, result.version || 0);
           if (result.data && result.data.scoreboard) {
-            state.data.scoreboard = result.data.scoreboard;
+            state.data.scoreboard = mergeScoreboardRemote(state.data.scoreboard, result.data.scoreboard);
           }
           renderScoreboard(false);
           document.getElementById("saveStatus").textContent = `${tMeta.label} 점수판 초기화 완료`;
@@ -7526,7 +7172,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       }
 
       const meta = getModeMeta();
-      if (!confirm(`[${meta.label}] 모드 데이터를 초기화하시겠습니까?`)) return;
+      if (!confirm(`[${CHANNEL_LABELS[currentChannel]}] ${meta.label} 모드를 초기화하시겠습니까?`)) return;
 
       const res = await fetch(`/api/modes/${currentMode}/reset?${chParam}`, {
         method: "POST",
@@ -7535,11 +7181,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (res.ok) {
         const result = await res.json();
         localVersion = Math.max(localVersion, result.version || 0);
-        if (result.data && result.data.modes) {
-          state.data.modes = result.data.modes;
-        } else {
-          state.data.modes[currentMode] = { team_count: 2, teams: [] };
-        }
+        state.data.modes[currentMode] = { team_count: 2, teams: [] };
         renderSettingsBar();
         renderTeamMode(false);
         document.getElementById("saveStatus").textContent = `${meta.label} 초기화 완료`;
@@ -7559,44 +7201,32 @@ HTML_PAGE = r"""<!DOCTYPE html>
         try {
           const msg = JSON.parse(event.data);
           applyRemoteState(msg, true);
-        } catch (e) {}
+        } catch (err) {}
       };
 
       eventSource.onerror = () => {
         const statusEl = document.getElementById("saveStatus");
-        if (statusEl) statusEl.textContent = "실시간 재연결 중...";
+        if (statusEl) statusEl.textContent = "재연결 대기 중...";
       };
     }
 
-    async function reloadChannelState(chId, preserveFocus = false) {
+    async function reloadChannelState(chId, preserveFocus = true) {
       const lobbyParam = inLobby ? 1 : 0;
-      const res = await fetch(`/api/state?channel=${encodeURIComponent(chId)}&client_id=${encodeURIComponent(clientId)}&in_lobby=${lobbyParam}`, {
-        headers: authHeaders()
-      });
-      const prevData = state && state.data ? state.data : null;
+      const q = `/api/state?channel=${encodeURIComponent(chId)}&client_id=${encodeURIComponent(clientId)}&in_lobby=${lobbyParam}`;
+      const res = await fetch(q, { headers: authHeaders() });
       const freshState = await res.json();
-
-      if (typeof freshState.version === "number") {
-        if (freshState.version > localVersion) {
-          localVersion = freshState.version;
-        } else if (!localVersion) {
-          localVersion = freshState.version;
-        }
-      }
-
-      if (prevData && prevData.scoreboard && freshState.data && freshState.data.scoreboard) {
-        freshState.data.scoreboard = mergeScoreboardRemote(freshState.data.scoreboard, prevData.scoreboard);
-      }
-
       state = freshState;
-      fullEdit = Boolean(state.full_edit);
-      if (state.data && state.data.scoreboard && (state.data.scoreboard.view_style === "board" || state.data.scoreboard.view_style === "table")) {
-        if (!localViewStyle) {
-          localViewStyle = state.data.scoreboard.view_style;
-          setSavedViewStyle(localViewStyle);
-        }
+      if (typeof freshState.version === "number") {
+        localVersion = freshState.version;
       }
-
+      if (Object.prototype.hasOwnProperty.call(freshState, "full_edit")) {
+        fullEdit = Boolean(freshState.full_edit);
+      } else {
+        fullEdit = Boolean(freshState.logged_in);
+      }
+      if (localViewStyle && state.data && state.data.scoreboard) {
+        state.data.scoreboard.view_style = localViewStyle;
+      }
       renderAuthBar();
       syncShellVisibility();
       if (!inLobby) {
@@ -7604,37 +7234,61 @@ HTML_PAGE = r"""<!DOCTYPE html>
         renderSettingsBar();
       }
       renderMainContent(preserveFocus);
+      if (quickPopupOpen) {
+        if (fullEdit && !inLobby) renderQuickPopup(true);
+        else closeQuickPopup();
+      }
     }
 
     async function init() {
       applyDarkMode(getSavedDarkMode());
       const darkChk = document.getElementById("darkModeCheckbox");
       if (darkChk) {
-        darkChk.addEventListener("change", () => applyDarkMode(darkChk.checked));
+        darkChk.addEventListener("change", () => {
+          applyDarkMode(darkChk.checked);
+        });
       }
 
       inLobby = true;
-      await reloadChannelState(currentChannel, false);
-      sendPresenceHeartbeat(false);
+      const q = `/api/state?channel=${encodeURIComponent(currentChannel)}&client_id=${encodeURIComponent(clientId)}&in_lobby=1`;
+      const res = await fetch(q, { headers: authHeaders() });
+      state = await res.json();
+      localVersion = state.version || 0;
+      if (Object.prototype.hasOwnProperty.call(state, "full_edit")) {
+        fullEdit = Boolean(state.full_edit);
+      } else {
+        fullEdit = Boolean(state.logged_in);
+      }
+      if (localViewStyle && state.data && state.data.scoreboard) {
+        state.data.scoreboard.view_style = localViewStyle;
+      }
+
+      renderAuthBar();
+      syncShellVisibility();
+      renderMainContent(false);
       connectRealtimeStream();
       startPresenceLoop();
       startSyncBackupLoop();
     }
 
+    window.addEventListener("beforeunload", () => {
+      flushPendingOnUnload();
+      if (clientId) {
+        const payload = JSON.stringify({
+          client_id: clientId,
+          channel_id: currentChannel,
+          active: false
+        });
+        try {
+          navigator.sendBeacon("/api/presence", new Blob([payload], { type: "application/json" }));
+        } catch (e) {}
+      }
+    });
+
     window.addEventListener("resize", () => {
       if (!inLobby && currentMode === "pinball" && teamDrawSubTab === "pinball") {
         pbResizeMainCanvas();
       }
-    });
-
-    window.addEventListener("pagehide", () => {
-      flushPendingOnUnload();
-      sendPresenceHeartbeat(false);
-    });
-
-    window.addEventListener("beforeunload", () => {
-      flushPendingOnUnload();
-      sendPresenceHeartbeat(false);
     });
 
     init();
