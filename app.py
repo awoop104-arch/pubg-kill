@@ -2653,27 +2653,29 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-size: 11px;
     }
 
-    /* 사진 스타일 기반 전광판 (X : 0 제거, 3열 레이아웃 유지) */
+    /* 전광판(Board) 스타일 */
     .ck-photo-board {
       display: inline-flex;
       flex-direction: column;
-      background: #ffffff;
-      color: #111111;
-      border: 2px solid #222222;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      min-width: 360px;
+      background: var(--bg-card);
+      color: var(--text-strong);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      min-width: 340px;
       max-width: 100%;
       user-select: none;
     }
     .ck-photo-header {
-      background: var(--team-accent-bg, #f9d8dd);
-      border-bottom: 2px solid #222222;
-      padding: 7px 14px;
+      background: var(--team-accent-bg, var(--bg-subtle));
+      border-bottom: 1.5px solid var(--border-strong);
+      padding: 7px 12px;
       text-align: center;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      color: #111111;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #0f172a;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2681,39 +2683,37 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .ck-photo-body {
       display: grid;
-      grid-template-columns: repeat(3, minmax(112px, 1fr));
-      background: #ffffff;
+      background: var(--bg-card);
     }
     .ck-photo-col {
       padding: 7px 8px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       text-align: center;
       min-width: 0;
     }
     .ck-photo-col + .ck-photo-col {
-      border-left: 1.5px dashed #333333;
+      border-left: 1px dashed var(--border-strong);
     }
     .ck-photo-row {
-      font-size: 12px;
-      font-weight: 800;
+      font-size: 11.5px;
+      font-weight: 700;
       line-height: 1.32;
-      color: #111111;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       font-variant-numeric: tabular-nums;
     }
     .ck-photo-footer {
-      background: var(--team-accent-bg, #f9d8dd);
-      border-top: 2px solid #222222;
+      background: var(--bg-subtle);
+      border-top: 1.5px solid var(--border-strong);
       display: grid;
-      grid-template-columns: repeat(3, minmax(112px, 1fr));
-      font-size: 12px;
-      font-weight: 900;
-      color: #111111;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-strong);
       font-variant-numeric: tabular-nums;
     }
     .ck-photo-foot-cell {
@@ -2727,7 +2727,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       min-width: 0;
     }
     .ck-photo-foot-cell + .ck-photo-foot-cell {
-      border-left: 1.5px dashed #333333;
+      border-left: 1px dashed var(--border-strong);
     }
 
     .tl-shell {
@@ -6358,13 +6358,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const accentBg = getTeamAccentColor(tIdx);
       const pctMode = getPctMode(sb);
 
-      let colCount = 3;
-      if (teamModeKey === "solo") colCount = 1;
-      else if (teamModeKey === "duo") colCount = 2;
-      else colCount = 3;
+      const colCount = Math.max(1, Math.min(4, maxMembers || 1));
 
       const rosterSlots = [];
-      for (let s = 0; s < maxMembers; s++) {
+      for (let s = 0; s < colCount; s++) {
         const rInfo = stats.memberRoster[s] || { name: "", tier: "", penalty: 0, personalTarget: 0 };
         const mName = rInfo.name || `멤버 ${s + 1}`;
         const mKill = stats.memberKills[s] || 0;
@@ -6391,49 +6388,53 @@ HTML_PAGE = r"""<!DOCTYPE html>
         headerText = `${escapeHtml(teamLabel)} · ${formatNumberDisplay(stats.finalScore)} / ${formatNumberDisplay(stats.effectiveTeamTarget)} (${escapeHtml(stats.teamTargetPctText)})`;
       }
 
-      const colsHtml = [];
-      for (let c = 0; c < colCount; c++) {
-        const slot = rosterSlots[c];
-        let linesHtml = "";
-        if (!slot) {
-          linesHtml = `<div class="ck-photo-row">-</div>`;
-        } else if (pctMode === "personal") {
+      const colsHtml = rosterSlots.map(slot => {
+        if (pctMode === "personal") {
           const targetLabel = slot.personalTarget > 0 ? formatNumberDisplay(slot.personalTarget) : "-";
-          linesHtml = `
-            <div class="ck-photo-row">${escapeHtml(slot.name)} (${escapeHtml(slot.personalPct)})</div>
-            <div class="ck-photo-row">점수 ${formatNumberDisplay(slot.net)} / 목표 ${escapeHtml(targetLabel)}</div>
-            <div class="ck-photo-row">킬 ${formatNumberDisplay(slot.kill)} · 감점 ${formatNumberDisplay(slot.pen)}</div>
-          `;
-        } else {
-          linesHtml = `
-            <div class="ck-photo-row">${escapeHtml(slot.name)}</div>
-            <div class="ck-photo-row">킬 : ${formatNumberDisplay(slot.kill)}</div>
-            <div class="ck-photo-row">감점 : ${formatNumberDisplay(slot.pen)}</div>
+          return `
+            <div class="ck-photo-col">
+              <div class="ck-photo-row">${escapeHtml(slot.name)} (${escapeHtml(slot.personalPct)})</div>
+              <div class="ck-photo-row">점수 ${formatNumberDisplay(slot.net)} / 목표 ${escapeHtml(targetLabel)}</div>
+              <div class="ck-photo-row">킬 ${formatNumberDisplay(slot.kill)} · 감점 ${formatNumberDisplay(slot.pen)}</div>
+            </div>
           `;
         }
-        colsHtml.push(`<div class="ck-photo-col">${linesHtml}</div>`);
-      }
+        return `
+          <div class="ck-photo-col">
+            <div class="ck-photo-row">${escapeHtml(slot.name)}</div>
+            <div class="ck-photo-row">킬 ${formatNumberDisplay(slot.kill)}</div>
+            <div class="ck-photo-row">감점 ${formatNumberDisplay(slot.pen)}</div>
+          </div>
+        `;
+      });
 
       const footerCellsHtml = [];
       for (let c = 0; c < colCount; c++) {
         let footContent = "";
         if (c === 0) {
-          footContent = `<span>치킨 : ${formatNumberDisplay(stats.totalChickenBonus)}</span>`;
+          footContent = `<span>치킨 ${formatNumberDisplay(stats.totalChickenBonus)}</span>`;
         } else if (c === 1) {
-          footContent = `<span>킬 : ${formatNumberDisplay(stats.totalKills)}</span>`;
+          footContent = `<span>킬 ${formatNumberDisplay(stats.totalKills)}</span>`;
+        } else if (c === 2) {
+          footContent = `<span>감점 ${formatNumberDisplay(stats.totalPenalty)}</span>`;
         } else {
-          footContent = `<span>총점 : ${formatNumberDisplay(stats.finalScore)}</span>`;
+          footContent = `<span>총점 ${formatNumberDisplay(stats.finalScore)}</span>`;
         }
         footerCellsHtml.push(`<div class="ck-photo-foot-cell">${footContent}</div>`);
       }
+      if (colCount < 4) {
+        footerCellsHtml[colCount - 1] = `<span>총점 ${formatNumberDisplay(stats.finalScore)}</span>`;
+      }
+
+      const minColWidth = colCount === 1 ? 180 : colCount === 2 ? 140 : 112;
 
       return `
-        <div class="ck-photo-board" style="--team-accent-bg:${accentBg}; grid-template-columns:none;">
+        <div class="ck-photo-board" style="--team-accent-bg:${accentBg};">
           <div class="ck-photo-header">${headerText}</div>
-          <div class="ck-photo-body" style="grid-template-columns:repeat(${colCount}, minmax(112px, 1fr));">
+          <div class="ck-photo-body" style="grid-template-columns:repeat(${colCount}, minmax(${minColWidth}px, 1fr));">
             ${colsHtml.join("")}
           </div>
-          <div class="ck-photo-footer" style="grid-template-columns:repeat(${colCount}, minmax(112px, 1fr));">
+          <div class="ck-photo-footer" style="grid-template-columns:repeat(${colCount}, minmax(${minColWidth}px, 1fr));">
             ${footerCellsHtml.join("")}
           </div>
         </div>
