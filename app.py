@@ -12,7 +12,6 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 
-
 def resolve_default_data_file() -> str:
     env_path = (os.environ.get("DATA_FILE") or "").strip()
     if env_path:
@@ -3097,6 +3096,96 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .pb-shell canvas {
       display: block;
     }
+
+    /* 전광판(Board) 스타일 */
+    .sb-team-slot {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1 1 0;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .sb-team-board-side {
+      display: flex;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    .ck-photo-board {
+      display: inline-flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      color: var(--text-strong);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      min-width: 340px;
+      max-width: 100%;
+      user-select: none;
+    }
+    .ck-photo-header {
+      background: var(--team-accent-bg, var(--bg-subtle));
+      border-bottom: 1.5px solid var(--border-strong);
+      padding: 7px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .ck-photo-body {
+      display: grid;
+      background: var(--bg-card);
+    }
+    .ck-photo-col {
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      min-width: 0;
+    }
+    .ck-photo-col + .ck-photo-col {
+      border-left: 1px dashed var(--border-strong);
+    }
+    .ck-photo-row {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .ck-photo-footer {
+      background: var(--bg-subtle);
+      border-top: 1.5px solid var(--border-strong);
+      display: grid;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    .ck-photo-foot-cell {
+      padding: 5px 8px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .ck-photo-foot-cell + .ck-photo-foot-cell {
+      border-left: 1px dashed var(--border-strong);
+    }
   </style>
 </head>
 <body>
@@ -3511,7 +3600,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               value="${qp.team_count}"
             />
           </label>
-          <span class="info-text">각 팀 최대 4명</span>
+          <span class="info-text">각 팀 세로 최대 4명 · 티어표 기준 자동 반영</span>
         </div>
         <div class="qp-teams-grid">
           ${teamCardsHtml.join("")}
@@ -5867,11 +5956,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
             </select>
           </label>
           <label class="target-inline" for="sbBigMapInput">
-            <span>배틀로약</span>
+            <span>큰맵</span>
             <input type="number" id="sbBigMapInput" class="pts-input" data-field-key="sb-big-map" min="0" max="999" value="${bigPts}" />
           </label>
           <label class="target-inline" for="sbSmallMapInput">
-            <span>사녹</span>
+            <span>작은맵</span>
             <input type="number" id="sbSmallMapInput" class="pts-input" data-field-key="sb-small-map" min="0" max="999" value="${smallPts}" />
           </label>
         `;
@@ -6603,7 +6692,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
         }
       }
 
-      const totalsEl = document.getElementById(`sb-totals-${teamModeKey}-${tIdx}`);
+      const totalsEl = document.getElementById(`sb-totals-${teamModeKey}
+
+      const boardEl = document.getElementById(`sb-board-${teamModeKey}-${tIdx}`);
+      if (boardEl) {
+        boardEl.innerHTML = renderTeamPhotoBoardHtml(sb, teamModeKey, tIdx, slotCount, stats, targetScore);
+      }-${tIdx}`);
       if (totalsEl) {
         const bulpanHtml = hasBulpanFeature(currentChannel)
           ? `<span>불판: <strong>${stats.bulpanCount}</strong></span>`
@@ -6641,6 +6735,107 @@ HTML_PAGE = r"""<!DOCTYPE html>
           : "";
         miniScoreEl.innerHTML = `${formatNumberDisplay(stats.finalScore)}점${pctSpan}`;
       }
+    }
+
+    function getTeamAccentColor(tIdx) {
+      const palette = [
+        "#fde68a", "#bae6fd", "#bbf7d0", "#fecdd3",
+        "#ddd6fe", "#fed7aa", "#a5f3fc", "#e9d5ff",
+        "#fef08a", "#cbd5e1"
+      ];
+      return palette[Math.abs(parseInt(tIdx, 10) || 0) % palette.length];
+    }
+
+    function renderTeamPhotoBoardHtml(sb, teamModeKey, tIdx, maxMembers, preStats = null, preTarget = null) {
+      const maxRounds = state.max_rounds || 50;
+      const stats = preStats || computeScoreboardTeamStats(sb, teamModeKey, tIdx, maxMembers, maxRounds);
+      const modeData = getModeData(teamModeKey);
+      const teamLabel = getTeamDisplayName(modeData, tIdx);
+      const accentBg = getTeamAccentColor(tIdx);
+      const pctMode = getPctMode(sb);
+      const effectiveTarget = preTarget ?? getTeamTargetScore(sb, teamModeKey, tIdx);
+      const teamPctText = formatPctText(stats.finalScore, effectiveTarget);
+
+      const colCount = Math.max(1, Math.min(4, maxMembers || 1));
+      const rosterSlots = [];
+
+      for (let s = 0; s < colCount; s++) {
+        const mName = getMemberDisplayName(modeData, tIdx, s);
+        const mKill = stats.memberKills[s] || 0;
+        const mPen = stats.memberPenalties[s] || 0;
+        const mNet = stats.memberNetScores[s] || 0;
+        const mPersonalTarget = stats.memberTargets[s] || 0;
+        const mPersonalPct = mPersonalTarget > 0
+          ? formatPctText(mNet, mPersonalTarget)
+          : "-";
+
+        rosterSlots.push({
+          idx: s,
+          name: mName,
+          kill: mKill,
+          pen: mPen,
+          net: mNet,
+          personalTarget: mPersonalTarget,
+          personalPct: mPersonalPct
+        });
+      }
+
+      let headerText = `${escapeHtml(teamLabel)} · 총점 ${formatNumberDisplay(stats.finalScore)}점`;
+      if (pctMode === "team") {
+        headerText = `${escapeHtml(teamLabel)} · ${formatNumberDisplay(stats.finalScore)} / ${formatNumberDisplay(effectiveTarget)} (${escapeHtml(teamPctText)})`;
+      }
+
+      const colsHtml = rosterSlots.map(slot => {
+        if (pctMode === "personal") {
+          const targetLabel = slot.personalTarget > 0 ? formatNumberDisplay(slot.personalTarget) : "-";
+          return `
+            <div class="ck-photo-col">
+              <div class="ck-photo-row">${escapeHtml(slot.name)} (${escapeHtml(slot.personalPct)})</div>
+              <div class="ck-photo-row">점수 ${formatNumberDisplay(slot.net)} / 목표 ${escapeHtml(targetLabel)}</div>
+              <div class="ck-photo-row">킬 ${formatNumberDisplay(slot.kill)} · 감점 ${formatNumberDisplay(slot.pen)}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="ck-photo-col">
+            <div class="ck-photo-row">${escapeHtml(slot.name)}</div>
+            <div class="ck-photo-row">킬 ${formatNumberDisplay(slot.kill)}</div>
+            <div class="ck-photo-row">감점 ${formatNumberDisplay(slot.pen)}</div>
+          </div>
+        `;
+      });
+
+      const footerCellsHtml = [];
+      for (let c = 0; c < colCount; c++) {
+        let footContent = "";
+        if (c === 0) {
+          footContent = `<span>치킨 ${formatNumberDisplay(stats.totalChickenBonus)}</span>`;
+        } else if (c === 1) {
+          footContent = `<span>킬 ${formatNumberDisplay(stats.totalKills)}</span>`;
+        } else if (c === 2) {
+          footContent = `<span>감점 ${formatNumberDisplay(stats.totalPenalty)}</span>`;
+        } else {
+          footContent = `<span>총점 ${formatNumberDisplay(stats.finalScore)}</span>`;
+        }
+        footerCellsHtml.push(`<div class="ck-photo-foot-cell">${footContent}</div>`);
+      }
+      if (colCount < 4) {
+        footerCellsHtml[colCount - 1] = `<div class="ck-photo-foot-cell"><span>총점 ${formatNumberDisplay(stats.finalScore)}</span></div>`;
+      }
+
+      const minColWidth = colCount === 1 ? 180 : colCount === 2 ? 140 : 112;
+
+      return `
+        <div class="ck-photo-board" style="--team-accent-bg:${accentBg};">
+          <div class="ck-photo-header">${headerText}</div>
+          <div class="ck-photo-body" style="grid-template-columns:repeat(${colCount}, minmax(${minColWidth}px, 1fr));">
+            ${colsHtml.join("")}
+          </div>
+          <div class="ck-photo-footer" style="grid-template-columns:repeat(${colCount}, minmax(${minColWidth}px, 1fr));">
+            ${footerCellsHtml.join("")}
+          </div>
+        </div>
+      `;
     }
 
     function renderScoreboard(preserveFocus = false) {
@@ -6969,7 +7164,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             }, 60);
           });
           const bigTxt = document.createElement("span");
-          bigTxt.textContent = "배";
+          bigTxt.textContent = "큰";
           bigLbl.appendChild(bigChk);
           bigLbl.appendChild(bigTxt);
 
@@ -6989,7 +7184,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             }, 60);
           });
           const smallTxt = document.createElement("span");
-          smallTxt.textContent = "사";
+          smallTxt.textContent = "작";
           smallLbl.appendChild(smallChk);
           smallLbl.appendChild(smallTxt);
 
@@ -7010,7 +7205,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
         table.appendChild(tbody);
         wrap.appendChild(table);
         card.appendChild(wrap);
-        teamCards.push(card);
+
+        const slotWrapper = document.createElement("div");
+        slotWrapper.className = "sb-team-slot";
+        slotWrapper.appendChild(card);
+
+        const boardSide = document.createElement("div");
+        boardSide.className = "sb-team-board-side";
+        boardSide.id = `sb-board-${teamModeKey}-${t}`;
+        boardSide.innerHTML = renderTeamPhotoBoardHtml(sb, teamModeKey, t, slotCount, st, tTarget);
+        slotWrapper.appendChild(boardSide);
+
+        teamCards.push(slotWrapper);
       }
 
       for (let i = 0; i < teamCards.length; i += 2) {
