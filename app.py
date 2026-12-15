@@ -40,7 +40,6 @@ def bump_state_version() -> int:
     return STATE_VERSION
 
 
-
 CHANNEL_PRESENCE: dict[str, dict[str, float]] = {}
 
 CHANNELS = [
