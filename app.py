@@ -43,13 +43,13 @@ def bump_state_version() -> int:
 CHANNEL_PRESENCE: dict[str, dict[str, float]] = {}
 
 CHANNELS = [
-    ("kill1", "점수제 킬내기 1번방", "점수제 매치 #1"),
-    ("kill2", "점수제 킬내기 2번방", "점수제 매치 #2"),
-    ("kill3", "점수제 킬내기 3번방", "점수제 매치 #3"),
+    ("kill1", "킬내기 1번방", "킬내기 매치 #1"),
+    ("kill2", "킬내기 2번방", "킬내기 매치 #2"),
+    ("kill3", "킬내기 3번방", "킬내기 매치 #3"),
+    ("mefun_ck2", "킬내기 1번방", "킬내기 매치 #4"),
+    ("mefun_ck3", "킬내기 2번방", "킬내기 매치 #5"),
+    ("mefun_ck4", "킬내기 3번방", "킬내기 매치 #6"),
     ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
-    ("mefun_ck2", "퍼센트 킬내기 1번방", "퍼센트 매치 #1"),
-    ("mefun_ck3", "퍼센트 킬내기 2번방", "퍼센트 매치 #2"),
-    ("mefun_ck4", "퍼센트 킬내기 3번방", "퍼센트 매치 #3"),
 ]
 VALID_CHANNELS = {cid for cid, _, _ in CHANNELS}
 MEFUN_CK_CHANNELS = {"mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"}
@@ -84,7 +84,6 @@ TIER_GROUPS = [
     ("2티어", ["2티어 최상", "2티어 상", "2티어 중", "2티어 하"]),
     ("3티어", ["3티어 최상", "3티어 상", "3티어 중", "3티어 하"]),
     ("4티어", ["4티어 최상", "4티어 상", "4티어 중", "4티어 하"]),
-    ("씨앗", ["씨앗"]),
 ]
 
 TIERS = [t for _, sub_list in TIER_GROUPS for t in sub_list]
@@ -190,12 +189,12 @@ INITIAL_PLAYER_TIER_MAP = {
     "빈쁘": "4티어 중",
     "봄덕": "4티어 중",
     "쮸정": "4티어 중",
-    "포뇨": "씨앗",
-    "하녜": "씨앗",
-    "가빈": "씨앗",
-    "청진": "씨앗",
-    "로로": "씨앗",
-    "앙": "씨앗",
+    "포뇨": "4티어 하",
+    "하녜": "4티어 하",
+    "가빈": "4티어 하",
+    "청진": "4티어 하",
+    "로로": "4티어 하",
+    "앙": "4티어 하",
 }
 
 
@@ -243,6 +242,57 @@ def is_logged_in(request: Request) -> bool:
 def require_full_edit(request: Request):
     if not is_logged_in(request):
         raise HTTPException(status_code=403, detail="로그인이 필요한 기능입니다.")
+
+
+DEFAULT_TIER_RULES = {
+    "0티어 최상": {"penalty": -8.0, "target": 100.0},
+    "0티어 상": {"penalty": -8.0, "target": 95.0},
+    "0티어 중": {"penalty": -8.0, "target": 90.0},
+    "0티어 하": {"penalty": -7.0, "target": 85.0},
+    "1티어 최상": {"penalty": -7.0, "target": 80.0},
+    "1티어 상": {"penalty": -7.0, "target": 70.0},
+    "1티어 중": {"penalty": -6.0, "target": 70.0},
+    "1티어 하": {"penalty": -5.0, "target": 60.0},
+    "2티어 최상": {"penalty": -4.0, "target": 50.0},
+    "2티어 상": {"penalty": -3.0, "target": 40.0},
+    "2티어 중": {"penalty": -3.0, "target": 35.0},
+    "2티어 하": {"penalty": -3.0, "target": 30.0},
+    "3티어 최상": {"penalty": -2.0, "target": 35.0},
+    "3티어 상": {"penalty": -2.0, "target": 30.0},
+    "3티어 중": {"penalty": -2.0, "target": 25.0},
+    "3티어 하": {"penalty": -2.0, "target": 20.0},
+    "4티어 최상": {"penalty": -1.0, "target": 20.0},
+    "4티어 상": {"penalty": -1.0, "target": 15.0},
+    "4티어 중": {"penalty": -1.0, "target": 10.0},
+    "4티어 하": {"penalty": -1.0, "target": 5.0},
+}
+
+
+def default_tier_rules():
+    return {t: dict(DEFAULT_TIER_RULES.get(t, {"penalty": 0.0, "target": 0.0})) for t in TIERS}
+
+
+def normalize_tier_rules(raw_rules):
+    base = default_tier_rules()
+    if not isinstance(raw_rules, dict):
+        return base
+    for t in TIERS:
+        item = raw_rules.get(t)
+        if isinstance(item, dict):
+            try:
+                pen = float(item.get("penalty", base[t]["penalty"]))
+                if pen != pen:
+                    pen = base[t]["penalty"]
+            except Exception:
+                pen = base[t]["penalty"]
+            try:
+                tgt = max(0.0, float(item.get("target", base[t]["target"])))
+                if tgt != tgt:
+                    tgt = base[t]["target"]
+            except Exception:
+                tgt = base[t]["target"]
+            base[t] = {"penalty": pen, "target": tgt}
+    return base
 
 
 def default_tier_board():
@@ -550,6 +600,7 @@ def default_db():
     return {
         "tier_board_initialized": False,
         "tier_board": default_tier_board(),
+        "tier_rules": default_tier_rules(),
         "channels": {
             cid: default_channel_payload()
             for cid, _, _ in CHANNELS
@@ -582,6 +633,7 @@ def _normalize_loaded_dict(raw):
     if not isinstance(raw, dict) or not raw:
         return base
 
+    base["tier_rules"] = normalize_tier_rules(raw.get("tier_rules"))
     tb_init = bool(raw.get("tier_board_initialized", False))
     if isinstance(raw.get("tier_board"), dict):
         base["tier_board"] = normalize_tier_board(raw.get("tier_board"), is_initialized=tb_init)
@@ -848,9 +900,11 @@ def get_state(request: Request, channel: str = "kill1", client_id: str = "", in_
         ],
         "tiers": TIERS,
         "tier_board": shared_tier_board,
+        "tier_rules": normalize_tier_rules(db_obj.get("tier_rules")),
         "data": {
             "modes": ch_data["modes"],
             "tier_board": shared_tier_board,
+            "tier_rules": normalize_tier_rules(db_obj.get("tier_rules")),
             "scoreboard": ch_data["scoreboard"],
             "team_lottery": ch_data["team_lottery"],
             "quick_popup": ch_data.get("quick_popup") or default_quick_popup_data(),
@@ -873,6 +927,8 @@ def patch_item(payload: PatchItemPayload, request: Request, channel: str = "kill
         "mode_member_field",
         "tier_add_player",
         "tier_remove_player",
+        "tier_rule_update",
+        "tier_rules_reset",
         "quick_popup_save",
         "quick_popup_apply",
     }
@@ -905,24 +961,7 @@ def patch_item(payload: PatchItemPayload, request: Request, channel: str = "kill
                     tier_map[p_name.strip()] = t_name
                     tier_map[p_name.strip().replace(" ", "")] = t_name
 
-            rules = {
-                "1티어 최상": (-7.0, 80.0),
-                "1티어 상": (-7.0, 70.0),
-                "1티어 중": (-6.0, 70.0),
-                "1티어 하": (-5.0, 60.0),
-                "2티어 최상": (-4.0, 50.0),
-                "2티어 상": (-3.0, 40.0),
-                "2티어 중": (-3.0, 35.0),
-                "2티어 하": (-3.0, 30.0),
-                "3티어 최상": (-2.0, 35.0),
-                "3티어 상": (-2.0, 30.0),
-                "3티어 중": (-2.0, 25.0),
-                "3티어 하": (-2.0, 20.0),
-                "4티어 최상": (-1.0, 20.0),
-                "4티어 상": (-1.0, 15.0),
-                "4티어 중": (-1.0, 10.0),
-                "4티어 하": (-1.0, 5.0),
-            }
+            rules_obj = normalize_tier_rules(db_obj.get("tier_rules"))
 
             existing_teams = ch_data["modes"].get(target_mode, {}).get("teams", [])
             built_teams = []
@@ -934,15 +973,15 @@ def patch_item(payload: PatchItemPayload, request: Request, channel: str = "kill
                 for s in range(max_m):
                     m_name = str(q_team["members"][s] if s < len(q_team["members"]) else "").strip()
                     matched_tier = tier_map.get(m_name) or tier_map.get(m_name.replace(" ", "")) or ""
-                    rule = rules.get(matched_tier)
+                    rule = rules_obj.get(matched_tier)
                     prev_m = prev_members[s] if s < len(prev_members) and isinstance(prev_members[s], dict) else {}
                     members_out.append({
                         "slot": s + 1,
                         "name": m_name,
                         "tier": matched_tier or str(prev_m.get("tier") or ""),
-                        "penalty": rule[0] if rule else float(prev_m.get("penalty") or 0),
+                        "penalty": rule["penalty"] if rule else float(prev_m.get("penalty") or 0),
                         "handicap": float(prev_m.get("handicap") or 0),
-                        "personal_target": rule[1] if rule else float(prev_m.get("personal_target") or 0),
+                        "personal_target": rule["target"] if rule else float(prev_m.get("personal_target") or 0),
                     })
                 built_teams.append(normalize_team_obj({
                     "name": q_team["name"] or f"TEAM {idx + 1}",
@@ -1203,6 +1242,28 @@ def patch_item(payload: PatchItemPayload, request: Request, channel: str = "kill
             board[tier] = [n for n in board[tier] if n != player_name]
             db_obj["tier_board_initialized"] = True
             db_obj["tier_board"] = board
+
+        elif op == "tier_rule_update":
+            tier = str(d.get("tier") or "")
+            if tier not in TIERS:
+                raise HTTPException(status_code=400, detail="올바르지 않은 티어입니다.")
+            rules = normalize_tier_rules(db_obj.get("tier_rules"))
+            if "penalty" in d:
+                try:
+                    val = float(d["penalty"])
+                    rules[tier]["penalty"] = 0.0 if val != val else val
+                except Exception:
+                    pass
+            if "target" in d:
+                try:
+                    val = float(d["target"])
+                    rules[tier]["target"] = 0.0 if val != val else max(0.0, val)
+                except Exception:
+                    pass
+            db_obj["tier_rules"] = rules
+
+        elif op == "tier_rules_reset":
+            db_obj["tier_rules"] = default_tier_rules()
 
         elif op == "lottery_input":
             tier_key = str(d.get("tier") or "")
@@ -1531,9 +1592,11 @@ async def stream_state(request: Request, channel: str = "kill1", client_id: str 
                         "full_edit": logged_in,
                         "scoreboard_edit": True,
                         "tier_board": shared_tier_board,
+                        "tier_rules": normalize_tier_rules(db_obj.get("tier_rules")),
                         "data": {
                             "modes": ch_data["modes"],
                             "tier_board": shared_tier_board,
+                            "tier_rules": normalize_tier_rules(db_obj.get("tier_rules")),
                             "scoreboard": ch_data["scoreboard"],
                             "team_lottery": ch_data["team_lottery"],
                             "quick_popup": ch_data.get("quick_popup") or default_quick_popup_data(),
@@ -3216,13 +3279,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     const VIEW_STYLE_STORAGE_KEY = "pubg_kill_match_sb_view_style";
     const DARK_MODE_STORAGE_KEY = "pubg_kill_match_dark_mode";
     const CHANNEL_LABELS = {
-      kill1: "점수제 킬내기 1번방",
-      kill2: "점수제 킬내기 2번방",
-      kill3: "점수제 킬내기 3번방",
-      mefun_ck: "메펀CK방",
-      mefun_ck2: "퍼센트 킬내기 1번방",
-      mefun_ck3: "퍼센트 킬내기 2번방",
-      mefun_ck4: "퍼센트 킬내기 3번방"
+      kill1: "킬내기 1번방",
+      kill2: "킬내기 2번방",
+      kill3: "킬내기 3번방",
+      mefun_ck2: "킬내기 4번방",
+      mefun_ck3: "킬내기 5번방",
+      mefun_ck4: "킬내기 6번방",
+      mefun_ck: "메펀CK방"
+
     };
     const MEFUN_CK_CHANNEL_IDS = new Set(["mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"]);
     const BULPAN_CHANNEL_IDS = new Set(["mefun_ck"]);
@@ -3309,6 +3373,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     let inLobby = true;
     let currentMode = "solo";
     let teamModeSubTab = "edit";
+    let tierSubTab = "board";
     let teamDrawSubTab = "pinball";
     let lastPickedByTier = { "1티어": "", "2티어": "", "3티어": "", "4티어": "" };
     let localVersion = 0;
@@ -5232,6 +5297,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           state.tier_board = sharedBoard;
           state.data.tier_board = sharedBoard;
         }
+        const sharedRules = msg.tier_rules || (msg.data && msg.data.tier_rules) || null;
+        if (sharedRules) {
+          state.tier_rules = sharedRules;
+          state.data.tier_rules = sharedRules;
+        }
       }
 
       renderAuthBar();
@@ -5609,20 +5679,27 @@ HTML_PAGE = r"""<!DOCTYPE html>
       "4티어 하": { penalty: -1, target: 5 }
     };
 
+    function getTierRules() {
+      if (!state.tier_rules && state.data && state.data.tier_rules) {
+        state.tier_rules = state.data.tier_rules;
+      }
+      if (!state.tier_rules || typeof state.tier_rules !== "object") {
+        state.tier_rules = JSON.parse(JSON.stringify(TIER_STAT_RULES));
+      }
+      return state.tier_rules;
+    }
+
     function getTierStatRule(tierName) {
       const clean = String(tierName || "").trim();
       if (!clean) return null;
+      const rules = getTierRules();
+      if (Object.prototype.hasOwnProperty.call(rules, clean)) {
+        return rules[clean];
+      }
       if (Object.prototype.hasOwnProperty.call(TIER_STAT_RULES, clean)) {
         return TIER_STAT_RULES[clean];
       }
-      const m = clean.match(/^([1-4])티어\s*(최상|상|중|하)$/);
-      if (m) {
-        const altKey = `${m[1]}${m[2]}`;
-        if (Object.prototype.hasOwnProperty.call(TIER_STAT_RULES, altKey)) {
-          return TIER_STAT_RULES[altKey];
-        }
-      }
-      return TIER_STAT_RULES[clean] || null;
+      return null;
     }
 
     function lookupAutoTier(rawName) {
@@ -5856,17 +5933,40 @@ HTML_PAGE = r"""<!DOCTYPE html>
         });
       } else if (currentMode === "tiers") {
         resetBtn.disabled = !fullEdit;
+        const subLabel = tierSubTab === "settings" ? "티어표 설정" : "티어표";
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 통합 티어표 · ${state.tiers.length}개 티어]`;
-        leftEl.innerHTML = `<span class="info-text">모든 방에서 함께 사용하는 통합 티어표입니다.</span>`;
-        resetBtn.textContent = "초기화";
+          `[${chLabel} · 통합 티어표 · ${subLabel}]`;
+        leftEl.innerHTML = `
+          <div class="submode-pills" id="tierSubPills"></div>
+          <span class="info-text">${tierSubTab === "settings"
+            ? "티어별 기본 감점과 목표점수를 설정합니다. (전체 방 공통 적용)"
+            : "모든 방에서 함께 사용하는 통합 티어표입니다."}</span>
+        `;
+        resetBtn.textContent = tierSubTab === "settings" ? "티어 규칙 초기화" : "초기화";
+
+        const tierPillWrap = document.getElementById("tierSubPills");
+        [
+          { key: "board", label: "티어표" },
+          { key: "settings", label: "티어표 설정" }
+        ].forEach(sub => {
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "pill-btn" + (tierSubTab === sub.key ? " active" : "");
+          sBtn.textContent = sub.label;
+          sBtn.onclick = () => {
+            if (tierSubTab === sub.key) return;
+            tierSubTab = sub.key;
+            renderSettingsBar();
+            renderTierBoard(false);
+          };
+          tierPillWrap.appendChild(sBtn);
+        });
       } else if (currentMode === "scoreboard") {
         resetBtn.disabled = !fullEdit;
         const sb = getScoreboardData();
         const activeTeamMode = sb.active_team_mode;
         const tMeta = getTeamModeMeta(activeTeamMode);
         const maxRounds = state.max_rounds || 50;
-        const viewStyle = sb.view_style || "table";
         const pctMode = getPctMode(sb);
 
         document.getElementById("modeInfo").textContent =
@@ -5894,7 +5994,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <span>작은맵</span>
             <input type="number" id="sbSmallMapInput" class="pts-input" data-field-key="sb-small-map" min="0" max="999" value="${smallPts}" />
           </label>
-          <div class="submode-pills" id="sbViewStylePills"></div>
         `;
         resetBtn.textContent = `${tMeta.label} 점수판 초기화`;
 
@@ -5906,19 +6005,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
           pBtn.textContent = tm.label;
           pBtn.onclick = () => switchScoreboardTeamMode(tm.key);
           pillsWrap.appendChild(pBtn);
-        });
-
-        const viewPillsWrap = document.getElementById("sbViewStylePills");
-        [
-          { key: "table", label: "표" },
-          { key: "board", label: "전광판" }
-        ].forEach(vOpt => {
-          const vBtn = document.createElement("button");
-          vBtn.type = "button";
-          vBtn.className = "pill-btn" + (vOpt.key === viewStyle ? " active" : "");
-          vBtn.textContent = vOpt.label;
-          vBtn.onclick = () => switchScoreboardViewStyle(vOpt.key);
-          viewPillsWrap.appendChild(vBtn);
         });
 
         const pctSel = document.getElementById("sbPctModeSelect");
@@ -6152,7 +6238,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const rawK = killsArr[s];
           const kNum = (rawK === "" || rawK === null || rawK === undefined) ? 0 : (parseFloat(rawK) || 0);
           const isDead = Boolean(deathsArr[s]);
-          const penVal = isDead ? (memberRoster[s].penalty || 0) : 0;
+          const penVal = isDead ? Math.abs(memberRoster[s].penalty || 0) : 0;
 
           rKills += kNum;
           memberKills[s] += kNum;
@@ -6546,20 +6632,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
           </div>
         `;
 
-        if (viewStyle === "board") {
-          teamCardsHtml.push(`
-            <div class="sb-team-row">
-              ${boardSideHtml}
-            </div>
-          `);
-        } else {
-          teamCardsHtml.push(`
-            <div class="sb-team-row">
-              ${tableSectionHtml}
-              ${boardSideHtml}
-            </div>
-          `);
-        }
+        teamCardsHtml.push(`
+          <div class="sb-team-row">
+            ${tableSectionHtml}
+            ${boardSideHtml}
+          </div>
+        `);
       }
 
       shell.appendChild(summaryGrid);
@@ -7089,9 +7167,88 @@ HTML_PAGE = r"""<!DOCTYPE html>
         { group: "1티어", tiers: state.tiers.filter(t => t.startsWith("1티어")) },
         { group: "2티어", tiers: state.tiers.filter(t => t.startsWith("2티어")) },
         { group: "3티어", tiers: state.tiers.filter(t => t.startsWith("3티어")) },
-        { group: "4티어", tiers: state.tiers.filter(t => t.startsWith("4티어")) },
-        { group: "씨앗", tiers: state.tiers.filter(t => t.startsWith("씨앗")) }
+        { group: "4티어", tiers: state.tiers.filter(t => t.startsWith("4티어")) }
       ];
+
+      if (tierSubTab === "settings") {
+        const rules = getTierRules();
+        tierGroups.forEach(grp => {
+          const subTiers = grp.tiers || [];
+          const groupCard = document.createElement("div");
+          groupCard.className = "tier-group-card";
+
+          const banner = document.createElement("div");
+          banner.className = "tier-group-banner";
+          banner.innerHTML = `
+            <span>${escapeHtml(grp.group)} 규칙 설정</span>
+            <span class="tier-group-count">${subTiers.length}개 세부 티어</span>
+          `;
+          groupCard.appendChild(banner);
+
+          const listWrap = document.createElement("div");
+          listWrap.style.padding = "10px 12px";
+          listWrap.style.display = "flex";
+          listWrap.style.flexDirection = "column";
+          listWrap.style.gap = "8px";
+
+          subTiers.forEach(tierName => {
+            const rObj = rules[tierName] || { penalty: 0, target: 0 };
+            const penKey = `trule-pen-${tierName}`;
+            const tgtKey = `trule-tgt-${tierName}`;
+            const penVal = (focusSnap && focusSnap.fieldKey === penKey) ? focusSnap.value : rObj.penalty;
+            const tgtVal = (focusSnap && focusSnap.fieldKey === tgtKey) ? focusSnap.value : rObj.target;
+
+            const row = document.createElement("div");
+            row.style.display = "flex";
+            row.style.alignItems = "center";
+            row.style.justifyContent = "space-between";
+            row.style.gap = "10px";
+            row.style.padding = "6px 10px";
+            row.style.border = "1px solid var(--border-main)";
+            row.style.borderRadius = "8px";
+            row.style.background = "var(--bg-subtle)";
+
+            row.innerHTML = `
+              <strong style="min-width:92px; font-size:13px; color:var(--text-strong);">${escapeHtml(tierName)}</strong>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label class="target-inline">
+                  <span>감점</span>
+                  <input type="number" step="any" class="stat-num-input" data-field-key="${penKey}" value="${escapeHtml(penVal)}" ${fullEdit ? "" : "disabled"} />
+                </label>
+                <label class="target-inline">
+                  <span>목표점수</span>
+                  <input type="number" step="any" min="0" class="stat-num-input" data-field-key="${tgtKey}" value="${escapeHtml(tgtVal)}" ${fullEdit ? "" : "disabled"} />
+                </label>
+              </div>
+            `;
+
+            const [penInp, tgtInp] = row.querySelectorAll("input");
+            penInp.addEventListener("input", () => {
+              if (!fullEdit) return;
+              const val = parseDecimalInput(penInp.value);
+              if (!rules[tierName]) rules[tierName] = { penalty: 0, target: 0 };
+              rules[tierName].penalty = val;
+              queueItemPatch("tier_rule_update", { tier: tierName, penalty: val }, 140);
+            });
+            tgtInp.addEventListener("input", () => {
+              if (!fullEdit) return;
+              const val = Math.max(0, parseDecimalInput(tgtInp.value));
+              if (!rules[tierName]) rules[tierName] = { penalty: 0, target: 0 };
+              rules[tierName].target = val;
+              queueItemPatch("tier_rule_update", { tier: tierName, target: val }, 140);
+            });
+
+            listWrap.appendChild(row);
+          });
+
+          groupCard.appendChild(listWrap);
+          groupsWrapper.appendChild(groupCard);
+        });
+
+        container.appendChild(groupsWrapper);
+        if (preserveFocus) restoreFocusSnapshot(focusSnap);
+        return;
+      }
 
       tierGroups.forEach(grp => {
         const subTiers = grp.tiers || [];
@@ -7238,6 +7395,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const chParam = `channel=${encodeURIComponent(currentChannel)}`;
 
       if (currentMode === "tiers") {
+        if (tierSubTab === "settings") {
+          if (!confirm("티어별 감점 및 목표점수 규칙을 기본값으로 초기화하시겠습니까?")) return;
+          state.tier_rules = JSON.parse(JSON.stringify(TIER_STAT_RULES));
+          if (state.data) state.data.tier_rules = state.tier_rules;
+          renderTierBoard(false);
+          queueItemPatch("tier_rules_reset", {}, 40);
+          document.getElementById("saveStatus").textContent = "티어 규칙 초기화 완료";
+          return;
+        }
         if (!confirm("통합 티어표를 기본값으로 초기화하시겠습니까?")) return;
         const res = await fetch(`/api/tier-board/reset?${chParam}`, {
           method: "POST",
@@ -7333,6 +7499,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (fresh.tier_board) {
         state.tier_board = fresh.tier_board;
         state.data.tier_board = fresh.tier_board;
+      }
+      if (fresh.tier_rules) {
+        state.tier_rules = fresh.tier_rules;
+        state.data.tier_rules = fresh.tier_rules;
       }
       if (state.data.scoreboard) {
         const serverView = state.data.scoreboard.view_style;
