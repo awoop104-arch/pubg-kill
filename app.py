@@ -6224,12 +6224,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const perMemberKills = Array.from({ length: maxMembers }, () => 0);
       const perMemberDeaths = Array.from({ length: maxMembers }, () => 0);
       const perMemberDamage = Array.from({ length: maxMembers }, () => 0);
+      const perMemberDamageBonus = Array.from({ length: maxMembers }, () => 0);
+      const perMemberDamageRemainder = Array.from({ length: maxMembers }, () => 0);
       const perMemberPenalty = Array.from({ length: maxMembers }, () => 0);
       const perMemberNet = Array.from({ length: maxMembers }, () => 0);
 
       let totalKills = 0;
       let totalDeaths = 0;
       let totalDamage = 0;
+      let totalPersonalDamageBonus = 0;
+      let totalRemainderDamageSum = 0;
+      let totalRemainderDamageBonus = 0;
       let totalDamageBonusKills = 0;
       let totalPenalty = 0;
       let totalMapBonus = 0;
@@ -6257,6 +6262,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
         let roundKills = 0;
         let roundPenalty = 0;
         let roundDamage = 0;
+        let roundPersonalBonus = 0;
+        let roundRemainderSum = 0;
 
         for (let s = 0; s < maxMembers; s++) {
           const kVal = parseDecimalInput(killsArr[s]);
@@ -6264,11 +6271,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const penUnit = Math.abs(roster.slots[s].penalty || 0);
           const penVal = isDead ? penUnit : 0;
           const damageVal = Math.max(0, parseDecimalInput(damagesArr[s]));
+          const pBonus = Math.floor(damageVal / 100);
+          const pRemainder = damageVal % 100;
 
           perMemberDamage[s] += damageVal;
+          perMemberDamageBonus[s] += pBonus;
+          perMemberDamageRemainder[s] += pRemainder;
           roundDamage += damageVal;
+          roundPersonalBonus += pBonus;
+          roundRemainderSum += pRemainder;
+
           perMemberKills[s] += kVal;
-          perMemberNet[s] += kVal;
           if (isDead) {
             perMemberDeaths[s] += 1;
             perMemberPenalty[s] += penUnit;
@@ -6277,22 +6290,37 @@ HTML_PAGE = r"""<!DOCTYPE html>
           roundKills += kVal;
         }
 
-        const damageBonusKills = Math.floor(roundDamage / 100);
+        const roundRemainderBonus = Math.floor(roundRemainderSum / 100);
+        const damageBonusKills = roundPersonalBonus + roundRemainderBonus;
         const roundNet = roundKills + damageBonusKills - roundPenalty + mapBonus;
-        roundTotals.push({ r, roundKills, roundPenalty, mapBonus, roundDamage, damageBonusKills, roundNet });
+        roundTotals.push({
+          r,
+          roundKills,
+          roundPenalty,
+          mapBonus,
+          roundDamage,
+          roundPersonalBonus,
+          roundRemainderSum,
+          roundRemainderBonus,
+          damageBonusKills,
+          roundNet
+        });
 
         totalKills += roundKills;
         totalDamage += roundDamage;
+        totalPersonalDamageBonus += roundPersonalBonus;
+        totalRemainderDamageSum += roundRemainderSum;
+        totalRemainderDamageBonus += roundRemainderBonus;
         totalDamageBonusKills += damageBonusKills;
         totalPenalty += roundPenalty;
         totalMapBonus += mapBonus;
       }
 
       for (let s = 0; s < maxMembers; s++) {
-        perMemberNet[s] = perMemberKills[s] - perMemberPenalty[s];
+        perMemberNet[s] = perMemberKills[s] + perMemberDamageBonus[s] - perMemberPenalty[s];
       }
 
-      const netScore = totalKills + totalDamageBonusKills - totalPenalty + totalMapBonus + totalChicken + totalHandicap + bulpanCount;
+      const netScore = totalKills + totalPersonalDamageBonus + totalRemainderDamageBonus - totalPenalty + totalMapBonus + totalChicken + totalHandicap + bulpanCount;
       const targetScore = getTeamTargetScore(sb, modeKey, tIdx);
       const pctNum = targetScore > 0 ? (netScore / targetScore) * 100 : 0;
 
@@ -6304,11 +6332,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
         perMemberKills,
         perMemberDeaths,
         perMemberDamage,
+        perMemberDamageBonus,
+        perMemberDamageRemainder,
         perMemberPenalty,
         perMemberNet,
         totalKills,
         totalDeaths,
         totalDamage,
+        totalPersonalDamageBonus,
+        totalRemainderDamageSum,
+        totalRemainderDamageBonus,
         totalDamageBonusKills,
         totalPenalty,
         totalMapBonus,
@@ -6336,6 +6369,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
 
       const memberRowsHtml = stats.slots.map((slot, sIdx) => {
         const killVal = stats.perMemberKills[sIdx] || 0;
+        const pDmgBonus = stats.perMemberDamageBonus[sIdx] || 0;
         const penVal = stats.perMemberPenalty[sIdx] || 0;
         const netVal = stats.perMemberNet[sIdx] || 0;
         const pTarget = slot.personalTarget || 0;
@@ -6345,7 +6379,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
         return `
           <div class="mefun-ck-member-row">
             <span class="mefun-ck-member-name">${escapeHtml(slot.name)}</span>
-            <span class="mefun-ck-member-score">${formatNumberDisplay(netVal)} (${formatNumberDisplay(killVal)} - ${formatNumberDisplay(penVal)})${escapeHtml(personalPctStr)}</span>
+            <span class="mefun-ck-member-score">${formatNumberDisplay(netVal)} (${formatNumberDisplay(killVal)}+${formatNumberDisplay(pDmgBonus)}-${formatNumberDisplay(penVal)})${escapeHtml(personalPctStr)}</span>
           </div>
         `;
       }).join("");
@@ -6370,7 +6404,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       if (showMapBonus) {
         bonusParts.push(`<span>🍗 +${formatNumberDisplay(stats.totalMapBonus)}</span>`);
       }
-      bonusParts.push(`<span>⭐ +${formatNumberDisplay(stats.totalDamageBonusKills)}</span>`);
+      bonusParts.push(`<span>⭐ +${formatNumberDisplay(stats.totalPersonalDamageBonus)} (잔여 +${formatNumberDisplay(stats.totalRemainderDamageBonus)})</span>`);
       if (showBulpan) {
         bonusParts.push(`<span>🔥 ${stats.bulpanCount}</span>`);
       }
@@ -6579,7 +6613,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
           `;
         }).join("");
 
-        const subHeadersHtml = st.slots.map(() => `<th>킬</th><th>데스</th><th>딜</th>`).join("");
+        const subHeadersHtml = st.slots.map(() => `<th>킬</th><th>딜</th><th>데스</th>`).join("");
         const mapHeaderHtml = showMapBonus ? `<th>맵체크</th>` : "";
 
         const rowsHtml = [];
@@ -6633,20 +6667,6 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
                 />
               </td>
               <td>
-                <span class="death-cell-wrap">
-                  <input
-                    type="checkbox"
-                    class="death-chk"
-                    data-sb-death="1"
-                    data-t-idx="${st.tIdx}"
-                    data-r-num="${r}"
-                    data-s-idx="${s}"
-                    ${isDead ? "checked" : ""}
-                  />
-                  ${penUnit > 0 ? `<span class="pen-tag">-${formatNumberDisplay(penUnit)}</span>` : ""}
-                </span>
-              </td>
-              <td>
                 <input
                   type="number"
                   class="kill-input damage-input"
@@ -6660,13 +6680,33 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
                   placeholder="0"
                 />
               </td>
+              <td>
+                <span class="death-cell-wrap">
+                  <input
+                    type="checkbox"
+                    class="death-chk"
+                    data-sb-death="1"
+                    data-t-idx="${st.tIdx}"
+                    data-r-num="${r}"
+                    data-s-idx="${s}"
+                    ${isDead ? "checked" : ""}
+                  />
+                  ${penUnit > 0 ? `<span class="pen-tag">-${formatNumberDisplay(penUnit)}</span>` : ""}
+                </span>
+              </td>
             `);
           }
 
           const mapBonus = (bigChecked ? (parseInt(sb.big_map_points, 10) || 0) : 0)
             + (smallChecked ? (parseInt(sb.small_map_points, 10) || 0) : 0);
-          const roundDamage = Array.from({ length: maxMembers }, (_, s) => Math.max(0, parseDecimalInput(damagesArr[s]))).reduce((a, b) => a + b, 0);
-          const damageBonusKills = Math.floor(roundDamage / 100);
+          let roundPersonalBonus = 0;
+          let roundRemainderSum = 0;
+          for (let s = 0; s < maxMembers; s++) {
+            const dmgVal = Math.max(0, parseDecimalInput(damagesArr[s]));
+            roundPersonalBonus += Math.floor(dmgVal / 100);
+            roundRemainderSum += (dmgVal % 100);
+          }
+          const damageBonusKills = roundPersonalBonus + Math.floor(roundRemainderSum / 100);
           const roundSum = rKills + damageBonusKills - rPen + mapBonus;
 
           const mapTdHtml = showMapBonus ? `
@@ -6674,11 +6714,11 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
               <span class="map-chk-group">
                 <label class="map-chk-label" title="배틀로얄">
                   <input type="checkbox" class="map-chk" data-sb-map="big_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${bigChecked ? "checked" : ""} />
-                  <span>대</span>
+                  <span>배</span>
                 </label>
                 <label class="map-chk-label" title="사녹">
                   <input type="checkbox" class="map-chk" data-sb-map="small_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${smallChecked ? "checked" : ""} />
-                  <span>소</span>
+                  <span>사</span>
                 </label>
               </span>
             </td>
