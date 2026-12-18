@@ -6405,7 +6405,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       if (showMapBonus) {
         bonusParts.push(`<span>🍗 +${formatNumberDisplay(stats.totalMapBonus)}</span>`);
       }
-      bonusParts.push(`<span>⭐ +${formatNumberDisplay(stats.totalRemainderDamageBonus)})</span>`);
+      bonusParts.push(`<span>⭐ +${formatNumberDisplay(stats.totalRemainderDamageBonus)}</span>`);
       if (showBulpan) {
         bonusParts.push(`<span>🔥 ${stats.bulpanCount}</span>`);
       }
