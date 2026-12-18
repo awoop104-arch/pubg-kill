@@ -3340,7 +3340,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div class="qp-header">
         <div>
           <span class="qp-title" id="qpChannelTitle">채널 빠른 팀 세팅</span>
-          <span class="info-text" style="margin-left:8px;">멤버 입력 시 티어·감점·합목표점수 자동 계산</span>
+          <span class="info-text" style="margin-left:8px;">멤버 입력 시 티어·데스·합목표점수 자동 계산</span>
         </div>
         <button type="button" onclick="closeQuickPopup()">닫기 ×</button>
       </div>
@@ -3577,15 +3577,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const badgeEl = document.getElementById(`qp-mstat-${tIdx}-${md.sIdx}`);
         if (!badgeEl) return;
         if (!md.name) {
-          badgeEl.textContent = "티어 - · 감점 0 · 목표 0";
+          badgeEl.textContent = "티어 - · 데스 0 · 목표 0";
         } else {
-          badgeEl.textContent = `${md.tier} · 감점 ${formatNumberDisplay(md.penalty)} · 목표 ${formatNumberDisplay(md.target)}`;
+          badgeEl.textContent = `${md.tier} · 데스 ${formatNumberDisplay(md.penalty)} · 목표 ${formatNumberDisplay(md.target)}`;
         }
       });
 
       const footEl = document.getElementById(`qp-tfoot-${tIdx}`);
       if (footEl) {
-        footEl.textContent = `팀 총합 감점: ${formatNumberDisplay(sumObj.totalPenalty)} · 합목표점수: ${formatNumberDisplay(sumObj.totalTarget)}`;
+        footEl.textContent = `팀 총합 데스: ${formatNumberDisplay(sumObj.totalPenalty)} · 합목표점수: ${formatNumberDisplay(sumObj.totalTarget)}`;
       }
     }
 
@@ -3620,8 +3620,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
             : (tEntry.members[sIdx] || "");
           const md = sumObj.memberDetails[sIdx];
           const statText = md.name
-            ? `${md.tier} · 감점 ${formatNumberDisplay(md.penalty)} · 목표 ${formatNumberDisplay(md.target)}`
-            : "티어 - · 감점 0 · 목표 0";
+            ? `${md.tier} · 데스 ${formatNumberDisplay(md.penalty)} · 목표 ${formatNumberDisplay(md.target)}`
+            : "티어 - · 데스 0 · 목표 0";
 
           memberRowsHtml.push(`
             <div class="qp-member-line">
@@ -3655,7 +3655,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               <span class="qp-team-totals">${tIdx + 1}팀</span>
             </div>
             ${memberRowsHtml.join("")}
-            <div class="qp-team-foot" id="qp-tfoot-${tIdx}">팀 총합 감점: ${formatNumberDisplay(sumObj.totalPenalty)} · 합목표점수: ${formatNumberDisplay(sumObj.totalTarget)}</div>
+            <div class="qp-team-foot" id="qp-tfoot-${tIdx}">팀 총합 데스: ${formatNumberDisplay(sumObj.totalPenalty)} · 합목표점수: ${formatNumberDisplay(sumObj.totalTarget)}</div>
           </div>
         `);
       }
@@ -5963,7 +5963,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const mData = getModeData(activeTeamMode);
         const teamCount = Math.max(2, Math.min(10, mData.team_count || 2));
         document.getElementById("modeInfo").textContent =
-          `[${chLabel} · 점수판 · ${tMeta.label}] 팀 ${teamCount}개 · 1~${state.max_rounds}R · 데스 감점 반영`;
+          `[${chLabel} · 점수판 · ${tMeta.label}] 팀 ${teamCount}개 · 1~${state.max_rounds}R · 데스 반영`;
 
         const showTeamPct = Boolean(sb.show_team_pct);
         const showPersonalPct = Boolean(sb.show_personal_pct);
@@ -5984,11 +5984,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           </div>
           ${showMapBonus ? `
             <label class="target-inline" for="sbBigMapPtsInput">
-              <span>대맵</span>
+              <span>배</span>
               <input type="number" id="sbBigMapPtsInput" class="pts-input" min="0" max="999" value="${sb.big_map_points}" onchange="changeMapBonusPoints('big', this.value)" />
             </label>
             <label class="target-inline" for="sbSmallMapPtsInput">
-              <span>소맵</span>
+              <span>사</span>
               <input type="number" id="sbSmallMapPtsInput" class="pts-input" min="0" max="999" value="${sb.small_map_points}" onchange="changeMapBonusPoints('small', this.value)" />
             </label>
           ` : ""}
@@ -6279,7 +6279,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       };
     }
 
-    function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct, isSideCompact = false) {
+function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct, isSideCompact = false) {
       const accentColor = getTeamAccentColor(stats.tIdx);
       const pctText = formatPctDisplay(stats.netScore, stats.targetScore);
       const sortedAll = [...allStats].sort((a, b) => {
@@ -6291,6 +6291,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const showMapBonus = isMefunCkChannel(currentChannel);
 
       const memberRowsHtml = stats.slots.map((slot, sIdx) => {
+        const killVal = stats.perMemberKills[sIdx] || 0;
+        const penVal = stats.perMemberPenalty[sIdx] || 0;
         const netVal = stats.perMemberNet[sIdx] || 0;
         const pTarget = slot.personalTarget || 0;
         const personalPctStr = (showPersonalPct && pTarget > 0)
@@ -6299,7 +6301,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         return `
           <div class="mefun-ck-member-row">
             <span class="mefun-ck-member-name">${escapeHtml(slot.name)}</span>
-            <span class="mefun-ck-member-score">${formatNumberDisplay(netVal)}점${escapeHtml(personalPctStr)}</span>
+            <span class="mefun-ck-member-score">${formatNumberDisplay(netVal)} (${formatNumberDisplay(killVal)} - ${formatNumberDisplay(penVal)})${escapeHtml(personalPctStr)}</span>
           </div>
         `;
       }).join("");
@@ -6320,11 +6322,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
         `;
       }).join("");
 
-      const bonusFootHtml = showMapBonus
+      const bonusParts = [];
+      if (showMapBonus) {
+        bonusParts.push(`<span>🍗 +${formatNumberDisplay(stats.totalMapBonus)}</span>`);
+      }
+      if (showBulpan) {
+        bonusParts.push(`<span>불판 ${stats.bulpanCount}판</span>`);
+      }
+      const bonusFootHtml = bonusParts.length > 0
         ? `
           <div class="mefun-ck-bonus-foot">
-            <span>맵보너스</span>
-            <span>+${formatNumberDisplay(stats.totalMapBonus)}</span>
+            ${bonusParts.join("")}
           </div>
         `
         : "";
@@ -6347,8 +6355,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <div class="mefun-ck-right">
               <div class="mefun-ck-right-top">
                 <div class="mefun-ck-stat-cell">
-                  <div class="mefun-ck-small-lbl">${showBulpan ? "불판" : "총합"}</div>
-                  <div class="mefun-ck-big-val">${showBulpan ? `${stats.bulpanCount}판` : `${formatNumberDisplay(stats.netScore)}점`}</div>
+                  <div class="mefun-ck-small-lbl">총합</div>
+                  <div class="mefun-ck-big-val">${formatNumberDisplay(stats.netScore)}점</div>
                 </div>
                 <div class="mefun-ck-stat-cell">
                   <div class="mefun-ck-small-lbl">${showTeamPct ? "달성률" : "순위"}</div>
@@ -6365,17 +6373,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     function buildVsCompareBoardHtml(allStats, showTeamPct, showPersonalPct) {
-      const showBulpan = hasBulpanFeature(currentChannel);
       const colsHtml = allStats.map(st => {
         const accentColor = getTeamAccentColor(st.tIdx);
         const pctText = formatPctDisplay(st.netScore, st.targetScore);
         const membersHtml = st.slots.map((slot, sIdx) => {
+          const killVal = st.perMemberKills[sIdx] || 0;
+          const penVal = st.perMemberPenalty[sIdx] || 0;
           const netVal = st.perMemberNet[sIdx] || 0;
           const pTarget = slot.personalTarget || 0;
           const pPct = (showPersonalPct && pTarget > 0) ? ` (${formatPctDisplay(netVal, pTarget)})` : "";
           return `
             <div class="vs-member-line">
-              ${escapeHtml(slot.name)} <span class="vs-member-sub">${formatNumberDisplay(netVal)}점${escapeHtml(pPct)}</span>
+              ${escapeHtml(slot.name)} <span class="vs-member-sub">${formatNumberDisplay(netVal)} (${formatNumberDisplay(killVal)} - ${formatNumberDisplay(penVal)})${escapeHtml(pPct)}</span>
             </div>
           `;
         }).join("");
@@ -6390,7 +6399,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               ${membersHtml}
             </div>
             <div class="vs-foot-row">
-              <span>${showBulpan ? `불판 ${st.bulpanCount}` : `합계 ${formatNumberDisplay(st.netScore)}점`}</span>
+              <span>합계 ${formatNumberDisplay(st.netScore)}점</span>
               ${showTeamPct ? `<span>· ${escapeHtml(pctText)}</span>` : ""}
             </div>
           </div>
@@ -6498,7 +6507,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           </div>
           <div class="sb-team-totals" id="sbTeamTotals-${st.tIdx}">
             <span>킬 ${formatNumberDisplay(st.totalKills)}</span>
-            <span>데스감점 -${formatNumberDisplay(st.totalPenalty)}</span>
+            <span>데스 -${formatNumberDisplay(st.totalPenalty)}</span>
             ${showMapBonus ? `<span>맵 +${formatNumberDisplay(st.totalMapBonus)}</span>` : ""}
             ${showBulpan ? `<span>불판 ${st.bulpanCount}</span>` : ""}
             <span>합계 ${formatNumberDisplay(st.netScore)}</span>
@@ -6596,11 +6605,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const mapTdHtml = showMapBonus ? `
             <td>
               <span class="map-chk-group">
-                <label class="map-chk-label" title="대맵">
+                <label class="map-chk-label" title="배틀로얄">
                   <input type="checkbox" class="map-chk" data-sb-map="big_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${bigChecked ? "checked" : ""} />
                   <span>대</span>
                 </label>
-                <label class="map-chk-label" title="소맵">
+                <label class="map-chk-label" title="사녹">
                   <input type="checkbox" class="map-chk" data-sb-map="small_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${smallChecked ? "checked" : ""} />
                   <span>소</span>
                 </label>
@@ -6796,7 +6805,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const pctText = formatPctDisplay(st.netScore, st.targetScore);
         totalsEl.innerHTML = `
           <span>킬 ${formatNumberDisplay(st.totalKills)}</span>
-          <span>데스감점 -${formatNumberDisplay(st.totalPenalty)}</span>
+          <span>데스 -${formatNumberDisplay(st.totalPenalty)}</span>
           ${showMapBonus ? `<span>맵 +${formatNumberDisplay(st.totalMapBonus)}</span>` : ""}
           ${showBulpan ? `<span>불판 ${st.bulpanCount}</span>` : ""}
           <span>합계 ${formatNumberDisplay(st.netScore)}</span>
@@ -6944,7 +6953,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <span class="slot-label">#${s + 1}</span>
             <input type="text" class="member-name" data-field-key="${nameKey}" data-role="name" placeholder="멤버 이름" value="${escapeHtml(nameVal)}" ${fullEdit ? "" : "disabled"} />
             <select data-field-key="${tierKey}" data-role="tier" ${fullEdit ? "" : "disabled"}>${tierOptionsHtml}</select>
-            <span class="field-label">감점</span>
+            <span class="field-label">데스</span>
             <input type="number" class="stat-num-input" step="0.5" data-field-key="${penKey}" data-role="penalty" value="${escapeHtml(String(penVal))}" ${fullEdit ? "" : "disabled"} />
             <span class="field-label">핸디</span>
             <input type="number" class="stat-num-input" step="0.5" data-field-key="${hanKey}" data-role="handicap" value="${escapeHtml(String(hanVal))}" ${fullEdit ? "" : "disabled"} />
@@ -6972,7 +6981,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
               ptSum += Math.max(0, parseFloat(rObj.ptInp.value) || 0);
             });
             const teamSum = hanSum - penSum;
-            const summaryStr = `인원 ${active}명 | 감점 ${formatNumberDisplay(penSum)} | 핸디 ${formatNumberDisplay(hanSum)} | 합계 ${formatNumberDisplay(teamSum)} | 목표합 ${formatNumberDisplay(ptSum)}`;
+            const summaryStr = `인원 ${active}명 | 데스 ${formatNumberDisplay(penSum)} | 핸디 ${formatNumberDisplay(hanSum)} | 합계 ${formatNumberDisplay(teamSum)} | 목표합 ${formatNumberDisplay(ptSum)}`;
             const sumEl = document.getElementById(`teamSummary-${t}`);
             if (sumEl) sumEl.textContent = summaryStr;
             const teamObj = ensureTeamObject(currentMode, t);
@@ -7053,7 +7062,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const metrics = calculateTeamRosterMetrics(currentMode, t, maxMembers);
         const sumEl = header.querySelector(`#teamSummary-${t}`);
         if (sumEl && !savedTeam.summary) {
-          sumEl.textContent = `인원 ${metrics.activeMembers}명 | 감점 ${formatNumberDisplay(metrics.penalty)} | 핸디 ${formatNumberDisplay(metrics.handicap)} | 합계 ${formatNumberDisplay(metrics.teamSum)} | 목표합 ${formatNumberDisplay(metrics.targetKillSum)}`;
+          sumEl.textContent = `인원 ${metrics.activeMembers}명 | 데스 ${formatNumberDisplay(metrics.penalty)} | 핸디 ${formatNumberDisplay(metrics.handicap)} | 합계 ${formatNumberDisplay(metrics.teamSum)} | 목표합 ${formatNumberDisplay(metrics.targetKillSum)}`;
         }
 
         if (isCompleted && snap) {
@@ -7061,7 +7070,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           statBar.className = "completed-stat-bar";
           statBar.innerHTML = `
             <div class="completed-stat-chip">합계<span>${formatNumberDisplay(snap.teamSum)}</span></div>
-            <div class="completed-stat-chip">감점<span>${formatNumberDisplay(snap.penalty)}</span></div>
+            <div class="completed-stat-chip">데스<span>${formatNumberDisplay(snap.penalty)}</span></div>
             <div class="completed-stat-chip">핸디<span>${formatNumberDisplay(snap.handicap)}</span></div>
             <div class="completed-stat-chip">목표점수<span>${formatNumberDisplay(snap.targetScore)}</span></div>
           `;
