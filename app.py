@@ -46,17 +46,22 @@ CHANNELS = [
     ("kill1", "점수제 킬내기 1번방", "점수제 매치 #1"),
     ("kill2", "점수제 킬내기 2번방", "점수제 매치 #2"),
     ("kill3", "점수제 킬내기 3번방", "점수제 매치 #3"),
-    ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
     ("mefun_ck2", "퍼센트 킬내기 1번방", "퍼센트 매치 #1"),
     ("mefun_ck3", "퍼센트 킬내기 2번방", "퍼센트 매치 #2"),
     ("mefun_ck4", "퍼센트 킬내기 3번방", "퍼센트 매치 #3"),
+    ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
 ]
 VALID_CHANNELS = {cid for cid, _, _ in CHANNELS}
-MEFUN_CK_CHANNELS = {"mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"}
+MEFUN_CK_CHANNELS = {"kill1", "kill2", "kill3", "mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"}
+BULPAN_CHANNELS = {"mefun_ck"}
 
 
 def is_mefun_ck_channel(ch_id: str) -> bool:
-    return ch_id in MEFUN_CK_CHANNELS
+    return ch_id in VALID_CHANNELS
+
+
+def has_bulpan_channel(ch_id: str) -> bool:
+    return ch_id in BULPAN_CHANNELS
 
 
 MODES = [
@@ -1068,7 +1073,7 @@ def patch_item(payload: PatchItemPayload, request: Request, channel: str = "kill
                 raise HTTPException(status_code=400, detail="지원하지 않는 모드입니다.")
             t_idx = max(0, int(d.get("t_idx", 0)))
             sb["rounds_by_mode"][mode][f"t{t_idx}"] = {}
-            if not is_mefun_ck_channel(ch_id):
+            if not has_bulpan_channel(ch_id):
                 sb["team_bulpan_by_mode"][mode][f"t{t_idx}"] = 0
             if ch_id != "mefun_ck":
                 sb["team_extra_bonus_by_mode"][mode][f"t{t_idx}"] = 0
@@ -3420,16 +3425,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
       kill1: "점수제 킬내기 1번방",
       kill2: "점수제 킬내기 2번방",
       kill3: "점수제 킬내기 3번방",
-      mefun_ck: "메펀CK방",
       mefun_ck2: "퍼센트 킬내기 1번방",
       mefun_ck3: "퍼센트 킬내기 2번방",
-      mefun_ck4: "퍼센트 킬내기 3번방"
+      mefun_ck4: "퍼센트 킬내기 3번방",
+      mefun_ck: "메펀CK방"
     };
-    const MEFUN_CK_CHANNEL_IDS = new Set(["mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"]);
     const BULPAN_CHANNEL_IDS = new Set(["mefun_ck"]);
 
     function isMefunCkChannel(chId) {
-      return MEFUN_CK_CHANNEL_IDS.has(chId);
+      return Boolean(chId && Object.prototype.hasOwnProperty.call(CHANNEL_LABELS, chId));
     }
 
     function hasBulpanFeature(chId) {
@@ -3437,7 +3441,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     function hasExtraBonusFeature(chId) {
-      return chId !== "mefun_ck";
+      return Boolean(chId && Object.prototype.hasOwnProperty.call(CHANNEL_LABELS, chId));
     }
 
     const LOTTERY_TIER_KEYS = ["1티어", "2티어", "3티어", "4티어"];
@@ -6044,7 +6048,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           `[${chLabel} · 티어표] 전 채널 통합 사용`;
         leftEl.innerHTML = `
           <strong>통합 티어표</strong>
-          <span class="info-text">0티어~4티어(최상/상/중/하) 및 씨앗 관리</span>
+          <span class="info-text">0티어~4티어(최상/상/중/하)</span>
         `;
         resetBtn.textContent = "초기화";
         return;
@@ -6070,11 +6074,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div class="pct-opt-group" title="퍼센트 표기 선택">
             <label class="pct-chk-label" for="sbShowTeamPctChk">
               <input type="checkbox" id="sbShowTeamPctChk" ${showTeamPct ? "checked" : ""} onchange="toggleScoreboardPctOption('team', this.checked)" />
-              <span>팀%</span>
+              <span>팀</span>
             </label>
             <label class="pct-chk-label" for="sbShowPersonalPctChk">
               <input type="checkbox" id="sbShowPersonalPctChk" ${showPersonalPct ? "checked" : ""} onchange="toggleScoreboardPctOption('personal', this.checked)" />
-              <span>개인%</span>
+              <span>개인</span>
             </label>
           </div>
           ${showMapBonus ? `
@@ -6438,12 +6442,16 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
 
       const bonusParts = [];
       if (showMapBonus) {
-        bonusParts.push(`<span>🍗 +${formatNumberDisplay(stats.totalMapBonus)}</span>`);
-        if (showExtraBonus) {
-          const eb = stats.extraBonus || 0;
-          const ebSign = eb >= 0 ? "+" : "";
-          bonusParts.push(`<span>🎁 ${ebSign}${formatNumberDisplay(eb)}</span>`);
-        }
+        const eb = stats.extraBonus || 0;
+        const ebSign = eb >= 0 ? "+" : "";
+        const chickenWithExtra = showExtraBonus
+          ? `🍗 +${formatNumberDisplay(stats.totalMapBonus)} (🎁 ${ebSign}${formatNumberDisplay(eb)})`
+          : `🍗 +${formatNumberDisplay(stats.totalMapBonus)}`;
+        bonusParts.push(`<span>${chickenWithExtra}</span>`);
+      } else if (showExtraBonus) {
+        const eb = stats.extraBonus || 0;
+        const ebSign = eb >= 0 ? "+" : "";
+        bonusParts.push(`<span>🎁 ${ebSign}${formatNumberDisplay(eb)}</span>`);
       }
       if (showBulpan) {
         bonusParts.push(`<span>🔥 ${stats.bulpanCount}</span>`);
@@ -6676,7 +6684,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
           `;
         }).join("");
 
-        const subHeadersHtml = st.slots.map(() => `<th>킬</th><th>데스</th><th>딜</th>`).join("");
+        const subHeadersHtml = st.slots.map(() => `<th>킬</th><th>딜</th><th>데스</th>`).join("");
         const mapHeaderHtml = showMapBonus ? `<th>맵체크</th>` : "";
 
         const rowsHtml = [];
@@ -6730,20 +6738,6 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
                 />
               </td>
               <td>
-                <span class="death-cell-wrap">
-                  <input
-                    type="checkbox"
-                    class="death-chk"
-                    data-sb-death="1"
-                    data-t-idx="${st.tIdx}"
-                    data-r-num="${r}"
-                    data-s-idx="${s}"
-                    ${isDead ? "checked" : ""}
-                  />
-                  ${penUnit > 0 ? `<span class="pen-tag">-${formatNumberDisplay(penUnit)}</span>` : ""}
-                </span>
-              </td>
-              <td>
                 <input
                   type="number"
                   class="kill-input damage-input"
@@ -6757,7 +6751,21 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
                   placeholder="0"
                 />
               </td>
-            `);
+            <td>
+                <span class="death-cell-wrap">
+                  <input
+                    type="checkbox"
+                    class="death-chk"
+                    data-sb-death="1"
+                    data-t-idx="${st.tIdx}"
+                    data-r-num="${r}"
+                    data-s-idx="${s}"
+                    ${isDead ? "checked" : ""}
+                  />
+                  ${penUnit > 0 ? `<span class="pen-tag">-${formatNumberDisplay(penUnit)}</span>` : ""}
+                </span>
+              </td>
+              `);
           }
 
           const mapBonus = (bigChecked ? (parseInt(sb.big_map_points, 10) || 0) : 0)
@@ -7028,7 +7036,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       const activeTeamMode = sb.active_team_mode || "solo";
       if (!sb.rounds_by_mode[activeTeamMode]) sb.rounds_by_mode[activeTeamMode] = {};
       sb.rounds_by_mode[activeTeamMode][`t${tIdx}`] = {};
-      if (!isMefunCkChannel(currentChannel)) {
+      if (!hasBulpanFeature(currentChannel)) {
         setTeamBulpanCount(sb, activeTeamMode, tIdx, 0);
       }
       if (currentChannel !== "mefun_ck") {
