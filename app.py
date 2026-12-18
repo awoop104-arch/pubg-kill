@@ -46,10 +46,10 @@ CHANNELS = [
     ("kill1", "킬내기 1번방", "킬내기 매치 #1"),
     ("kill2", "킬내기 2번방", "킬내기 매치 #2"),
     ("kill3", "킬내기 3번방", "킬내기 매치 #3"),
-    ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
     ("mefun_ck2", "킬내기 4번방", "킬내기 매치 #4"),
     ("mefun_ck3", "킬내기 5번방", "킬내기 매치 #5"),
     ("mefun_ck4", "킬내기 6번방", "킬내기 매치 #6"),
+    ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
 ]
 VALID_CHANNELS = {cid for cid, _, _ in CHANNELS}
 MEFUN_CK_CHANNELS = {"mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"}
@@ -3392,10 +3392,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       kill1: "킬내기 1번방",
       kill2: "킬내기 2번방",
       kill3: "킬내기 3번방",
-      mefun_ck: "메펀CK방",
       mefun_ck2: "킬내기 4번방",
       mefun_ck3: "킬내기 5번방",
-      mefun_ck4: "킬내기 6번방"
+      mefun_ck4: "킬내기 6번방",
+      mefun_ck: "메펀CK방"
     };
     const MEFUN_CK_CHANNEL_IDS = new Set(["mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"]);
     const BULPAN_CHANNEL_IDS = new Set(["mefun_ck"]);
@@ -5995,7 +5995,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
         const showTeamPct = Boolean(sb.show_team_pct);
         const showPersonalPct = Boolean(sb.show_personal_pct);
-        const showMapBonus = isMefunCkChannel(currentChannel);
+        const showMapBonus = true;
 
         leftEl.innerHTML = `
           <strong>모드</strong>
@@ -6217,7 +6217,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const roster = getTeamRosterLookup(modeKey, tIdx, maxMembers);
       const modeRounds = sb.rounds_by_mode[modeKey] || {};
       const tMap = modeRounds[`t${tIdx}`] || {};
-      const showMapBonus = isMefunCkChannel(currentChannel);
+      const showMapBonus = true;
       const bigPts = showMapBonus ? (parseInt(sb.big_map_points, 10) || 0) : 0;
       const smallPts = showMapBonus ? (parseInt(sb.small_map_points, 10) || 0) : 0;
 
@@ -6332,7 +6332,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       });
       const myRank = sortedAll.findIndex(x => x.tIdx === stats.tIdx) + 1;
       const showBulpan = hasBulpanFeature(currentChannel);
-      const showMapBonus = isMefunCkChannel(currentChannel);
+      const showMapBonus = true;
 
       const memberRowsHtml = stats.slots.map((slot, sIdx) => {
         const killVal = stats.perMemberKills[sIdx] || 0;
@@ -6370,11 +6370,9 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       if (showMapBonus) {
         bonusParts.push(`<span>🍗 +${formatNumberDisplay(stats.totalMapBonus)}</span>`);
       }
+      bonusParts.push(`<span>⭐ +${formatNumberDisplay(stats.totalDamageBonusKills)}</span>`);
       if (showBulpan) {
         bonusParts.push(`<span>🔥 ${stats.bulpanCount}</span>`);
-      }
-      if (stats.totalDamageBonusKills > 0) {
-        bonusParts.push(`<span>⭐ +${formatNumberDisplay(stats.totalDamageBonusKills)}</span>`);
       }
       const bonusFootHtml = bonusParts.length > 0
         ? `
@@ -6472,7 +6470,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       const showTeamPct = Boolean(sb.show_team_pct);
       const showPersonalPct = Boolean(sb.show_personal_pct);
       const showBulpan = hasBulpanFeature(currentChannel);
-      const showMapBonus = isMefunCkChannel(currentChannel);
+      const showMapBonus = true;
 
       const container = document.getElementById("mainContent");
       container.innerHTML = "";
@@ -6873,7 +6871,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       const showTeamPct = Boolean(sb.show_team_pct);
       const showPersonalPct = Boolean(sb.show_personal_pct);
       const showBulpan = hasBulpanFeature(currentChannel);
-      const showMapBonus = isMefunCkChannel(currentChannel);
+      const showMapBonus = true;
 
       const allStats = [];
       for (let t = 0; t < teamCount; t++) {
