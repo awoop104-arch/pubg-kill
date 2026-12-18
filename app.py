@@ -43,13 +43,13 @@ def bump_state_version() -> int:
 CHANNEL_PRESENCE: dict[str, dict[str, float]] = {}
 
 CHANNELS = [
-    ("kill1", "킬내기 1번방", "킬내기 매치 #1"),
-    ("kill2", "킬내기 2번방", "킬내기 매치 #2"),
-    ("kill3", "킬내기 3번방", "킬내기 매치 #3"),
+    ("kill1", "점수제 킬내기 1번방", "점수제 매치 #1"),
+    ("kill2", "점수제 킬내기 2번방", "점수제 매치 #2"),
+    ("kill3", "점수제 킬내기 3번방", "점수제 매치 #3"),
     ("mefun_ck", "메펀CK방", "메펀 CK 전용"),
-    ("mefun_ck2", "킬내기 4번방", "킬내기 매치 #4"),
-    ("mefun_ck3", "킬내기 5번방", "킬내기 매치 #5"),
-    ("mefun_ck4", "킬내기 6번방", "킬내기 매치 #6"),
+    ("mefun_ck2", "퍼센트 킬내기 1번방", "퍼센트 매치 #1"),
+    ("mefun_ck3", "퍼센트 킬내기 2번방", "퍼센트 매치 #2"),
+    ("mefun_ck4", "퍼센트 킬내기 3번방", "퍼센트 매치 #3"),
 ]
 VALID_CHANNELS = {cid for cid, _, _ in CHANNELS}
 MEFUN_CK_CHANNELS = {"mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"}
@@ -416,6 +416,10 @@ def default_scoreboard_data():
             mode_key: {}
             for mode_key, _, _ in TEAM_MODES
         },
+        "team_extra_bonus_by_mode": {
+            mode_key: {}
+            for mode_key, _, _ in TEAM_MODES
+        },
         "rounds_by_mode": {
             mode_key: {}
             for mode_key, _, _ in TEAM_MODES
@@ -491,6 +495,23 @@ def normalize_scoreboard_data(raw_sb):
                     except Exception:
                         pass
                 base["team_bulpan_by_mode"][mode_key] = clean_b
+
+    raw_extra = raw_sb.get("team_extra_bonus_by_mode", {})
+    if isinstance(raw_extra, dict):
+        for mode_key in valid_team_modes:
+            mode_e = raw_extra.get(mode_key, {})
+            if isinstance(mode_e, dict):
+                clean_e = {}
+                for tk, tv in mode_e.items():
+                    key_str = str(tk or "").strip()
+                    if not key_str:
+                        continue
+                    try:
+                        val = int(float(tv))
+                        clean_e[key_str] = max(-9999, min(9999, val))
+                    except Exception:
+                        pass
+                base["team_extra_bonus_by_mode"][mode_key] = clean_e
 
     raw_rounds = raw_sb.get("rounds_by_mode", {})
     if isinstance(raw_rounds, dict):
@@ -740,6 +761,7 @@ class ScoreboardPayload(BaseModel):
     small_map_points: int = 5
     team_targets_by_mode: dict = {}
     team_bulpan_by_mode: dict = {}
+    team_extra_bonus_by_mode: dict = {}
     rounds_by_mode: dict = {}
 
 
@@ -1028,6 +1050,18 @@ def patch_item(payload: PatchItemPayload, request: Request, channel: str = "kill
                 pass
             ch_data["scoreboard"] = sb
 
+        elif op == "sb_team_extra_bonus":
+            mode = str(d.get("mode") or sb.get("active_team_mode") or "solo")
+            if mode not in valid_team_modes:
+                raise HTTPException(status_code=400, detail="지원하지 않는 모드입니다.")
+            t_idx = max(0, int(d.get("t_idx", 0)))
+            try:
+                val = int(float(d.get("value", 0)))
+                sb["team_extra_bonus_by_mode"][mode][f"t{t_idx}"] = max(-9999, min(9999, val))
+            except Exception:
+                pass
+            ch_data["scoreboard"] = sb
+
         elif op == "sb_reset_team":
             mode = str(d.get("mode") or sb.get("active_team_mode") or "solo")
             if mode not in valid_team_modes:
@@ -1036,6 +1070,8 @@ def patch_item(payload: PatchItemPayload, request: Request, channel: str = "kill
             sb["rounds_by_mode"][mode][f"t{t_idx}"] = {}
             if not is_mefun_ck_channel(ch_id):
                 sb["team_bulpan_by_mode"][mode][f"t{t_idx}"] = 0
+            if ch_id != "mefun_ck":
+                sb["team_extra_bonus_by_mode"][mode][f"t{t_idx}"] = 0
             ch_data["scoreboard"] = sb
 
         elif op == "sb_meta":
@@ -1412,6 +1448,7 @@ def update_scoreboard(payload: ScoreboardPayload, request: Request, channel: str
             "small_map_points": payload.small_map_points,
             "team_targets_by_mode": payload.team_targets_by_mode,
             "team_bulpan_by_mode": payload.team_bulpan_by_mode,
+            "team_extra_bonus_by_mode": payload.team_extra_bonus_by_mode,
             "rounds_by_mode": payload.rounds_by_mode,
         })
         for mode_key, _, _ in TEAM_MODES:
@@ -1456,6 +1493,8 @@ def reset_scoreboard(request: Request, channel: str = "kill1"):
         active = sb.get("active_team_mode", "solo")
         sb["rounds_by_mode"][active] = {}
         sb["team_bulpan_by_mode"][active] = {}
+        if ch_id != "mefun_ck":
+            sb["team_extra_bonus_by_mode"][active] = {}
         ch_data["scoreboard"] = sb
         save_db(db_obj)
         version = STATE_VERSION
@@ -3357,16 +3396,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div class="qp-header">
         <div>
           <span class="qp-title" id="qpChannelTitle">채널 빠른 팀 세팅</span>
-          <span class="info-text" style="margin-left:8px;">티어·데스·합목표점수 자동 계산</span>
+          <span class="info-text" style="margin-left:8px;">멤버 입력 시 티어·데스·합목표점수 자동 계산</span>
         </div>
         <button type="button" onclick="closeQuickPopup()">닫기 ×</button>
       </div>
       <div class="qp-body" id="qpBody"></div>
       <div class="qp-footer">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" onclick="applyQuickPopupToMode('solo')">솔로 적용</button>
-          <button type="button" onclick="applyQuickPopupToMode('duo')">듀오 적용</button>
-          <button type="button" class="primary" onclick="applyQuickPopupToMode('squad')">스쿼드 적용</button>
+          <button type="button" onclick="applyQuickPopupToMode('solo')">솔로적용</button>
+          <button type="button" onclick="applyQuickPopupToMode('duo')">듀오적용</button>
+          <button type="button" class="primary" onclick="applyQuickPopupToMode('squad')">스쿼드적용</button>
         </div>
         <span class="info-text" id="qpStatusText">채널별 자동 저장됨</span>
       </div>
@@ -3378,13 +3417,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
     const TOKEN_STORAGE_KEY = "pubg_kill_match_edit_token";
     const DARK_MODE_STORAGE_KEY = "pubg_kill_match_dark_mode";
     const CHANNEL_LABELS = {
-      kill1: "킬내기 1번방",
-      kill2: "킬내기 2번방",
-      kill3: "킬내기 3번방",
+      kill1: "점수제 킬내기 1번방",
+      kill2: "점수제 킬내기 2번방",
+      kill3: "점수제 킬내기 3번방",
       mefun_ck: "메펀CK방",
-      mefun_ck2: "킬내기 4번방",
-      mefun_ck3: "킬내기 5번방",
-      mefun_ck4: "킬내기 6번방"
+      mefun_ck2: "퍼센트 킬내기 1번방",
+      mefun_ck3: "퍼센트 킬내기 2번방",
+      mefun_ck4: "퍼센트 킬내기 3번방"
     };
     const MEFUN_CK_CHANNEL_IDS = new Set(["mefun_ck", "mefun_ck2", "mefun_ck3", "mefun_ck4"]);
     const BULPAN_CHANNEL_IDS = new Set(["mefun_ck"]);
@@ -3395,6 +3434,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     function hasBulpanFeature(chId) {
       return BULPAN_CHANNEL_IDS.has(chId);
+    }
+
+    function hasExtraBonusFeature(chId) {
+      return chId !== "mefun_ck";
     }
 
     const LOTTERY_TIER_KEYS = ["1티어", "2티어", "3티어", "4티어"];
@@ -5309,6 +5352,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           duo: { ...((base.team_bulpan_by_mode && base.team_bulpan_by_mode.duo) || {}), ...((inc.team_bulpan_by_mode && inc.team_bulpan_by_mode.duo) || {}) },
           squad: { ...((base.team_bulpan_by_mode && base.team_bulpan_by_mode.squad) || {}), ...((inc.team_bulpan_by_mode && inc.team_bulpan_by_mode.squad) || {}) }
         },
+        team_extra_bonus_by_mode: {
+          solo: { ...((base.team_extra_bonus_by_mode && base.team_extra_bonus_by_mode.solo) || {}), ...((inc.team_extra_bonus_by_mode && inc.team_extra_bonus_by_mode.solo) || {}) },
+          duo: { ...((base.team_extra_bonus_by_mode && base.team_extra_bonus_by_mode.duo) || {}), ...((inc.team_extra_bonus_by_mode && inc.team_extra_bonus_by_mode.duo) || {}) },
+          squad: { ...((base.team_extra_bonus_by_mode && base.team_extra_bonus_by_mode.squad) || {}), ...((inc.team_extra_bonus_by_mode && inc.team_extra_bonus_by_mode.squad) || {}) }
+        },
         rounds_by_mode: {
           solo: { ...((base.rounds_by_mode && base.rounds_by_mode.solo) || {}) },
           duo: { ...((base.rounds_by_mode && base.rounds_by_mode.duo) || {}) },
@@ -5548,6 +5596,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           small_map_points: 5,
           team_targets_by_mode: { solo: {}, duo: {}, squad: {} },
           team_bulpan_by_mode: { solo: {}, duo: {}, squad: {} },
+          team_extra_bonus_by_mode: { solo: {}, duo: {}, squad: {} },
           rounds_by_mode: { solo: {}, duo: {}, squad: {} }
         };
       }
@@ -5661,6 +5710,35 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const parsed = parseInt(value, 10);
       const cleanVal = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(9999, parsed));
       sb.team_bulpan_by_mode[modeKey][`t${tIdx}`] = cleanVal;
+      return cleanVal;
+    }
+
+    function getTeamExtraBonus(sb, modeKey, tIdx) {
+      if (!sb || !sb.team_extra_bonus_by_mode || typeof sb.team_extra_bonus_by_mode !== "object") {
+        return 0;
+      }
+      const modeMap = sb.team_extra_bonus_by_mode[modeKey];
+      if (!modeMap || typeof modeMap !== "object") {
+        return 0;
+      }
+      const raw = modeMap[`t${tIdx}`];
+      const parsed = parseInt(raw, 10);
+      if (Number.isNaN(parsed)) {
+        return 0;
+      }
+      return Math.max(-9999, Math.min(9999, parsed));
+    }
+
+    function setTeamExtraBonus(sb, modeKey, tIdx, value) {
+      if (!sb.team_extra_bonus_by_mode || typeof sb.team_extra_bonus_by_mode !== "object") {
+        sb.team_extra_bonus_by_mode = { solo: {}, duo: {}, squad: {} };
+      }
+      if (!sb.team_extra_bonus_by_mode[modeKey] || typeof sb.team_extra_bonus_by_mode[modeKey] !== "object") {
+        sb.team_extra_bonus_by_mode[modeKey] = {};
+      }
+      const parsed = parseInt(value, 10);
+      const cleanVal = Number.isNaN(parsed) ? 0 : Math.max(-9999, Math.min(9999, parsed));
+      sb.team_extra_bonus_by_mode[modeKey][`t${tIdx}`] = cleanVal;
       return cleanVal;
     }
 
@@ -5992,11 +6070,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div class="pct-opt-group" title="퍼센트 표기 선택">
             <label class="pct-chk-label" for="sbShowTeamPctChk">
               <input type="checkbox" id="sbShowTeamPctChk" ${showTeamPct ? "checked" : ""} onchange="toggleScoreboardPctOption('team', this.checked)" />
-              <span>팀</span>
+              <span>팀%</span>
             </label>
             <label class="pct-chk-label" for="sbShowPersonalPctChk">
               <input type="checkbox" id="sbShowPersonalPctChk" ${showPersonalPct ? "checked" : ""} onchange="toggleScoreboardPctOption('personal', this.checked)" />
-              <span>개인</span>
+              <span>개인%</span>
             </label>
           </div>
           ${showMapBonus ? `
@@ -6233,6 +6311,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       });
 
       const bulpanCount = hasBulpanFeature(currentChannel) ? getTeamBulpanCount(sb, modeKey, tIdx) : 0;
+      const extraBonus = hasExtraBonusFeature(currentChannel) ? getTeamExtraBonus(sb, modeKey, tIdx) : 0;
 
       for (let r = 1; r <= state.max_rounds; r++) {
         const entry = tMap[`r${r}`] || {};
@@ -6281,7 +6360,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         perMemberNet[s] = perMemberKills[s] - perMemberPenalty[s];
       }
 
-      const netScore = totalKills + totalDamageBonusKills - totalPenalty + totalMapBonus + totalChicken + totalHandicap + bulpanCount;
+      const netScore = totalKills + totalDamageBonusKills - totalPenalty + totalMapBonus + totalChicken + totalHandicap + bulpanCount + extraBonus;
       const targetScore = getTeamTargetScore(sb, modeKey, tIdx);
       const pctNum = targetScore > 0 ? (netScore / targetScore) * 100 : 0;
 
@@ -6305,6 +6384,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         totalHandicap,
         totalPersonalTarget,
         bulpanCount,
+        extraBonus,
         netScore,
         targetScore,
         pctNum,
@@ -6322,6 +6402,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       const myRank = sortedAll.findIndex(x => x.tIdx === stats.tIdx) + 1;
       const showBulpan = hasBulpanFeature(currentChannel);
       const showMapBonus = isMefunCkChannel(currentChannel);
+      const showExtraBonus = hasExtraBonusFeature(currentChannel);
 
       const memberRowsHtml = stats.slots.map((slot, sIdx) => {
         const killVal = stats.perMemberKills[sIdx] || 0;
@@ -6358,6 +6439,11 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       const bonusParts = [];
       if (showMapBonus) {
         bonusParts.push(`<span>🍗 +${formatNumberDisplay(stats.totalMapBonus)}</span>`);
+        if (showExtraBonus) {
+          const eb = stats.extraBonus || 0;
+          const ebSign = eb >= 0 ? "+" : "";
+          bonusParts.push(`<span>🎁 ${ebSign}${formatNumberDisplay(eb)}</span>`);
+        }
       }
       if (showBulpan) {
         bonusParts.push(`<span>🔥 ${stats.bulpanCount}</span>`);
@@ -6462,6 +6548,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       const showPersonalPct = Boolean(sb.show_personal_pct);
       const showBulpan = hasBulpanFeature(currentChannel);
       const showMapBonus = isMefunCkChannel(currentChannel);
+      const showExtraBonus = hasExtraBonusFeature(currentChannel);
 
       const container = document.getElementById("mainContent");
       container.innerHTML = "";
@@ -6510,6 +6597,10 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
         const bulpanVal = (focusSnap && focusSnap.fieldKey === bulpanFieldKey)
           ? focusSnap.value
           : st.bulpanCount;
+        const extraFieldKey = `sb-eb-${currentChannel}-${activeTeamMode}-${st.tIdx}`;
+        const extraVal = (focusSnap && focusSnap.fieldKey === extraFieldKey)
+          ? focusSnap.value
+          : st.extraBonus;
         const pctText = formatPctDisplay(st.netScore, st.targetScore);
 
         topBar.innerHTML = `
@@ -6541,12 +6632,27 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
                 />
               </label>
             ` : ""}
+            ${showExtraBonus ? `
+              <label class="team-target-inline">
+                <span>추가</span>
+                <input
+                  type="number"
+                  class="bulpan-input"
+                  data-field-key="${extraFieldKey}"
+                  min="-9999"
+                  max="9999"
+                  value="${escapeHtml(String(extraVal))}"
+                  onchange="onTeamExtraBonusChange(${st.tIdx}, this.value)"
+                />
+              </label>
+            ` : ""}
           </div>
           <div class="sb-team-totals" id="sbTeamTotals-${st.tIdx}">
             <span>킬 ${formatNumberDisplay(st.totalKills)}</span>
             <span>⭐ +${formatNumberDisplay(st.totalDamageBonusKills)}</span>
             <span>데스 -${formatNumberDisplay(st.totalPenalty)}</span>
             ${showMapBonus ? `<span>🍗 +${formatNumberDisplay(st.totalMapBonus)}</span>` : ""}
+            ${showExtraBonus ? `<span>🎁 ${st.extraBonus >= 0 ? "+" : ""}${formatNumberDisplay(st.extraBonus)}</span>` : ""}
             <span>합계 ${formatNumberDisplay(st.netScore)}</span>
             ${showTeamPct ? `<span class="sb-pct-pill" id="sbTeamPct-${st.tIdx}">(${escapeHtml(pctText)})</span>` : ""}
             <button type="button" class="danger mini-reset-btn" onclick="resetSingleTeamScoreboard(${st.tIdx})" ${fullEdit ? "" : "disabled"}>초기화</button>
@@ -6806,6 +6912,14 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       queueItemPatch("sb_team_bulpan", { mode: activeTeamMode, t_idx: tIdx, value: cleanVal }, 80);
     }
 
+    function onTeamExtraBonusChange(tIdx, value) {
+      const sb = getScoreboardData();
+      const activeTeamMode = sb.active_team_mode || "solo";
+      const cleanVal = setTeamExtraBonus(sb, activeTeamMode, tIdx, value);
+      refreshTeamTotalsDom(activeTeamMode, tIdx);
+      queueItemPatch("sb_team_extra_bonus", { mode: activeTeamMode, t_idx: tIdx, value: cleanVal }, 80);
+    }
+
     function onScoreboardMapNameChange(tIdx, rNum, value) {
       const sb = getScoreboardData();
       const activeTeamMode = sb.active_team_mode || "solo";
@@ -6863,6 +6977,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       const showPersonalPct = Boolean(sb.show_personal_pct);
       const showBulpan = hasBulpanFeature(currentChannel);
       const showMapBonus = isMefunCkChannel(currentChannel);
+      const showExtraBonus = hasExtraBonusFeature(currentChannel);
 
       const allStats = [];
       for (let t = 0; t < teamCount; t++) {
@@ -6887,6 +7002,7 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
           <span>⭐ +${formatNumberDisplay(st.totalDamageBonusKills)}</span>
           <span>데스 -${formatNumberDisplay(st.totalPenalty)}</span>
           ${showMapBonus ? `<span>🍗 +${formatNumberDisplay(st.totalMapBonus)}</span>` : ""}
+          ${showExtraBonus ? `<span>🎁 ${st.extraBonus >= 0 ? "+" : ""}${formatNumberDisplay(st.extraBonus)}</span>` : ""}
           <span>합계 ${formatNumberDisplay(st.netScore)}</span>
           ${showTeamPct ? `<span class="sb-pct-pill" id="sbTeamPct-${tIdx}">(${escapeHtml(pctText)})</span>` : ""}
           <button type="button" class="danger mini-reset-btn" onclick="resetSingleTeamScoreboard(${tIdx})" ${fullEdit ? "" : "disabled"}>초기화</button>
@@ -6914,6 +7030,9 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
       sb.rounds_by_mode[activeTeamMode][`t${tIdx}`] = {};
       if (!isMefunCkChannel(currentChannel)) {
         setTeamBulpanCount(sb, activeTeamMode, tIdx, 0);
+      }
+      if (currentChannel !== "mefun_ck") {
+        setTeamExtraBonus(sb, activeTeamMode, tIdx, 0);
       }
       renderScoreboard(false);
       queueItemPatch("sb_reset_team", { mode: activeTeamMode, t_idx: tIdx }, 40);
