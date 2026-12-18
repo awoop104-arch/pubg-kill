@@ -6376,10 +6376,11 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
         const personalPctStr = (showPersonalPct && pTarget > 0)
           ? ` (${formatPctDisplay(netVal, pTarget)})`
           : "";
+        const baseScore = killVal + pDmgBonus;
         return `
           <div class="mefun-ck-member-row">
             <span class="mefun-ck-member-name">${escapeHtml(slot.name)}</span>
-            <span class="mefun-ck-member-score">${formatNumberDisplay(netVal)} (${formatNumberDisplay(killVal)}+${formatNumberDisplay(pDmgBonus)}-${formatNumberDisplay(penVal)})${escapeHtml(personalPctStr)}</span>
+            <span class="mefun-ck-member-score">${formatNumberDisplay(netVal)} (${formatNumberDisplay(baseScore)}-${formatNumberDisplay(penVal)})${escapeHtml(personalPctStr)}</span>
           </div>
         `;
       }).join("");
@@ -6714,11 +6715,11 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
               <span class="map-chk-group">
                 <label class="map-chk-label" title="배틀로얄">
                   <input type="checkbox" class="map-chk" data-sb-map="big_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${bigChecked ? "checked" : ""} />
-                  <span>배</span>
+                  <span>대</span>
                 </label>
                 <label class="map-chk-label" title="사녹">
                   <input type="checkbox" class="map-chk" data-sb-map="small_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${smallChecked ? "checked" : ""} />
-                  <span>사</span>
+                  <span>소</span>
                 </label>
               </span>
             </td>
