@@ -6715,11 +6715,11 @@ function buildSingleTeamBoardHtml(stats, allStats, showTeamPct, showPersonalPct,
               <span class="map-chk-group">
                 <label class="map-chk-label" title="배틀로얄">
                   <input type="checkbox" class="map-chk" data-sb-map="big_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${bigChecked ? "checked" : ""} />
-                  <span>대</span>
+                  <span>배</span>
                 </label>
                 <label class="map-chk-label" title="사녹">
                   <input type="checkbox" class="map-chk" data-sb-map="small_map" data-t-idx="${st.tIdx}" data-r-num="${r}" ${smallChecked ? "checked" : ""} />
-                  <span>소</span>
+                  <span>사</span>
                 </label>
               </span>
             </td>
